@@ -3346,6 +3346,7 @@
     <string name="shizuku_install">安装 Shizuku</string>
     <string name="shizuku_mode">Shizuku 权限</string>
     <string name="shizuku_needed">此文件夹需要 Shizuku。安装 Shizuku 并授予访问权限以继续。</string>
+    <string name="android_data_shizuku_settings_hint">Shizuku 权限已授予，但文件访问尚未启用。打开“设置”&gt;“Root”。启用 Shizuku 通道和 Shizuku 文件操作。如有需要，请选择 Shizuku 模式，然后返回此文件夹。</string>
     <string name="shizuku_not_running">Shizuku 未运行</string>
     <string name="shizuku_not_running_hint">Shizuku 未运行。打开 Shizuku 应用以启动它。</string>
     <string name="shizuku_open">打开 Shizuku</string>

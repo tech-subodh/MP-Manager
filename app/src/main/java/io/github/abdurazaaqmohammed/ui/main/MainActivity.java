@@ -260,6 +260,8 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
     public boolean isBookmarksDrawerOpen;
     private boolean isRightDrawerOpen;
     private boolean shizukuStartupListenersRegistered;
+    private volatile File pendingRestrictedFolder;
+    private boolean pendingRestrictedFolderPane1;
     private final rikka.shizuku.Shizuku.OnBinderReceivedListener shizukuBinderReceivedListener =
             this::maybeRequestShizukuPermissionOnStartup;
     private final rikka.shizuku.Shizuku.OnRequestPermissionResultListener shizukuPermissionResultListener =
@@ -268,6 +270,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
                 PrivilegeManager.Shizuku.onPermissionResult(grantResult);
                 if (grantResult == PackageManager.PERMISSION_GRANTED) {
                     AppExecutors.io().execute(() -> PrivilegeManager.Shizuku.warmUp(getApplicationContext()));
+                    retryPendingRestrictedFolder();
                     AppExecutors.runOnUiIfAlive(this, () -> refreshSidebarAsync(getSidebarSectionOrder()));
                 }
             };
@@ -2789,6 +2792,14 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
                 });
             }
             if (files == null) {
+                if (restrictedAppData && fileEngine == PrivilegeManager.Backend.NONE) {
+                    AppExecutors.runOnUiIfAlive(MainActivity.this, () -> {
+                        if (isNetworkPaneLoadCurrent(pane1, generation)) {
+                            showShizukuGuideOnce(folder, pane1);
+                        }
+                    });
+                    return null;
+                }
                 boolean folderExists = folder.exists() || PrivilegeManager.Files.exists(this, folderPath);
                 if (!folderExists) {
                     File fallback = folder.getParentFile();
@@ -4451,6 +4462,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         if (!PrivilegeManager.Shizuku.isRunning()) return;
         if (PrivilegeManager.Shizuku.hasPermission()) {
             PrivilegeManager.invalidateRouting();
+            retryPendingRestrictedFolder();
             return;
         }
         AppExecutors.runOnUiIfAlive(this, () -> {
@@ -4464,7 +4476,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         });
     }
 
-    /** Nudge to install/start/grant Shizuku when the user hits an Android/data folder without it. */
+    /** Guide users when Android/data or Android/obb has no active file backend. */
     private void showShizukuGuideOnce(File folder, boolean pane1) {
         ShellSession session = PrivilegeManager.shizukuExplicit();
         boolean installed = session.isInstalled(this);
@@ -4479,10 +4491,21 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
             message = rss.getString(R.string.shizuku_not_running_hint);
             positiveLabel = R.string.shizuku_open;
             onPositive = () -> session.openShizukuApp(this);
+        } else if (session.isGranted()) {
+            message = rss.getString(R.string.android_data_shizuku_settings_hint);
+            positiveLabel = R.string.storage_open_settings;
+            onPositive = () -> {
+                pendingRestrictedFolder = null;
+                startActivity(new Intent(this, MainSettingsActivity.class));
+            };
         } else {
             message = rss.getString(R.string.shizuku_needed);
             positiveLabel = R.string.shizuku_grant;
-            onPositive = () -> session.requestPermission();
+            onPositive = () -> {
+                pendingRestrictedFolderPane1 = pane1;
+                pendingRestrictedFolder = folder;
+                session.requestPermission();
+            };
         }
         // Once the binder arrives (user started Shizuku / granted), reload this folder automatically.
         session.onBinderReceived(() -> AppExecutors.runOnUiIfAlive(MainActivity.this, () -> {
@@ -4494,6 +4517,25 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
                 .setPositiveButton(positiveLabel, (d, w) -> onPositive.run())
                 .setNegativeButton(android.R.string.cancel, null));
         applyChrome(shizukuDialog);
+    }
+
+    private void retryPendingRestrictedFolder() {
+        File folder = pendingRestrictedFolder;
+        if (folder == null) return;
+        boolean pane1 = pendingRestrictedFolderPane1;
+        Context appContext = getApplicationContext();
+        AppExecutors.io().execute(() -> {
+            if (PrivilegeManager.Files.fileBackend(appContext) == PrivilegeManager.Backend.NONE) return;
+            AppExecutors.runOnUiIfAlive(this, () -> {
+                File pending = pendingRestrictedFolder;
+                if (pending == null || !pending.getAbsolutePath().equals(folder.getAbsolutePath())) return;
+                pendingRestrictedFolder = null;
+                File current = pane1 ? pane1Folder : pane2Folder;
+                if (current != null && current.getAbsolutePath().equals(folder.getAbsolutePath())) {
+                    loadFolderInPaneAsync(folder, pane1, false);
+                }
+            });
+        });
     }
 
     // Inflated dialog title/message/buttons bypass the activity inflater's

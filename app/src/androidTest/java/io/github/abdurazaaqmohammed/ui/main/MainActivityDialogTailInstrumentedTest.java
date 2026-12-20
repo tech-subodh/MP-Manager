@@ -121,14 +121,17 @@ public class MainActivityDialogTailInstrumentedTest {
                     message.getText().toString().contains(
                                     host.getString(R.string.shizuku_needed))
                             || message.getText().toString().contains(
-                                    host.getString(R.string.shizuku_not_running_hint)));
+                                    host.getString(R.string.shizuku_not_running_hint))
+                            || message.getText().toString().contains(
+                                    host.getString(R.string.android_data_shizuku_settings_hint)));
             assertAppFont(message, "shizuku message");
             TextView positive = dialog.findViewById(android.R.id.button1);
             String label = positive.getText().toString();
-            assertTrue("Positive label is a Shizuku action: " + label,
+            assertTrue("Positive label is a setup action: " + label,
                     label.equals(host.getString(R.string.shizuku_install))
                             || label.equals(host.getString(R.string.shizuku_open))
-                            || label.equals(host.getString(R.string.shizuku_grant)));
+                            || label.equals(host.getString(R.string.shizuku_grant))
+                            || label.equals(host.getString(R.string.storage_open_settings)));
             assertAppFont(positive, "shizuku positive");
             TextView cancel = dialog.findViewById(android.R.id.button2);
             assertAppFont(cancel, "shizuku cancel");

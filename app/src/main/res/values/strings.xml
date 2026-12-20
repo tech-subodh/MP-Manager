@@ -2137,6 +2137,7 @@ Strings are sent to the external service you configured.</string>
     <string name="downloading_x">Downloading %1$s</string>
     <string name="save_to_folder">Save to folder</string>
     <string name="shizuku_needed">This folder requires Shizuku. Install Shizuku and grant access to continue.</string>
+    <string name="android_data_shizuku_settings_hint">Shizuku permission is granted, but file access is not active. Open Settings &gt; Root. Enable the Shizuku channel and Shizuku file operations. Select Shizuku mode if needed, then return to this folder.</string>
     <string name="shizuku_install">Install Shizuku</string>
     <string name="shizuku_grant">Grant</string>
     <string name="shizuku_not_running_hint">Shizuku is not running. Open the Shizuku app to start it.</string>
