@@ -2145,6 +2145,10 @@ public class SettingsController {
             }
         });
 
+        Runnable refreshShizukuSettings = () -> {
+            shizukuFileOpsToggle.setChecked(settings.getBoolean("shizuku_file_ops", false));
+            applyChannelUi.run();
+        };
         shizukuChannelToggle.setOnCheckedChangeListener((btn, checked) -> {
             if (suppressChannelListeners[0]) return;
             PrivilegeChannelPrefs.setEnabled(activity, PrivilegeChannelPrefs.Channel.SHIZUKU, checked);
@@ -2175,14 +2179,14 @@ public class SettingsController {
                         }
                         applyChannelUi.run();
                         if (!granted) {
-                            requestShizukuPerm(applyChannelUi::run);
+                            requestShizukuPerm(refreshShizukuSettings);
                         }
                     });
                 });
             }
         });
 
-        grantShizukuBtn.setOnClickListener(v -> requestShizukuPerm(applyChannelUi::run));
+        grantShizukuBtn.setOnClickListener(v -> requestShizukuPerm(refreshShizukuSettings));
         grantDhizukuBtn.setOnClickListener(v -> requestDhizukuPerm(applyChannelUi::run));
 
         rebootMenuBtn.setOnClickListener(v -> showRebootDialog());
@@ -2312,10 +2316,7 @@ public class SettingsController {
                                 PrivilegeChannelPrefs.enableShizukuFileAccessIfUnset(appCtx);
                         if (fileAccessEnabled) PrivilegeManager.Shizuku.warmUp(appCtx);
                         PrivilegeManager.invalidateRouting();
-                        AppExecutors.runOnUiIfAlive(activity, () -> {
-                            if (fileAccessEnabled) shizukuFileOpsToggle.setChecked(true);
-                            onResult.run();
-                        });
+                        AppExecutors.runOnUiIfAlive(activity, onResult);
                     });
                 } else {
                     MpFeedback.show(activity, activity.getString(R.string.shizuku_running_no_perm), null);
