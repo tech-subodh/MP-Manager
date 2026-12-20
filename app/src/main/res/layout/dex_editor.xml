@@ -3,7 +3,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/drawer_layout"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface">
 
     <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:id="@+id/_coordinator"
@@ -13,12 +14,14 @@
         <com.google.android.material.appbar.AppBarLayout
             android:id="@+id/_app_bar"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:background="?attr/colorSurface">
 
             <androidx.appcompat.widget.Toolbar
                 android:id="@+id/_toolbar"
                 android:layout_width="match_parent"
                 android:layout_height="?attr/actionBarSize"
+                android:background="?attr/colorSurface"
                 app:subtitleTextAppearance="@style/ToolbarSmallSubtitle"
                 app:popupTheme="@style/AppTheme.PopupOverlay" />
         </com.google.android.material.appbar.AppBarLayout>
@@ -32,12 +35,14 @@
                 android:id="@+id/class_list_container"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:background="?attr/colorSurface"
                 android:orientation="vertical">
 
                 <com.google.android.material.tabs.TabLayout
                     android:id="@+id/explorer_tab_layout"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
+                    android:background="?attr/colorSurface"
                     app:tabGravity="fill"
                     app:tabIndicatorColor="?attr/colorPrimary"
                     app:tabIndicatorHeight="3dp"
@@ -80,7 +85,7 @@
             android:id="@+id/drawer_toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="?attr/colorSurface"
+            android:background="?attr/colorSurfaceVariant"
             app:title="@string/opened_classes" />
 
         <modder.hub.dexeditor.views.FastScrollerRecyclerView

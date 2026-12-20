@@ -74,6 +74,7 @@ import androidx.fragment.app.Fragment;
 import android.view.inputmethod.InputMethodManager;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -1259,6 +1260,7 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                                                              ThemeRegistry registry) {
         TextMateColorScheme scheme = TextMateColorScheme.create(
                 registry != null ? registry : ThemeRegistry.getInstance());
+        applyThemeEditorSurfaces(context, scheme);
         if (!ThemePackEditorColors.hasEditorToken(context,
                 ThemePackEditorColors.TOKEN_EDITOR_MATCH_HIGHLIGHT)) {
             scheme.setColor(EditorColorScheme.MATCHED_TEXT_BACKGROUND,
@@ -1267,6 +1269,41 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
         ColorPreviewHelper.syncScheme(scheme);
         ThemePackEditorColors.applyIndentGuideColors(scheme, true);
         return scheme;
+    }
+
+    private static void applyThemeEditorSurfaces(Context context, EditorColorScheme scheme) {
+        if (!ThemePackEditorColors.hasEditorToken(context,
+                ThemePackEditorColors.TOKEN_EDITOR_BACKGROUND)) {
+            scheme.setColor(EditorColorScheme.WHOLE_BACKGROUND, MaterialColors.getColor(
+                    context, com.google.android.material.R.attr.colorSurface, 0xFF000000));
+        }
+        if (!ThemePackEditorColors.hasEditorToken(context,
+                ThemePackEditorColors.TOKEN_EDITOR_TEXT)) {
+            scheme.setColor(EditorColorScheme.TEXT_NORMAL, MaterialColors.getColor(
+                    context, com.google.android.material.R.attr.colorOnSurface, 0xFFFFFFFF));
+        }
+        if (!ThemePackEditorColors.hasEditorToken(context,
+                ThemePackEditorColors.TOKEN_EDITOR_GUTTER)) {
+            scheme.setColor(EditorColorScheme.LINE_NUMBER_BACKGROUND, MaterialColors.getColor(
+                    context, com.google.android.material.R.attr.colorSurfaceVariant,
+                    scheme.getColor(EditorColorScheme.WHOLE_BACKGROUND)));
+        }
+        if (!ThemePackEditorColors.hasEditorToken(context,
+                ThemePackEditorColors.TOKEN_EDITOR_LINE_NUMBER)) {
+            scheme.setColor(EditorColorScheme.LINE_NUMBER, MaterialColors.getColor(
+                    context, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF8E8E8E));
+        }
+        if (!ThemePackEditorColors.hasEditorToken(context,
+                ThemePackEditorColors.TOKEN_EDITOR_LINE_NUMBER_CURRENT)) {
+            scheme.setColor(EditorColorScheme.LINE_NUMBER_CURRENT, MaterialColors.getColor(
+                    context, com.google.android.material.R.attr.colorOnSurface, 0xFFFFFFFF));
+        }
+        if (!ThemePackEditorColors.hasEditorToken(context,
+                ThemePackEditorColors.TOKEN_EDITOR_CURRENT_LINE)) {
+            scheme.setColor(EditorColorScheme.CURRENT_LINE, MaterialColors.getColor(
+                    context, com.google.android.material.R.attr.colorSurfaceVariant,
+                    scheme.getColor(EditorColorScheme.WHOLE_BACKGROUND)));
+        }
     }
 
     public void applyPreferences() {

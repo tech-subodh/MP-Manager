@@ -10,6 +10,8 @@ import io.github.abdurazaaqmohammed.ui.UiFields;
 import io.github.abdurazaaqmohammed.ui.common.components.MpFeedback;
 import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
 import io.github.abdurazaaqmohammed.ui.common.util.KeyboardUtil;
+import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
+import io.github.abdurazaaqmohammed.ui.common.util.UiButtons;
 import io.github.abdurazaaqmohammed.ui.editor.FilePickerDialog;
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
 import io.github.abdurazaaqmohammed.ui.main.UIHelper;
@@ -18,7 +20,6 @@ import io.github.abdurazaaqmohammed.util.io.ProgressManager;
 import io.github.abdurazaaqmohammed.util.io.TransferCancelledException;
 import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
 import java.util.concurrent.Future;
-import io.github.abdurazaaqmohammed.util.misc.ColorUtil;
 import io.github.abdurazaaqmohammed.util.misc.ErrorUtil;
 import io.github.abdurazaaqmohammed.util.misc.RunUtil;
 import io.github.abdurazaaqmohammed.utils.ApkZipAlignUtil;
@@ -29,6 +30,7 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import androidx.preference.PreferenceManager;
 import android.text.Editable;
 import android.text.TextUtils;
@@ -61,6 +63,8 @@ import com.apk.axml.serializableItems.XMLEntry;
 
 import android.os.Environment;
 import com.google.android.material.checkbox.MaterialCheckBox;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.color.MaterialColors;
 
 import net.lingala.zip4j.ZipFile;
 import net.lingala.zip4j.model.FileHeader;
@@ -1249,7 +1253,11 @@ public class ApkManifestEditor {
                         KeyboardUtil.boundedHeightSpec(this, heightMeasureSpec, 0.55f));
             }
         };
-        listView.setDividerHeight(1);
+        listView.setBackgroundColor(MaterialColors.getColor(listView,
+                com.google.android.material.R.attr.colorSurface, Color.TRANSPARENT));
+        listView.setDivider(new ColorDrawable(MaterialColors.getColor(listView,
+                com.google.android.material.R.attr.colorOutlineVariant, Color.TRANSPARENT)));
+        listView.setDividerHeight(UiButtons.dp(context, 1));
 
         BaseAdapter adapter = new BaseAdapter() {
             @Override public int getCount()          { return entries.size(); }
@@ -1261,12 +1269,14 @@ public class ApkManifestEditor {
                 LinearLayout row;
                 TextView label;
                 CheckBox disableChk;
-                ImageView editBtn;
+                MaterialButton editBtn;
 
                 if (convertView == null) {
                     row = new LinearLayout(context);
                     row.setOrientation(LinearLayout.HORIZONTAL);
-                    row.setPadding(8, 8, 8, 8);
+                    int rowPadding = UiButtons.dp(context, 8);
+                    row.setPaddingRelative(rowPadding, rowPadding, rowPadding, rowPadding);
+                    row.setMinimumHeight(UiButtons.dp(context, 48));
 
                     disableChk = new CheckBox(context);
                     disableChk.setTag("chk");
@@ -1279,12 +1289,14 @@ public class ApkManifestEditor {
                             0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
                     label.setLayoutParams(lp);
                     label.setSingleLine(false);
-                    ColorUtil.setTextViewColor(label, Color.WHITE);
+                    label.setTextColor(MaterialColors.getColor(label,
+                            com.google.android.material.R.attr.colorOnSurface, Color.WHITE));
+                    AppFont.applyTo(label);
 
-                    editBtn = new ImageView(context);
+                    editBtn = UiButtons.createIcon(context, R.drawable.edit_24px, R.string.edit);
                     editBtn.setTag("btn");
-                    editBtn.setImageResource(android.R.drawable.ic_menu_edit);
-                    editBtn.setPaddingRelative(8, 0, 0, 0);
+                    editBtn.setLayoutParams(new LinearLayout.LayoutParams(
+                            UiButtons.dp(context, 48), UiButtons.dp(context, 48)));
 
                     row.addView(disableChk);
                     row.addView(label);
@@ -1294,7 +1306,7 @@ public class ApkManifestEditor {
                     row        = (LinearLayout) convertView;
                     disableChk = row.findViewWithTag("chk");
                     label      = row.findViewWithTag("lbl");
-                    editBtn    = row.findViewWithTag("btn");
+                    editBtn    = (MaterialButton) row.findViewWithTag("btn");
                 }
 
                 XMLEntry entry = entries.get(pos);

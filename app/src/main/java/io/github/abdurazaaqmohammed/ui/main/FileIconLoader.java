@@ -1683,6 +1683,8 @@ public class FileIconLoader {
             resolved = cachedDexIcon;
         } else if (".arsc".equals(ext)) {
             resolved = cachedArscIcon;
+        } else if (".properties".equals(ext)) {
+            resolved = cachedTextIcon;
         } else {
             FileIconSpec codeSpec = FileIconSpec.codeSpecForExt(ext);
             Drawable codeDrawable = codeSpec != null ? cachedCodeIcons.get(codeSpec) : null;

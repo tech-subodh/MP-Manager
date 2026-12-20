@@ -28,27 +28,27 @@ import java.util.Locale;
  * Shared file-type artwork for pane rows and configurable bookmark shortcuts.
  *
  * <p>An active theme pack may replace any icon with a bounded PNG served from
- * its own process (or a host-side local snapshot); a pack icon wins over the
- * built-in rendering, and with no pack override the usual behavior applies
- * (3D artwork when the Appearance toggle is on, flat Material otherwise).
+ * its own process (or a host-side local snapshot). Pack icons win over built-in
+ * artwork. Core file kinds use MT-style tiles; the 3D preference controls other
+ * built-in artwork.
  */
 public record FileIconSpec(int glyph, int background, int foreground, int label) {
-    public static final FileIconSpec FOLDER = new FileIconSpec(R.drawable.ic_folder_mt, 0xFFD4887C, Color.WHITE, R.string.folder);
+    public static final FileIconSpec FOLDER = new FileIconSpec(R.drawable.mt_file_folder, 0xFF1B1B1B, Color.WHITE, R.string.folder);
     public static final FileIconSpec APK = spec(R.drawable.apk_document_24px, 0xFF2E7D32, R.string.shortcut_icon_apk);
     public static final FileIconSpec IMAGE = spec(R.drawable.image_24px, 0xFF6A1B9A, R.string.image);
     public static final FileIconSpec VIDEO = spec(R.drawable.video_24px, 0xFFC62828, R.string.shortcut_icon_video);
     public static final FileIconSpec RIVE = spec(R.drawable.ic_rive_24, 0xFFE64A19, R.string.shortcut_icon_rive);
     public static final FileIconSpec AUDIO = spec(R.drawable.music_24px, 0xFF00897B, R.string.shortcut_icon_audio);
-    public static final FileIconSpec ARSC = spec(R.drawable.stacks_24px, 0xFF9A6A00, R.string.shortcut_icon_resources);
-    public static final FileIconSpec DEX = spec(R.drawable.code_24px, 0xFF549395, R.string.shortcut_icon_dex);
+    public static final FileIconSpec ARSC = spec(R.drawable.mt_file_arsc, 0xFFD9822B, R.string.shortcut_icon_resources);
+    public static final FileIconSpec DEX = spec(R.drawable.mt_file_dex, 0xFF269A8E, R.string.shortcut_icon_dex);
     public static final FileIconSpec ARCHIVE = spec(R.drawable.baseline_folder_zip_24, 0xFFE65100, R.string.shortcut_icon_archive);
     public static final FileIconSpec STICKER = spec(R.drawable.ic_sticker_24px, 0xFF00897B, R.string.shortcut_icon_sticker);
     public static final FileIconSpec PDF = spec(R.drawable.pdf_24px, 0xFFAD1457, R.string.shortcut_icon_pdf);
-    public static final FileIconSpec TEXT = spec(R.drawable.baseline_text_snippet_24, 0xFF1565C0, R.string.shortcut_icon_text);
+    public static final FileIconSpec TEXT = spec(R.drawable.mt_file_text, 0xFF3B6CE2, R.string.shortcut_icon_text);
     public static final FileIconSpec JAVA = spec(R.drawable.code_24px, 0xFFE65100, R.string.shortcut_icon_java);
     public static final FileIconSpec KOTLIN = spec(R.drawable.code_24px, 0xFF7F52FF, R.string.shortcut_icon_kotlin);
-    public static final FileIconSpec XML = spec(R.drawable.code_24px, 0xFF0277BD, R.string.shortcut_icon_xml);
-    public static final FileIconSpec JSON = spec(R.drawable.code_24px, 0xFF2E7D32, R.string.shortcut_icon_json);
+    public static final FileIconSpec XML = spec(R.drawable.mt_file_xml, 0xFF3B6CE2, R.string.shortcut_icon_xml);
+    public static final FileIconSpec JSON = spec(R.drawable.mt_file_text, 0xFF3B6CE2, R.string.shortcut_icon_json);
     public static final FileIconSpec PYTHON = spec(R.drawable.code_24px, 0xFF306998, R.string.shortcut_icon_python);
     public static final FileIconSpec SMALI = spec(R.drawable.code_24px, 0xFF00897B, R.string.shortcut_icon_smali);
     public static final FileIconSpec JS = spec(R.drawable.code_24px, 0xFFF9A825, R.string.shortcut_icon_js);
@@ -56,7 +56,7 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
     public static final FileIconSpec DISK = spec(R.drawable.ic_disk_drive_24px, 0xFF455A64, R.string.shortcut_icon_disk);
     public static final FileIconSpec DATABASE = spec(R.drawable.ic_database_24px, 0xFF00695C, R.string.shortcut_icon_database);
     public static final FileIconSpec FONT = spec(R.drawable.ic_font_aa_24px, 0xFFD84315, R.string.shortcut_icon_font);
-    public static final FileIconSpec BINARY = spec(R.drawable.baseline_settings_24, 0xFF455A64, R.string.shortcut_icon_binary);
+    public static final FileIconSpec BINARY = spec(R.drawable.mt_file_blank, 0xFF637381, R.string.shortcut_icon_binary);
     public static final FileIconSpec PROTO = spec(R.drawable.ic_data_proto_24px, 0xFF4527A0, R.string.shortcut_icon_data);
     public static final FileIconSpec DOCUMENT = spec(R.drawable.ic_office_doc_24px, 0xFF1565C0, R.string.shortcut_icon_document);
     public static final FileIconSpec SHEET = spec(R.drawable.ic_office_sheet_24px, 0xFF2E7D32, R.string.shortcut_icon_sheet);
@@ -64,7 +64,7 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
     public static final FileIconSpec SCRIPT = spec(R.drawable.terminal_24px, 0xFF283593, R.string.shortcut_icon_script);
     public static final FileIconSpec BACKUP = spec(R.drawable.ic_history, 0xFF5D4037, R.string.shortcut_icon_backup);
     public static final FileIconSpec CERTIFICATE = spec(R.drawable.ic_certificate_seal_24px, 0xFFF57F17, R.string.shortcut_icon_certificate);
-    public static final FileIconSpec FILE = spec(R.drawable.baseline_insert_drive_file_24, 0xFF424242, R.string.file);
+    public static final FileIconSpec FILE = spec(R.drawable.mt_file_blank, 0xFF637381, R.string.file);
 
     private static FileIconSpec spec(int glyph, int color, int label) { return new FileIconSpec(glyph, color, Color.WHITE, label); }
 
@@ -108,6 +108,7 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
         if (extension.equals(".arsc")) return ARSC;
         FileIconSpec codeSpec = codeSpecForExt(extension);
         if (codeSpec != null) return codeSpec;
+        if (".properties".equals(extension)) return TEXT;
         if (isDatabaseExt(extension)) return DATABASE;
         if (isFontExt(extension)) return FONT;
         if (isBinaryExt(extension)) return BINARY;
@@ -122,7 +123,7 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
         if (List.of(".img", ".iso", ".vdi", ".vhd", ".vhdx", ".vmdk", ".qcow2", ".ext4", ".wad", ".payload").contains(extension)
                 || "payload.bin".equalsIgnoreCase(FilenameUtils.getName(path))) return DISK;
         if (FileUtils.isElf(path)) return ELF;
-        return theme == R.style.Theme_MyApp_Light ? spec(FILE.glyph, 0xFF616161, R.string.file) : FILE;
+        return FILE;
     }
 
     static boolean isDatabaseExt(String ext) {
@@ -132,6 +133,16 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
                 || ".ldb".equals(ext) || ".dbf".equals(ext) || ".mdb".equals(ext) || ".accdb".equals(ext)
                 || ".rdb".equals(ext) || ".realm".equals(ext) || ".kdbx".equals(ext)
                 || ".wallet".equals(ext) || ".keychain".equals(ext);
+    }
+
+    static int standardTileDrawable(FileIconSpec spec) {
+        if (spec == FOLDER) return R.drawable.mt_file_folder;
+        if (spec == XML) return R.drawable.mt_file_xml;
+        if (spec == DEX) return R.drawable.mt_file_dex;
+        if (spec == ARSC) return R.drawable.mt_file_arsc;
+        if (spec == TEXT || spec == JSON) return R.drawable.mt_file_text;
+        if (spec == BINARY || spec == FILE) return R.drawable.mt_file_blank;
+        return 0;
     }
 
     static boolean isFontExt(String ext) {
@@ -290,6 +301,9 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
     public Drawable drawable(Context context) {
         Bitmap pack = packBitmap(context, iconKey());
         if (pack != null) return new BitmapDrawable(context.getResources(), pack);
+        if (customTileColor(context) != null) return FileIconArt.drawable(context, this);
+        int tile = standardTileDrawable(this);
+        if (tile != 0) return ResourcesCompat.getDrawable(context.getResources(), tile, context.getTheme());
         return FileIconArt.drawable(context, this);
     }
 
@@ -300,29 +314,54 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
     public static Drawable parentDrawable(Context context) {
         Bitmap pack = packBitmap(context, "parent_folder");
         if (pack != null) return new BitmapDrawable(context.getResources(), pack);
-        return FileIconArt.parentFolderDrawable(context);
+        return FOLDER.drawable(context);
     }
 
     /** Classic flat vector tile drawable used when 3D icons preference is disabled. */
     public Drawable flatDrawable(Context context) {
+        Integer customTile = customTileColor(context);
+        if (customTile != null && this == FOLDER) {
+            return legacyFlatTile(context, R.drawable.ic_folder_mt, customTile, foreground);
+        }
+        if (customTile != null && this == FILE) {
+            return legacyFlatTile(context, R.drawable.baseline_insert_drive_file_24, customTile, foreground);
+        }
+        int tile = standardTileDrawable(this);
+        if (tile != 0) return ResourcesCompat.getDrawable(context.getResources(), tile, context.getTheme());
         float density = context.getResources().getDisplayMetrics().density;
         // PDF keeps its own white-page artwork: tinting the old glyph white on
         // the crimson tile erased the "PDF" cutout and read as a white square.
         if (this == PDF) return new PdfIconDrawable(density);
         GradientDrawable backgroundDrawable = new GradientDrawable();
         backgroundDrawable.setCornerRadius(6 * density);
-        int tile = background;
-        if (glyph == R.drawable.ic_folder_mt) {
-            tile = ThemeRegistry.packColor(context, "folder_icon_bg", 0xFF252525);
-        } else if (glyph == R.drawable.baseline_insert_drive_file_24) {
-            tile = ThemeRegistry.packColor(context, "file_icon_bg", tile);
-        }
-        backgroundDrawable.setColor(tile);
+        backgroundDrawable.setColor(background);
         Drawable raw = ResourcesCompat.getDrawable(context.getResources(), glyph, context.getTheme());
         if (raw == null) return backgroundDrawable;
         Drawable icon = raw.mutate();
         DrawableCompat.setTint(icon, foreground);
         LayerDrawable layer = new LayerDrawable(new Drawable[]{backgroundDrawable, icon});
+        int inset = Math.round(6 * density);
+        layer.setLayerInset(1, inset, inset, inset, inset);
+        return layer;
+    }
+
+    private Integer customTileColor(Context context) {
+        if (this == FOLDER) return ThemeRegistry.packColorOrNull(context, "folder_icon_bg");
+        if (this == FILE) return ThemeRegistry.packColorOrNull(context, "file_icon_bg");
+        return null;
+    }
+
+    private static Drawable legacyFlatTile(Context context, int glyph, int tileColor, int foreground) {
+        float density = context.getResources().getDisplayMetrics().density;
+        GradientDrawable background = new GradientDrawable();
+        background.setCornerRadius(6 * density);
+        background.setColor(tileColor);
+        Drawable icon = ResourcesCompat.getDrawable(
+                context.getResources(), glyph, context.getTheme());
+        if (icon == null) return background;
+        icon = icon.mutate();
+        DrawableCompat.setTint(icon, foreground);
+        LayerDrawable layer = new LayerDrawable(new Drawable[]{background, icon});
         int inset = Math.round(6 * density);
         layer.setLayerInset(1, inset, inset, inset, inset);
         return layer;

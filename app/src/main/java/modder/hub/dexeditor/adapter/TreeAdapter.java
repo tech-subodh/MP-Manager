@@ -144,7 +144,7 @@ public class TreeAdapter extends RecyclerView.Adapter<TreeAdapter.ViewHolder> {
 
         if (classDrawable == null) {
             classDrawable = new GradientDrawable();
-            classDrawable.setCornerRadius(100 * density); // Fully circular for Class
+            classDrawable.setCornerRadius(7 * density);
             classDrawable.setColor(resolveAttrColor(com.google.android.material.R.attr.colorPrimaryContainer, 0xFF3860AF));
         }
     }
@@ -424,7 +424,7 @@ public class TreeAdapter extends RecyclerView.Adapter<TreeAdapter.ViewHolder> {
                     holder.lastBackgroundType = TYPE_CLASS;
                 }
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                    holder.iconBackground.setElevation(5);
+                    holder.iconBackground.setElevation(0f);
                 }
                 break;
         }
@@ -600,8 +600,8 @@ public class TreeAdapter extends RecyclerView.Adapter<TreeAdapter.ViewHolder> {
              int textStartOffset = checkboxWidth + (type != TYPE_SNIPPET ? iconWidth : 0) + textPadding + itemPaddingLeft;
              if (holder.lastDividerMargin != textStartOffset) {
                  LinearLayout.LayoutParams dlp = (LinearLayout.LayoutParams) holder.divider.getLayoutParams();
-                 dlp.leftMargin = textStartOffset;
-                 dlp.rightMargin = (int) (16 * density);
+                 dlp.setMarginStart(textStartOffset);
+                 dlp.setMarginEnd((int) (16 * density));
                  holder.divider.setLayoutParams(dlp);
                  holder.lastDividerMargin = textStartOffset;
              }

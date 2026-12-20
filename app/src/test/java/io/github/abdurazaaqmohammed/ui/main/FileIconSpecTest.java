@@ -36,8 +36,23 @@ public class FileIconSpecTest {
         assertEquals(FileIconSpec.SHEET, FileIconSpec.forPath("/export.csv", false));
         assertEquals(FileIconSpec.SCRIPT, FileIconSpec.forPath("/run.sh", false));
         assertEquals(FileIconSpec.TEXT, FileIconSpec.forPath("/notes.txt", false));
+        assertEquals(FileIconSpec.TEXT, FileIconSpec.forPath("/config.properties", false));
         assertEquals(FileIconSpec.TEXT, FileIconSpec.forPath("/README.md", false));
         assertNull(FileIconSpec.codeSpecForExt(".txt"));
+    }
+
+    @Test
+    public void usesArchivePreviewTileKindsForAndroidFiles() {
+        assertEquals(FileIconSpec.XML, FileIconSpec.forPath("/AndroidManifest.xml", false));
+        assertEquals(FileIconSpec.DEX, FileIconSpec.forPath("/classes.dex", false));
+        assertEquals(FileIconSpec.DEX, FileIconSpec.forPath("/classes12.dex", false));
+        assertEquals(FileIconSpec.ARSC, FileIconSpec.forPath("/resources.arsc", false));
+        assertEquals(FileIconSpec.BINARY, FileIconSpec.forPath("/payload.bin", false));
+        assertEquals(FileIconSpec.FILE, FileIconSpec.forPath("/unknown.data", false));
+        assertEquals(FileIconSpec.APK, FileIconSpec.forPath("/base.apk", false));
+        assertEquals(FileIconSpec.IMAGE, FileIconSpec.forPath("/icon.png", false));
+        assertEquals(io.github.abdurazaaqmohammed.MPManager.R.drawable.mt_file_text, FileIconSpec.JSON.glyph());
+        assertEquals(io.github.abdurazaaqmohammed.MPManager.R.drawable.mt_file_blank, FileIconSpec.FILE.glyph());
     }
 
     @Test

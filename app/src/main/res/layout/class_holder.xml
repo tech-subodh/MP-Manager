@@ -27,7 +27,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
-                android:minHeight="32dp"
+                android:minHeight="48dp"
                 android:orientation="horizontal">
 
                 <ImageView
@@ -55,16 +55,16 @@
 
                 <FrameLayout
                     android:id="@+id/icon_background"
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
                     android:layout_gravity="center"
                     android:layout_marginStart="4dp"
                     android:layout_marginEnd="4dp">
 
                     <ImageView
                         android:id="@+id/imageview1"
-                        android:layout_width="12dp"
-                        android:layout_height="12dp"
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
                         android:layout_gravity="center"
                         android:focusable="false"
                         android:scaleType="fitCenter"
@@ -79,7 +79,7 @@
                         android:background="@android:color/transparent"
                         android:focusable="false"
                         android:gravity="center"
-                        android:textColor="#ffffffff"
+                        android:textColor="?attr/colorOnPrimaryContainer"
                         android:textSize="12sp"
                         android:visibility="gone" />
                 </FrameLayout>
@@ -120,7 +120,7 @@
                 android:id="@+id/divider"
                 android:layout_width="match_parent"
                 android:layout_height="0.5dp"
-
+                android:background="?attr/colorOutlineVariant"
                 android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>
