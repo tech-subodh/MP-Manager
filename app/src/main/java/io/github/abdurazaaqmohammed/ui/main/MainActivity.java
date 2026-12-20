@@ -7,6 +7,7 @@ import io.github.abdurazaaqmohammed.data.prefs.BookmarkStore;
 import io.github.abdurazaaqmohammed.data.prefs.BottomBarShortcuts;
 import io.github.abdurazaaqmohammed.data.prefs.DirSizeCache;
 import io.github.abdurazaaqmohammed.data.prefs.ListPrefs;
+import io.github.abdurazaaqmohammed.data.prefs.PrivilegeChannelPrefs;
 import io.github.abdurazaaqmohammed.data.prefs.UiPrefs;
 import io.github.abdurazaaqmohammed.domain.files.FileSorting;
 import io.github.abdurazaaqmohammed.domain.files.ZipEntryInfo;
@@ -233,6 +234,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
 
     private static WeakReference<MainActivity> CURRENT = new WeakReference<>(null);
     private static final AtomicBoolean SHIZUKU_STARTUP_PROMPTED = new AtomicBoolean(false);
+    private static final AtomicBoolean SHIZUKU_PERMISSION_REQUEST_PENDING = new AtomicBoolean(false);
 
     public static MainActivity current() {
         return CURRENT.get();
@@ -267,11 +269,17 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
     private final rikka.shizuku.Shizuku.OnRequestPermissionResultListener shizukuPermissionResultListener =
             (requestCode, grantResult) -> {
                 if (requestCode != PrivilegeManager.Shizuku.PERMISSION_CODE) return;
+                SHIZUKU_PERMISSION_REQUEST_PENDING.set(false);
                 PrivilegeManager.Shizuku.onPermissionResult(grantResult);
                 if (grantResult == PackageManager.PERMISSION_GRANTED) {
-                    AppExecutors.io().execute(() -> PrivilegeManager.Shizuku.warmUp(getApplicationContext()));
+                    activateShizukuFileAccessIfAllowed();
                     retryPendingRestrictedFolder();
                     AppExecutors.runOnUiIfAlive(this, () -> refreshSidebarAsync(getSidebarSectionOrder()));
+                } else if (pendingRestrictedFolder != null) {
+                    pendingRestrictedFolder = null;
+                    AppExecutors.runOnUiIfAlive(this, () -> MpFeedback.show(this,
+                            getString(R.string.shizuku_running_no_perm),
+                            findViewById(R.id.bottomBar)));
                 }
             };
     private TextView batteryMonitorText;
@@ -4458,28 +4466,62 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
     }
 
     private void maybeRequestShizukuPermissionOnStartup() {
-        if (isFinishing() || isDestroyed() || SHIZUKU_STARTUP_PROMPTED.get()) return;
+        if (isFinishing() || isDestroyed()) return;
         if (!PrivilegeManager.Shizuku.isRunning()) return;
         if (PrivilegeManager.Shizuku.hasPermission()) {
-            PrivilegeManager.invalidateRouting();
+            activateShizukuFileAccessIfAllowed();
             retryPendingRestrictedFolder();
+            AppExecutors.runOnUiIfAlive(this, () -> refreshSidebarAsync(getSidebarSectionOrder()));
             return;
         }
+        if (SHIZUKU_STARTUP_PROMPTED.get()) return;
         AppExecutors.runOnUiIfAlive(this, () -> {
             if (isFinishing() || isDestroyed() || !PrivilegeManager.Shizuku.isRunning()) return;
             if (PrivilegeManager.Shizuku.hasPermission()) {
-                PrivilegeManager.invalidateRouting();
+                activateShizukuFileAccessIfAllowed();
+                retryPendingRestrictedFolder();
                 return;
             }
             if (!SHIZUKU_STARTUP_PROMPTED.compareAndSet(false, true)) return;
+            SHIZUKU_PERMISSION_REQUEST_PENDING.set(true);
             PrivilegeManager.Shizuku.requestPermission();
         });
+    }
+
+    private boolean activateShizukuFileAccessIfAllowed() {
+        boolean enabled = PrivilegeChannelPrefs.enableShizukuFileAccessIfUnset(this);
+        PrivilegeManager.invalidateRouting();
+        if (enabled) {
+            Context appContext = getApplicationContext();
+            AppExecutors.io().execute(() -> PrivilegeManager.Shizuku.warmUp(appContext));
+        }
+        return enabled;
+    }
+
+    private void requestShizukuPermissionForFolder(ShellSession session, File folder, boolean pane1) {
+        pendingRestrictedFolder = folder;
+        pendingRestrictedFolderPane1 = pane1;
+        if (SHIZUKU_PERMISSION_REQUEST_PENDING.compareAndSet(false, true)) {
+            session.requestPermission();
+        }
     }
 
     /** Guide users when Android/data or Android/obb has no active file backend. */
     private void showShizukuGuideOnce(File folder, boolean pane1) {
         ShellSession session = PrivilegeManager.shizukuExplicit();
         boolean installed = session.isInstalled(this);
+        boolean available = installed && session.isAvailable();
+        boolean granted = available && session.isGranted();
+        if (granted && activateShizukuFileAccessIfAllowed()) {
+            pendingRestrictedFolder = folder;
+            pendingRestrictedFolderPane1 = pane1;
+            retryPendingRestrictedFolder();
+            return;
+        }
+        if (available && !granted && PrivilegeChannelPrefs.canEnableShizukuFileAccess(this)) {
+            requestShizukuPermissionForFolder(session, folder, pane1);
+            return;
+        }
         String message;
         int positiveLabel;
         Runnable onPositive;
@@ -4487,11 +4529,11 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
             message = rss.getString(R.string.shizuku_needed);
             positiveLabel = R.string.shizuku_install;
             onPositive = () -> session.openShizukuApp(this);
-        } else if (!session.isAvailable()) {
+        } else if (!available) {
             message = rss.getString(R.string.shizuku_not_running_hint);
             positiveLabel = R.string.shizuku_open;
             onPositive = () -> session.openShizukuApp(this);
-        } else if (session.isGranted()) {
+        } else if (granted) {
             message = rss.getString(R.string.android_data_shizuku_settings_hint);
             positiveLabel = R.string.storage_open_settings;
             onPositive = () -> {
@@ -4501,11 +4543,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         } else {
             message = rss.getString(R.string.shizuku_needed);
             positiveLabel = R.string.shizuku_grant;
-            onPositive = () -> {
-                pendingRestrictedFolderPane1 = pane1;
-                pendingRestrictedFolder = folder;
-                session.requestPermission();
-            };
+            onPositive = () -> requestShizukuPermissionForFolder(session, folder, pane1);
         }
         // Once the binder arrives (user started Shizuku / granted), reload this folder automatically.
         session.onBinderReceived(() -> AppExecutors.runOnUiIfAlive(MainActivity.this, () -> {
@@ -4525,7 +4563,18 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         boolean pane1 = pendingRestrictedFolderPane1;
         Context appContext = getApplicationContext();
         AppExecutors.io().execute(() -> {
-            if (PrivilegeManager.Files.fileBackend(appContext) == PrivilegeManager.Backend.NONE) return;
+            if (PrivilegeManager.Files.fileBackend(appContext) == PrivilegeManager.Backend.NONE) {
+                AppExecutors.runOnUiIfAlive(this, () -> {
+                    File pending = pendingRestrictedFolder;
+                    if (pending == null || !pending.getAbsolutePath().equals(folder.getAbsolutePath())) return;
+                    pendingRestrictedFolder = null;
+                    File current = pane1 ? pane1Folder : pane2Folder;
+                    if (current != null && current.getAbsolutePath().equals(folder.getAbsolutePath())) {
+                        showShizukuGuideOnce(folder, pane1);
+                    }
+                });
+                return;
+            }
             AppExecutors.runOnUiIfAlive(this, () -> {
                 File pending = pendingRestrictedFolder;
                 if (pending == null || !pending.getAbsolutePath().equals(folder.getAbsolutePath())) return;

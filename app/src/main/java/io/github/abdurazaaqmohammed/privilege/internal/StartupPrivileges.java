@@ -10,6 +10,7 @@ import android.os.Handler;
 import androidx.preference.PreferenceManager;
 
 import io.github.abdurazaaqmohammed.MPManager.R;
+import io.github.abdurazaaqmohammed.data.prefs.PrivilegeChannelPrefs;
 import io.github.abdurazaaqmohammed.privilege.internal.ShizukuShell;
 import io.github.abdurazaaqmohammed.data.prefs.WorkingModePrefs;
 import io.github.abdurazaaqmohammed.ui.common.components.MpFeedback;
@@ -76,7 +77,10 @@ public final class StartupPrivileges {
 
         if (!gotRoot) {
             if (reqShell) {
-                if (ShizukuManager.hasPermission() || Shizuku.pingBinder()) {
+                if (PrivilegeChannelPrefs.explicitlyDisabled(
+                        activity, PrivilegeChannelPrefs.Channel.SHIZUKU)) {
+                    WorkingModePrefs.refreshMirror(activity);
+                } else if (ShizukuManager.hasPermission() || Shizuku.pingBinder()) {
                     rm.setWorkingMode(WorkingModePrefs.WorkingMode.SHIZUKU);
                     handler.post(refreshSidebar);
                 }

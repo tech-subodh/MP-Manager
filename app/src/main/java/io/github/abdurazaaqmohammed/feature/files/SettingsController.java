@@ -2156,8 +2156,11 @@ public class SettingsController {
                 AppExecutors.io().execute(() -> {
                     boolean running = PrivilegeManager.Shizuku.isRunning();
                     boolean granted = running && PrivilegeManager.Shizuku.hasPermission();
-                    if (granted) PrivilegeManager.Shizuku.warmUp(appCtx);
+                    boolean fileAccessEnabled = granted
+                            && PrivilegeChannelPrefs.enableShizukuFileAccessIfUnset(appCtx);
+                    if (fileAccessEnabled) PrivilegeManager.Shizuku.warmUp(appCtx);
                     AppExecutors.runOnUiIfAlive(activity, () -> {
+                        if (fileAccessEnabled) shizukuFileOpsToggle.setChecked(true);
                         if (!PrivilegeChannelPrefs.enabled(activity, PrivilegeChannelPrefs.Channel.SHIZUKU)) {
                             applyChannelUi.run();
                             return;
@@ -2305,9 +2308,14 @@ public class SettingsController {
                     AppExecutors.io().execute(() -> {
                         PrivilegeManager.Shizuku.probeRunning();
                         PrivilegeManager.Shizuku.probePermission();
-                        PrivilegeManager.Shizuku.warmUp(appCtx);
+                        boolean fileAccessEnabled =
+                                PrivilegeChannelPrefs.enableShizukuFileAccessIfUnset(appCtx);
+                        if (fileAccessEnabled) PrivilegeManager.Shizuku.warmUp(appCtx);
                         PrivilegeManager.invalidateRouting();
-                        AppExecutors.runOnUiIfAlive(activity, onResult);
+                        AppExecutors.runOnUiIfAlive(activity, () -> {
+                            if (fileAccessEnabled) shizukuFileOpsToggle.setChecked(true);
+                            onResult.run();
+                        });
                     });
                 } else {
                     MpFeedback.show(activity, activity.getString(R.string.shizuku_running_no_perm), null);

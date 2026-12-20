@@ -25,6 +25,7 @@ public class PrivilegeChannelPrefsTest {
     private static final String KEY_ROOT = "root_channel_enabled";
     private static final String KEY_DHIZUKU = "dhizuku_channel_enabled";
     private static final String KEY_SHIZUKU = "shizuku_channel_enabled";
+    private static final String KEY_SHIZUKU_FILE_OPS = "shizuku_file_ops";
     private static final String KEY_MIGRATED = "privilege_channels_migrated";
 
     @Test
@@ -141,6 +142,41 @@ public class PrivilegeChannelPrefsTest {
         assertTrue(shizukuOn.getBoolean(KEY_SHIZUKU, false));
         assertFalse(shizukuOn.contains(KEY_ROOT));
         assertTrue(shizukuOn.getBoolean(KEY_MIGRATED, false));
+    }
+
+    @Test
+    public void enablesOnlyUnsetShizukuFileAccessSwitches() {
+        FakeSharedPreferences prefs = new FakeSharedPreferences();
+
+        assertTrue(PrivilegeChannelPrefs.canEnableShizukuFileAccess(prefs));
+        assertTrue(PrivilegeChannelPrefs.enableShizukuFileAccessIfUnset(prefs));
+
+        assertTrue(prefs.getBoolean(KEY_SHIZUKU, false));
+        assertTrue(prefs.getBoolean(KEY_SHIZUKU_FILE_OPS, false));
+    }
+
+    @Test
+    public void preservesExplicitShizukuFileOperationsOff() {
+        FakeSharedPreferences prefs = new FakeSharedPreferences();
+        prefs.edit().putBoolean(KEY_SHIZUKU_FILE_OPS, false).apply();
+
+        assertFalse(PrivilegeChannelPrefs.canEnableShizukuFileAccess(prefs));
+        assertFalse(PrivilegeChannelPrefs.enableShizukuFileAccessIfUnset(prefs));
+
+        assertTrue(prefs.getBoolean(KEY_SHIZUKU, false));
+        assertFalse(prefs.getBoolean(KEY_SHIZUKU_FILE_OPS, true));
+    }
+
+    @Test
+    public void preservesExplicitShizukuChannelOff() {
+        FakeSharedPreferences prefs = new FakeSharedPreferences();
+        prefs.edit().putBoolean(KEY_SHIZUKU, false).apply();
+
+        assertFalse(PrivilegeChannelPrefs.canEnableShizukuFileAccess(prefs));
+        assertFalse(PrivilegeChannelPrefs.enableShizukuFileAccessIfUnset(prefs));
+
+        assertFalse(prefs.getBoolean(KEY_SHIZUKU, true));
+        assertFalse(prefs.contains(KEY_SHIZUKU_FILE_OPS));
     }
 
     /** Minimal in-memory {@link SharedPreferences} for the migration path. */

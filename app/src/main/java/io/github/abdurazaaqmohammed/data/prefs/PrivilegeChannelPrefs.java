@@ -28,6 +28,7 @@ public final class PrivilegeChannelPrefs {
     private static final String KEY_ROOT = "root_channel_enabled";
     private static final String KEY_DHIZUKU = "dhizuku_channel_enabled";
     private static final String KEY_SHIZUKU = "shizuku_channel_enabled";
+    private static final String KEY_SHIZUKU_FILE_OPS = "shizuku_file_ops";
     private static final String KEY_MIGRATED = "privilege_channels_migrated";
 
     /** One privilege channel. Future channels extend this enum. */
@@ -57,6 +58,55 @@ public final class PrivilegeChannelPrefs {
         SharedPreferences prefs = prefs(context);
         migrateOnce(prefs);
         prefs.edit().putBoolean(channel.prefKey, on).apply();
+    }
+
+    /** True when neither Shizuku access switch has an explicit OFF value. */
+    public static boolean canEnableShizukuFileAccess(Context context) {
+        if (context == null) return false;
+        return canEnableShizukuFileAccess(prefs(context));
+    }
+
+    /**
+     * Enables unset Shizuku access switches without replacing an explicit
+     * user choice. Returns true only when both switches are enabled.
+     */
+    public static boolean enableShizukuFileAccessIfUnset(Context context) {
+        if (context == null) return false;
+        SharedPreferences prefs = prefs(context);
+        boolean enabled = enableShizukuFileAccessIfUnset(prefs);
+        WorkingModePrefs.refreshMirror(context);
+        return enabled;
+    }
+
+    public static boolean explicitlyDisabled(Context context, Channel channel) {
+        if (context == null) return false;
+        SharedPreferences prefs = prefs(context);
+        migrateOnce(prefs);
+        return prefs.contains(channel.prefKey) && !prefs.getBoolean(channel.prefKey, false);
+    }
+
+    static boolean canEnableShizukuFileAccess(SharedPreferences prefs) {
+        migrateOnce(prefs);
+        boolean channelAllowed = !prefs.contains(KEY_SHIZUKU)
+                || prefs.getBoolean(KEY_SHIZUKU, false);
+        boolean fileOpsAllowed = !prefs.contains(KEY_SHIZUKU_FILE_OPS)
+                || prefs.getBoolean(KEY_SHIZUKU_FILE_OPS, false);
+        return channelAllowed && fileOpsAllowed;
+    }
+
+    static boolean enableShizukuFileAccessIfUnset(SharedPreferences prefs) {
+        migrateOnce(prefs);
+        boolean channelEnabled = prefs.getBoolean(KEY_SHIZUKU, false);
+        SharedPreferences.Editor editor = prefs.edit();
+        if (!prefs.contains(KEY_SHIZUKU)) {
+            editor.putBoolean(KEY_SHIZUKU, true);
+            channelEnabled = true;
+        }
+        if (channelEnabled && !prefs.contains(KEY_SHIZUKU_FILE_OPS)) {
+            editor.putBoolean(KEY_SHIZUKU_FILE_OPS, true);
+        }
+        editor.apply();
+        return channelEnabled && prefs.getBoolean(KEY_SHIZUKU_FILE_OPS, false);
     }
 
     /**
