@@ -229,7 +229,7 @@
                     android:id="@+id/panesDivider"
                     android:layout_width="1dp"
                     android:layout_height="match_parent"
-                    android:alpha="@fraction/mp_main_pane_divider_alpha"
+                    android:alpha="@dimen/mp_main_pane_divider_alpha"
                     android:background="?attr/colorOutlineVariant" />
 
                 <androidx.swiperefreshlayout.widget.SwipeRefreshLayout

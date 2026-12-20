@@ -7,4 +7,5 @@
     <dimen name="mp_content_padding">16dp</dimen>
     <dimen name="mp_toolbar_height">56dp</dimen>
     <dimen name="mp_elevation">4dp</dimen>
+    <item name="mp_main_pane_divider_alpha" format="float" type="dimen">0.45</item>
 </resources>
