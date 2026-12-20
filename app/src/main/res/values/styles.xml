@@ -24,16 +24,117 @@
         <item name="materialButtonStyle">@style/Widget.MPManager.Button</item>
         <item name="materialButtonOutlinedStyle">@style/Widget.MPManager.Button.Outlined</item>
     </style>
-    <style name="Theme.MyApp.Dark" parent="Theme.Material3.DynamicColors.Dark.NoActionBar">
-        <item name="android:statusBarColor">?attr/colorSurface</item>
-        <item name="android:navigationBarColor">?attr/colorSurface</item>
+    <style name="Theme.MPManager.DarkPalette" parent="Theme.Material3.DynamicColors.Dark.NoActionBar">
+        <item name="mpTopBarSurface">@color/mp_dark_status_bar</item>
+        <item name="mpBottomBarSurface">@color/mp_dark_bottom_bar</item>
+        <item name="colorPrimary">@color/mp_dark_accent</item>
+        <item name="colorOnPrimary">#13212A</item>
+        <item name="colorPrimaryContainer">@color/mp_dark_selected</item>
+        <item name="colorOnPrimaryContainer">@color/mp_dark_primary_text</item>
+        <item name="colorSecondary">@color/mp_dark_accent</item>
+        <item name="colorOnSecondary">#13212A</item>
+        <item name="colorSecondaryContainer">@color/mp_dark_selected</item>
+        <item name="colorOnSecondaryContainer">@color/mp_dark_primary_text</item>
+        <item name="colorTertiary">@color/mp_dark_accent</item>
+        <item name="colorOnTertiary">#13212A</item>
+        <item name="colorTertiaryContainer">@color/mp_dark_selected</item>
+        <item name="colorOnTertiaryContainer">@color/mp_dark_primary_text</item>
+        <item name="colorError">#FFFFB4AB</item>
+        <item name="colorOnError">#FF690005</item>
+        <item name="colorErrorContainer">#FF93000A</item>
+        <item name="colorOnErrorContainer">#FFFFDAD6</item>
+        <item name="colorSurface">@color/mp_dark_main_surface</item>
+        <item name="colorOnSurface">@color/mp_dark_primary_text</item>
+        <item name="colorSurfaceVariant">@color/mp_dark_popup_surface</item>
+        <item name="colorOnSurfaceVariant">@color/mp_dark_secondary_text</item>
+        <item name="colorOutline">#FF6B6B6B</item>
+        <item name="colorOutlineVariant">@color/mp_dark_divider</item>
+        <item name="colorSurfaceDim">@color/mp_dark_status_bar</item>
+        <item name="colorSurfaceBright">#FF3A3A3A</item>
+        <item name="colorSurfaceContainerLowest">@color/mp_dark_status_bar</item>
+        <item name="colorSurfaceContainerLow">@color/mp_dark_bottom_bar</item>
+        <item name="colorSurfaceContainer">@color/mp_dark_popup_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/mp_dark_popup_surface</item>
+        <item name="colorSurfaceContainerHighest">@color/mp_dark_divider</item>
+        <item name="colorSurfaceInverse">@color/mp_dark_primary_text</item>
+        <item name="colorOnSurfaceInverse">@color/mp_dark_main_surface</item>
+        <item name="colorPrimaryInverse">@color/mp_dark_accent</item>
+        <item name="colorPrimaryFixed">#FFB8DFFF</item>
+        <item name="colorPrimaryFixedDim">@color/mp_dark_accent</item>
+        <item name="colorOnPrimaryFixed">#FF13212A</item>
+        <item name="colorOnPrimaryFixedVariant">#FF283B49</item>
+        <item name="colorSecondaryFixed">#FFB8DFFF</item>
+        <item name="colorSecondaryFixedDim">@color/mp_dark_accent</item>
+        <item name="colorOnSecondaryFixed">#FF13212A</item>
+        <item name="colorOnSecondaryFixedVariant">#FF283B49</item>
+        <item name="colorTertiaryFixed">#FFB8DFFF</item>
+        <item name="colorTertiaryFixedDim">@color/mp_dark_accent</item>
+        <item name="colorOnTertiaryFixed">#FF13212A</item>
+        <item name="colorOnTertiaryFixedVariant">#FF283B49</item>
+        <item name="colorAccent">@color/mp_dark_accent</item>
+        <item name="android:colorAccent">@color/mp_dark_accent</item>
+    </style>
+    <style name="ThemeOverlay.MPManager.DarkPalette" parent="android:ThemeOverlay">
+        <item name="mpTopBarSurface">@color/mp_dark_status_bar</item>
+        <item name="mpBottomBarSurface">@color/mp_dark_bottom_bar</item>
+        <item name="colorPrimary">@color/mp_dark_accent</item>
+        <item name="colorOnPrimary">#13212A</item>
+        <item name="colorPrimaryContainer">@color/mp_dark_selected</item>
+        <item name="colorOnPrimaryContainer">@color/mp_dark_primary_text</item>
+        <item name="colorSecondary">@color/mp_dark_accent</item>
+        <item name="colorOnSecondary">#13212A</item>
+        <item name="colorSecondaryContainer">@color/mp_dark_selected</item>
+        <item name="colorOnSecondaryContainer">@color/mp_dark_primary_text</item>
+        <item name="colorTertiary">@color/mp_dark_accent</item>
+        <item name="colorOnTertiary">#13212A</item>
+        <item name="colorTertiaryContainer">@color/mp_dark_selected</item>
+        <item name="colorOnTertiaryContainer">@color/mp_dark_primary_text</item>
+        <item name="colorError">#FFFFB4AB</item>
+        <item name="colorOnError">#FF690005</item>
+        <item name="colorErrorContainer">#FF93000A</item>
+        <item name="colorOnErrorContainer">#FFFFDAD6</item>
+        <item name="colorSurface">@color/mp_dark_main_surface</item>
+        <item name="colorOnSurface">@color/mp_dark_primary_text</item>
+        <item name="colorSurfaceVariant">@color/mp_dark_popup_surface</item>
+        <item name="colorOnSurfaceVariant">@color/mp_dark_secondary_text</item>
+        <item name="colorOutline">#FF6B6B6B</item>
+        <item name="colorOutlineVariant">@color/mp_dark_divider</item>
+        <item name="colorSurfaceDim">@color/mp_dark_status_bar</item>
+        <item name="colorSurfaceBright">#FF3A3A3A</item>
+        <item name="colorSurfaceContainerLowest">@color/mp_dark_status_bar</item>
+        <item name="colorSurfaceContainerLow">@color/mp_dark_bottom_bar</item>
+        <item name="colorSurfaceContainer">@color/mp_dark_popup_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/mp_dark_popup_surface</item>
+        <item name="colorSurfaceContainerHighest">@color/mp_dark_divider</item>
+        <item name="colorSurfaceInverse">@color/mp_dark_primary_text</item>
+        <item name="colorOnSurfaceInverse">@color/mp_dark_main_surface</item>
+        <item name="colorPrimaryInverse">@color/mp_dark_accent</item>
+        <item name="colorPrimaryFixed">#FFB8DFFF</item>
+        <item name="colorPrimaryFixedDim">@color/mp_dark_accent</item>
+        <item name="colorOnPrimaryFixed">#FF13212A</item>
+        <item name="colorOnPrimaryFixedVariant">#FF283B49</item>
+        <item name="colorSecondaryFixed">#FFB8DFFF</item>
+        <item name="colorSecondaryFixedDim">@color/mp_dark_accent</item>
+        <item name="colorOnSecondaryFixed">#FF13212A</item>
+        <item name="colorOnSecondaryFixedVariant">#FF283B49</item>
+        <item name="colorTertiaryFixed">#FFB8DFFF</item>
+        <item name="colorTertiaryFixedDim">@color/mp_dark_accent</item>
+        <item name="colorOnTertiaryFixed">#FF13212A</item>
+        <item name="colorOnTertiaryFixedVariant">#FF283B49</item>
+        <item name="colorAccent">@color/mp_dark_accent</item>
+        <item name="android:colorAccent">@color/mp_dark_accent</item>
+    </style>
+    <style name="Theme.MyApp.Dark" parent="@style/Theme.MPManager.DarkPalette">
+        <item name="android:windowBackground">@color/mp_dark_main_surface</item>
+        <item name="android:statusBarColor">@color/mp_dark_status_bar</item>
+        <item name="android:navigationBarColor">@color/mp_dark_bottom_bar</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
         <item name="android:windowActivityTransitions">true</item>
         <item name="android:windowContentTransitions">true</item>
         <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.MPManager.Small</item>
-        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.MPManager.Medium</item>
-        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.MPManager.Large</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.MPManager.DarkComponent</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.MPManager.DarkComponent</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.MPManager.MaterialAlertDialog</item>
         <item name="alertDialogTheme">@style/ThemeOverlay.MPManager.AlertDialog</item>
         <item name="materialButtonStyle">@style/Widget.MPManager.Button</item>
@@ -128,6 +229,8 @@
     </style>
 
     <style name="ThemeOverlay.MPManager.Defaults" parent="android:ThemeOverlay">
+        <item name="mpTopBarSurface">?attr/colorSurface</item>
+        <item name="mpBottomBarSurface">?attr/colorSurface</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.MPManager.MaterialAlertDialog</item>
         <item name="alertDialogTheme">@style/ThemeOverlay.MPManager.AlertDialog</item>
         <item name="materialButtonStyle">@style/Widget.MPManager.Button</item>
@@ -672,6 +775,10 @@
     <style name="ShapeAppearance.MPManager.Large" parent="ShapeAppearance.Material3.LargeComponent">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">24dp</item>
+    </style>
+    <style name="ShapeAppearance.MPManager.DarkComponent" parent="ShapeAppearance.Material3.LargeComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
     </style>
     <style name="Widget.MPManager.Card" parent="Widget.Material3.CardView.Elevated">
         <item name="cardCornerRadius">16dp</item>

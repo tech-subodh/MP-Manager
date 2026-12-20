@@ -714,6 +714,19 @@ public final class ThemeRegistry {
         }
         int seed = resolveUserAccent(activity);
         if (seed != 0) applyClosestAccent(activity, seed);
+        applyMatteDarkPalette(activity);
+    }
+
+    private static void applyMatteDarkPalette(Context context) {
+        if (context == null || !isDarkTheme(context) || ThemePacks.active(context) != null) {
+            return;
+        }
+        String themeId = getCurrentId(context);
+        if (!BuiltInThemes.DARK_ID.equals(themeId)
+                && !BuiltInThemes.SYSTEM_DEFAULT_ID.equals(themeId)) {
+            return;
+        }
+        context.getTheme().applyStyle(R.style.ThemeOverlay_MPManager_DarkPalette, true);
     }
 
     private static void applyClosestAccent(Activity activity, int argb) {
@@ -957,7 +970,7 @@ public final class ThemeRegistry {
                     androidx.appcompat.widget.Toolbar toolbar =
                             (androidx.appcompat.widget.Toolbar) child;
                     toolbar.setBackground(new ColorDrawable(attrColor(activity,
-                            com.google.android.material.R.attr.colorSurface)));
+                            R.attr.mpTopBarSurface)));
                     int onSurface = attrColor(activity,
                             com.google.android.material.R.attr.colorOnSurface);
                     int onSurfaceVariant = attrColor(activity,
@@ -979,7 +992,7 @@ public final class ThemeRegistry {
                 try {
                     android.widget.Toolbar toolbar = (android.widget.Toolbar) child;
                     toolbar.setBackground(new ColorDrawable(attrColor(activity,
-                            com.google.android.material.R.attr.colorSurface)));
+                            R.attr.mpTopBarSurface)));
                     toolbar.setTitleTextColor(attrColor(activity,
                             com.google.android.material.R.attr.colorOnSurface));
                     toolbar.setSubtitleTextColor(attrColor(activity,
@@ -1085,8 +1098,12 @@ public final class ThemeRegistry {
             int surfaceColor = BuiltInThemes.BLACK_ID.equals(pluginId) ? Color.BLACK
                     : MaterialColors.getColor(activity,
                         com.google.android.material.R.attr.colorSurface, Color.TRANSPARENT);
+            int statusBarColor = attrColor(activity, android.R.attr.statusBarColor);
+            if (statusBarColor == Color.TRANSPARENT) statusBarColor = surfaceColor;
+            int navigationBarColor = attrColor(activity, android.R.attr.navigationBarColor);
+            if (navigationBarColor == Color.TRANSPARENT) navigationBarColor = surfaceColor;
             android.view.Window window = activity.getWindow();
-            window.setStatusBarColor(packColor(activity, "status_bar", surfaceColor));
+            window.setStatusBarColor(packColor(activity, "status_bar", statusBarColor));
             // Light navigation icons are only renderable on API 26+ (flag) and
             // reliably on 27+; below that a surface-colored bar shows white
             // icons on white, so use a dark bar to keep the buttons visible.
@@ -1095,7 +1112,7 @@ public final class ThemeRegistry {
                 window.setNavigationBarColor(MaterialColors.getColor(activity,
                         com.google.android.material.R.attr.colorOnSurface, Color.BLACK));
             } else {
-                window.setNavigationBarColor(packColor(activity, "nav_bar", surfaceColor));
+                window.setNavigationBarColor(packColor(activity, "nav_bar", navigationBarColor));
             }
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M && lightBars) {
                 // Old devices can't render dark status bar icons; use a dark
@@ -1296,6 +1313,7 @@ public final class ThemeRegistry {
                 if (pack != null) primary = pack.accent;
             }
             if (ThemePackPalette.apply(wrapper, palette, primary)) {
+                applyMatteDarkPalette(wrapper);
                 return wrapper;
             }
             if (primary != null && primary != 0) {
@@ -1303,6 +1321,7 @@ public final class ThemeRegistry {
                         isDarkTheme(app) ? 1 : 0];
                 if (overlay != 0) wrapper.getTheme().applyStyle(overlay, true);
             }
+            applyMatteDarkPalette(wrapper);
             return wrapper;
         } catch (Exception e) {
             return app;

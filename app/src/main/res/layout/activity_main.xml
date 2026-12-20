@@ -22,7 +22,7 @@
                 android:orientation="horizontal"
                 android:paddingStart="@dimen/mp_content_padding"
                 android:paddingEnd="@dimen/mp_content_padding"
-                android:background="?attr/colorSurface"
+                android:background="?attr/mpTopBarSurface"
                 android:elevation="@dimen/mp_elevation"
                 android:gravity="center_vertical">
 
@@ -229,7 +229,7 @@
                     android:id="@+id/panesDivider"
                     android:layout_width="1dp"
                     android:layout_height="match_parent"
-                    android:alpha="0.45"
+                    android:alpha="@fraction/mp_main_pane_divider_alpha"
                     android:background="?attr/colorOutlineVariant" />
 
                 <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -368,7 +368,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_alignParentBottom="true"
-                android:background="?attr/colorSurface"
+                android:background="?attr/mpBottomBarSurface"
                 android:elevation="@dimen/mp_elevation"
                 android:orientation="vertical">
 

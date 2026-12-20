@@ -35,4 +35,6 @@
 
     <attr name="diffAdded" format="color" />
     <attr name="diffModified" format="color" />
+    <attr name="mpTopBarSurface" format="color|reference" />
+    <attr name="mpBottomBarSurface" format="color|reference" />
 </resources>
