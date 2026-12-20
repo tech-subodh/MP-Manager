@@ -38,6 +38,7 @@ import io.github.abdurazaaqmohammed.util.text.ShellQuote;
 import io.github.abdurazaaqmohammed.privilege.api.ShellSession;
 import io.github.abdurazaaqmohammed.privilege.api.FileOpsSession.CopyOp;
 import rikka.shizuku.Shizuku;
+import rikka.shizuku.ShizukuProvider;
 
 public final class ShizukuManager {
 
@@ -146,10 +147,55 @@ public final class ShizukuManager {
         cachedPermission = null;
     }
 
+    public static void cachePermissionResult(int grantResult) {
+        cachedRunning = Boolean.TRUE;
+        cachedPermission = grantResult == PackageManager.PERMISSION_GRANTED;
+    }
+
+    public static void requestBinder(Context context) {
+        if (context == null || Build.VERSION.SDK_INT < 23) return;
+        try {
+            ShizukuProvider.requestBinderForNonProviderProcess(context.getApplicationContext());
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public static void addBinderReceivedListenerSticky(Shizuku.OnBinderReceivedListener listener) {
+        if (listener == null) return;
+        try {
+            Shizuku.addBinderReceivedListenerSticky(listener);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public static void removeBinderReceivedListener(Shizuku.OnBinderReceivedListener listener) {
+        if (listener == null) return;
+        try {
+            Shizuku.removeBinderReceivedListener(listener);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public static void addPermissionListener(Shizuku.OnRequestPermissionResultListener listener) {
+        if (listener == null) return;
+        try {
+            Shizuku.addRequestPermissionResultListener(listener);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public static void requestPermission() {
+        try {
+            if (Build.VERSION.SDK_INT < 23 || Shizuku.isPreV11()) return;
+            Shizuku.requestPermission(PERMISSION_CODE);
+        } catch (Throwable ignored) {
+        }
+    }
+
     public static void requestPermission(Activity activity,
                                          Shizuku.OnRequestPermissionResultListener listener) {
         try {
-            if (Shizuku.isPreV11()) return;
+            if (Build.VERSION.SDK_INT < 23 || Shizuku.isPreV11()) return;
             Shizuku.addRequestPermissionResultListener(listener);
             Shizuku.requestPermission(PERMISSION_CODE);
         } catch (Throwable ignored) {
@@ -157,6 +203,7 @@ public final class ShizukuManager {
     }
 
     public static void removePermissionListener(Shizuku.OnRequestPermissionResultListener listener) {
+        if (listener == null) return;
         try {
             Shizuku.removeRequestPermissionResultListener(listener);
         } catch (Throwable ignored) {

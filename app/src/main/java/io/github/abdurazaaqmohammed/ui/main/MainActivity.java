@@ -211,6 +211,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -231,6 +232,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         io.github.abdurazaaqmohammed.re.api.ReHost {
 
     private static WeakReference<MainActivity> CURRENT = new WeakReference<>(null);
+    private static final AtomicBoolean SHIZUKU_STARTUP_PROMPTED = new AtomicBoolean(false);
 
     public static MainActivity current() {
         return CURRENT.get();
@@ -257,6 +259,18 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
     public boolean isSidebarDrawerOpen;
     public boolean isBookmarksDrawerOpen;
     private boolean isRightDrawerOpen;
+    private boolean shizukuStartupListenersRegistered;
+    private final rikka.shizuku.Shizuku.OnBinderReceivedListener shizukuBinderReceivedListener =
+            this::maybeRequestShizukuPermissionOnStartup;
+    private final rikka.shizuku.Shizuku.OnRequestPermissionResultListener shizukuPermissionResultListener =
+            (requestCode, grantResult) -> {
+                if (requestCode != PrivilegeManager.Shizuku.PERMISSION_CODE) return;
+                PrivilegeManager.Shizuku.onPermissionResult(grantResult);
+                if (grantResult == PackageManager.PERMISSION_GRANTED) {
+                    AppExecutors.io().execute(() -> PrivilegeManager.Shizuku.warmUp(getApplicationContext()));
+                    AppExecutors.runOnUiIfAlive(this, () -> refreshSidebarAsync(getSidebarSectionOrder()));
+                }
+            };
     private TextView batteryMonitorText;
     private final Runnable batteryTicker = new Runnable() {
         @Override
@@ -1328,6 +1342,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         requestPermissionLauncher = registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> { });
 
         handler = new Handler(Looper.getMainLooper());
+        registerShizukuStartupListeners();
         navigation.restore(this);
         drawerLayout = findViewById(R.id.drawer_layout);
         batteryMonitorText = findViewById(R.id.batteryMonitorText);
@@ -4415,6 +4430,40 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         }
     }
 
+    private void registerShizukuStartupListeners() {
+        if (shizukuStartupListenersRegistered) return;
+        shizukuStartupListenersRegistered = true;
+        PrivilegeManager.Shizuku.addPermissionListener(shizukuPermissionResultListener);
+        PrivilegeManager.Shizuku.addBinderReceivedListenerSticky(shizukuBinderReceivedListener);
+        PrivilegeManager.Shizuku.requestBinder(this);
+        maybeRequestShizukuPermissionOnStartup();
+    }
+
+    private void unregisterShizukuStartupListeners() {
+        if (!shizukuStartupListenersRegistered) return;
+        shizukuStartupListenersRegistered = false;
+        PrivilegeManager.Shizuku.removeBinderReceivedListener(shizukuBinderReceivedListener);
+        PrivilegeManager.Shizuku.removePermissionListener(shizukuPermissionResultListener);
+    }
+
+    private void maybeRequestShizukuPermissionOnStartup() {
+        if (isFinishing() || isDestroyed() || SHIZUKU_STARTUP_PROMPTED.get()) return;
+        if (!PrivilegeManager.Shizuku.isRunning()) return;
+        if (PrivilegeManager.Shizuku.hasPermission()) {
+            PrivilegeManager.invalidateRouting();
+            return;
+        }
+        AppExecutors.runOnUiIfAlive(this, () -> {
+            if (isFinishing() || isDestroyed() || !PrivilegeManager.Shizuku.isRunning()) return;
+            if (PrivilegeManager.Shizuku.hasPermission()) {
+                PrivilegeManager.invalidateRouting();
+                return;
+            }
+            if (!SHIZUKU_STARTUP_PROMPTED.compareAndSet(false, true)) return;
+            PrivilegeManager.Shizuku.requestPermission();
+        });
+    }
+
     /** Nudge to install/start/grant Shizuku when the user hits an Android/data folder without it. */
     private void showShizukuGuideOnce(File folder, boolean pane1) {
         ShellSession session = PrivilegeManager.shizukuExplicit();
@@ -5781,6 +5830,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
 
     @Override
     protected void onDestroy() {
+        unregisterShizukuStartupListeners();
         FirstRunSetupHelper.onHostDestroyed(this);
         if (legacyResetDialog != null && legacyResetDialog.isShowing()) {
             legacyResetDialog.dismiss();

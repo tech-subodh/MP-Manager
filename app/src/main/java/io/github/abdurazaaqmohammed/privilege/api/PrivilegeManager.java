@@ -417,6 +417,24 @@ public final class PrivilegeManager {
 
         public static boolean ready() { return ShizukuManager.ready(); }
 
+        public static void onPermissionResult(int grantResult) {
+            ShizukuManager.cachePermissionResult(grantResult);
+            invalidateRouting();
+        }
+
+        public static void requestBinder(Context context) { ShizukuManager.requestBinder(context); }
+
+        public static void addBinderReceivedListenerSticky(
+                rikka.shizuku.Shizuku.OnBinderReceivedListener listener) { ShizukuManager.addBinderReceivedListenerSticky(listener); }
+
+        public static void removeBinderReceivedListener(
+                rikka.shizuku.Shizuku.OnBinderReceivedListener listener) { ShizukuManager.removeBinderReceivedListener(listener); }
+
+        public static void addPermissionListener(
+                rikka.shizuku.Shizuku.OnRequestPermissionResultListener listener) { ShizukuManager.addPermissionListener(listener); }
+
+        public static void requestPermission() { ShizukuManager.requestPermission(); }
+
         public static void requestPermission(Activity activity,
                                          rikka.shizuku.Shizuku.OnRequestPermissionResultListener listener) { ShizukuManager.requestPermission(activity, listener); }
 

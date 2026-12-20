@@ -230,6 +230,10 @@ public class ApkInstallDialogHelper {
                     AppExecutors.runOnUiIfAlive(activity, () -> {
                         dismissProgress(pm);
                         if (pm != null && pm.isCancelling()) return;
+                        if (apkFiles.size() == 1 && apkFiles.get(0) != null && isPermissionDeniedError(e)) {
+                            InstallUtil.installApk(activity, apkFiles.get(0));
+                            return;
+                        }
                         new ErrorUtil(activity).showError(e);
                     });
                 }
@@ -243,6 +247,18 @@ public class ApkInstallDialogHelper {
             ProgressManager pm = showProgress("Installing " + appName + "...", false);
             installSplitWithPackageInstaller(apkFiles, appName, pm, firstApk);
         }
+    }
+
+    private static boolean isPermissionDeniedError(Exception e) {
+        if (e == null) return false;
+        if (e instanceof SecurityException) return true;
+        String msg = e.getMessage();
+        if (msg == null) return false;
+        String lower = msg.toLowerCase(Locale.ROOT);
+        return lower.contains("permission denied")
+                || lower.contains("shizuku permission")
+                || lower.contains("not granted")
+                || lower.contains("no privileged installer available");
     }
 
     /**

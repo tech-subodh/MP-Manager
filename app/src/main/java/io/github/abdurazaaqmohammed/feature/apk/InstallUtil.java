@@ -15,34 +15,26 @@ import java.util.List;
 
 public class InstallUtil {
     public static void installApk(Context context, File file) {
-        Uri uri = Build.VERSION.SDK_INT < 24 ? Uri.fromFile(file) : FileProvider.getUriForFile(context, "io.github.abdurazaaqmohammed.MPManager.provider", file);
+        if (context == null || file == null) return;
+        String authority = context.getPackageName() + ".provider";
+        Uri uri = Build.VERSION.SDK_INT < 24
+                ? Uri.fromFile(file)
+                : FileProvider.getUriForFile(context, authority, file);
+        Intent intent = new Intent(Intent.ACTION_VIEW)
+                .setDataAndType(uri, "application/vnd.android.package-archive")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
-            context.startActivity(new Intent(Intent.ACTION_INSTALL_PACKAGE)
-                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                    .setData(uri));
+            context.startActivity(intent);
         } catch (Exception e) {
-            try {
-                context.startActivity(new Intent(Intent.ACTION_VIEW)
-                        .setDataAndType(uri, "application/vnd.android.package-archive")
-                        .putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true)
-                        .setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK)
-                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
-            } catch (Exception e2) {
-                uri = uri.toString().startsWith("content") ? Uri.fromFile(file) : FileProvider.getUriForFile(context, "io.github.abdurazaaqmohammed.MPManager.provider", file);
-                try {
-                    context.startActivity(new Intent(Intent.ACTION_INSTALL_PACKAGE)
-                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                        .setData(uri));
-                } catch (Exception e3) {
-                    context.startActivity(new Intent(Intent.ACTION_VIEW)
-                            .setDataAndType(uri, "application/vnd.android.package-archive")
-                            .putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true)
-                            .setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK)
-                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
-                }
+            if (Build.VERSION.SDK_INT < 24) {
+                Uri contentUri = FileProvider.getUriForFile(context, authority, file);
+                Intent contentIntent = new Intent(Intent.ACTION_VIEW)
+                        .setDataAndType(contentUri, "application/vnd.android.package-archive")
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                context.startActivity(contentIntent);
+                return;
             }
+            throw e;
         }
     }
 
