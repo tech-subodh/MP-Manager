@@ -1119,9 +1119,10 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
             if (!ThemePackEditorColors.hasEditorToken(requireContext(),
                     ThemePackEditorColors.TOKEN_EDITOR_MATCH_HIGHLIGHT)) {
                 ecs.setColor(EditorColorScheme.MATCHED_TEXT_BACKGROUND,
-                        ThemePackEditorColors.DEFAULT_MATCH_HIGHLIGHT);
+                        ThemePackEditorColors.defaultMatchHighlight(requireContext()));
             }
             ColorPreviewHelper.syncScheme(ecs);
+            ThemePackEditorColors.applyMatteDarkSurfaceColors(requireContext(), ecs);
             ThemePackEditorColors.applyIndentGuideColors(ecs, false);
             editor.setColorScheme(ecs); // fresh per-call instance: safe to theme
         }
@@ -1264,7 +1265,7 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
         if (!ThemePackEditorColors.hasEditorToken(context,
                 ThemePackEditorColors.TOKEN_EDITOR_MATCH_HIGHLIGHT)) {
             scheme.setColor(EditorColorScheme.MATCHED_TEXT_BACKGROUND,
-                    ThemePackEditorColors.DEFAULT_MATCH_HIGHLIGHT);
+                    ThemePackEditorColors.defaultMatchHighlight(context));
         }
         ColorPreviewHelper.syncScheme(scheme);
         ThemePackEditorColors.applyIndentGuideColors(scheme, true);
@@ -1272,6 +1273,9 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
     }
 
     private static void applyThemeEditorSurfaces(Context context, EditorColorScheme scheme) {
+        if (ThemePackEditorColors.applyMatteDarkSurfaceColors(context, scheme)) {
+            return;
+        }
         if (!ThemePackEditorColors.hasEditorToken(context,
                 ThemePackEditorColors.TOKEN_EDITOR_BACKGROUND)) {
             scheme.setColor(EditorColorScheme.WHOLE_BACKGROUND, MaterialColors.getColor(
@@ -1317,7 +1321,7 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                     ThemePackEditorColors.hasEditorToken(requireContext(),
                             ThemePackEditorColors.TOKEN_EDITOR_MATCH_HIGHLIGHT)
                             ? editor.getColorScheme().getColor(EditorColorScheme.MATCHED_TEXT_BACKGROUND)
-                            : ThemePackEditorColors.DEFAULT_MATCH_HIGHLIGHT);
+                            : ThemePackEditorColors.defaultMatchHighlight(requireContext()));
         }
         String fontType = editorPrefs.getString("font_type", "normal");
         Typeface typeface = fontType.equals("normal") ? Typeface.DEFAULT : Typeface.MONOSPACE;
@@ -1564,7 +1568,7 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                     && !ThemePackEditorColors.hasEditorToken(requireContext(),
                             ThemePackEditorColors.TOKEN_EDITOR_MATCH_HIGHLIGHT)) {
                 editor.getColorScheme().setColor(EditorColorScheme.MATCHED_TEXT_BACKGROUND,
-                        ThemePackEditorColors.DEFAULT_MATCH_HIGHLIGHT);
+                        ThemePackEditorColors.defaultMatchHighlight(requireContext()));
             }
             EditorSearcher searcher = editor.getSearcher();
             searcher.setCyclicJumping(true); // Find wraps around instead of dying at the last match
@@ -1676,7 +1680,7 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                         && !ThemePackEditorColors.hasEditorToken(requireContext(),
                                 ThemePackEditorColors.TOKEN_EDITOR_MATCH_HIGHLIGHT)) {
                     editor.getColorScheme().setColor(EditorColorScheme.MATCHED_TEXT_BACKGROUND,
-                            ThemePackEditorColors.DEFAULT_MATCH_HIGHLIGHT);
+                            ThemePackEditorColors.defaultMatchHighlight(requireContext()));
                 }
                 searcher.setCyclicJumping(true);
                 searcher.search(queryStr, new EditorSearcher.SearchOptions(type, ignoreCase));

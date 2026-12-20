@@ -45,7 +45,8 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
     public static final FileIconSpec STICKER = spec(R.drawable.ic_sticker_24px, 0xFF00897B, R.string.shortcut_icon_sticker);
     public static final FileIconSpec PDF = spec(R.drawable.pdf_24px, 0xFFAD1457, R.string.shortcut_icon_pdf);
     public static final FileIconSpec TEXT = spec(R.drawable.mt_file_text, 0xFF3B6CE2, R.string.shortcut_icon_text);
-    public static final FileIconSpec JAVA = spec(R.drawable.code_24px, 0xFFE65100, R.string.shortcut_icon_java);
+    public static final FileIconSpec JAVA = spec(R.drawable.ic_file_java, 0xFF5578BC, R.string.shortcut_icon_java);
+    public static final FileIconSpec JAR = spec(R.drawable.ic_file_jar, 0xFFC46B3B, R.string.shortcut_icon_archive);
     public static final FileIconSpec KOTLIN = spec(R.drawable.code_24px, 0xFF7F52FF, R.string.shortcut_icon_kotlin);
     public static final FileIconSpec XML = spec(R.drawable.mt_file_xml, 0xFF3B6CE2, R.string.shortcut_icon_xml);
     public static final FileIconSpec JSON = spec(R.drawable.mt_file_text, 0xFF3B6CE2, R.string.shortcut_icon_json);
@@ -98,6 +99,7 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
         String extension = "." + FilenameUtils.getExtension(path).toLowerCase(Locale.ROOT);
         if (ApkIconHelper.isApkLikeExt(extension))
             return List.of(".apks", ".xapk", ".apkm", ".aspk").contains(extension) ? ARCHIVE : APK;
+        if (extension.equals(".jar")) return JAR;
         if (FileUtils.matchExt(extension, FileUtils.IMAGE_EXTS)) return IMAGE;
         if (FileUtils.matchExt(extension, FileUtils.VIDEO_EXTS)) return VIDEO;
         if (".riv".equals(extension)) return RIVE;
@@ -137,6 +139,8 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
 
     static int standardTileDrawable(FileIconSpec spec) {
         if (spec == FOLDER) return R.drawable.mt_file_folder;
+        if (spec == JAVA) return R.drawable.ic_file_java;
+        if (spec == JAR) return R.drawable.ic_file_jar;
         if (spec == XML) return R.drawable.mt_file_xml;
         if (spec == DEX) return R.drawable.mt_file_dex;
         if (spec == ARSC) return R.drawable.mt_file_arsc;
@@ -213,6 +217,7 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
         if (this == ARSC) return "arsc";
         if (this == DEX) return "dex";
         if (this == ARCHIVE) return "archive";
+        if (this == JAR) return "archive";
         if (this == STICKER) return "sticker";
         if (this == PDF) return "pdf";
         if (this == TEXT) return "text";

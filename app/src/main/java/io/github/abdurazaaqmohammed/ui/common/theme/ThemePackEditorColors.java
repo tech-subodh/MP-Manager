@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.res.Configuration;
 
 import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.content.ContextCompat;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -20,6 +21,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import io.github.abdurazaaqmohammed.MPManager.R;
 import io.github.rosemoe.sora.widget.schemes.EditorColorScheme;
 
 /**
@@ -71,6 +73,7 @@ public final class ThemePackEditorColors {
 
     /** Hard-coded match highlight used by the editors when no pack supplies one. */
     public static final int DEFAULT_MATCH_HIGHLIGHT = 0x403399FF;
+    private static final int DARK_MATCH_HIGHLIGHT = 0x405578BC;
 
     // Canonical editor surface tokens (plugin-sdk ThemePackContracts.COLOR_TOKENS).
     public static final String TOKEN_EDITOR_BACKGROUND = "editor_background";
@@ -450,6 +453,43 @@ public final class ThemePackEditorColors {
         } catch (Exception ignored) {
         }
         return applied;
+    }
+
+    /**
+     * Applies the app's charcoal editor surface colors before syntax or theme
+     * pack overrides arrive. Returns false for light themes.
+     */
+    public static boolean applyMatteDarkSurfaceColors(Context context, EditorColorScheme scheme) {
+        if (context == null || scheme == null || !"dark.json".equals(baseThemeAssetName(context))) {
+            return false;
+        }
+        scheme.setColor(EditorColorScheme.WHOLE_BACKGROUND,
+                ContextCompat.getColor(context, R.color.mp_dark_main_surface));
+        scheme.setColor(EditorColorScheme.TEXT_NORMAL,
+                ContextCompat.getColor(context, R.color.mp_dark_primary_text));
+        scheme.setColor(EditorColorScheme.LINE_NUMBER_BACKGROUND,
+                ContextCompat.getColor(context, R.color.mp_dark_status_bar));
+        scheme.setColor(EditorColorScheme.LINE_NUMBER,
+                ContextCompat.getColor(context, R.color.mp_dark_secondary_text));
+        scheme.setColor(EditorColorScheme.LINE_NUMBER_CURRENT,
+                ContextCompat.getColor(context, R.color.mp_dark_primary_text));
+        scheme.setColor(EditorColorScheme.CURRENT_LINE,
+                ContextCompat.getColor(context, R.color.mp_dark_popup_surface));
+        scheme.setColor(EditorColorScheme.SELECTED_TEXT_BACKGROUND,
+                ContextCompat.getColor(context, R.color.mp_dark_selected));
+        scheme.setColor(EditorColorScheme.MATCHED_TEXT_BACKGROUND, DARK_MATCH_HIGHLIGHT);
+        scheme.setColor(EditorColorScheme.LINE_NUMBER_PANEL,
+                ContextCompat.getColor(context, R.color.mp_dark_popup_surface));
+        scheme.setColor(EditorColorScheme.LINE_NUMBER_PANEL_TEXT,
+                ContextCompat.getColor(context, R.color.mp_dark_primary_text));
+        applyIndentGuideColors(scheme, true);
+        return true;
+    }
+
+    /** Returns the default search highlight for the active light or dark editor theme. */
+    public static int defaultMatchHighlight(Context context) {
+        return "dark.json".equals(baseThemeAssetName(context))
+                ? DARK_MATCH_HIGHLIGHT : DEFAULT_MATCH_HIGHLIGHT;
     }
 
     /**

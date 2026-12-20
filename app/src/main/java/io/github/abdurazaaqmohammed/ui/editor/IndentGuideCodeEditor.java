@@ -82,6 +82,7 @@ public class IndentGuideCodeEditor extends CodeEditor {
         // ships them. Both calls are preference reads, no asset IO.
         if ("dark.json".equals(ThemePackEditorColors.baseThemeAssetName(getContext()))) {
             EditorColorScheme base = new SchemeDarcula();
+            ThemePackEditorColors.applyMatteDarkSurfaceColors(getContext(), base);
             ThemePackEditorColors.applyToScheme(getContext(), base);
             setColorScheme(base);
         }
