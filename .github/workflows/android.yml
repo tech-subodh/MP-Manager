@@ -1,7 +1,13 @@
 name: Build MP-Manager APK
 
 on:
+  push:
+    branches: [ main ]
   workflow_dispatch:
+
+concurrency:
+  group: build-mp-manager-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
