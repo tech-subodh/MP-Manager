@@ -8,6 +8,7 @@ import android.app.Instrumentation;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.SurfaceTexture;
+import android.os.SystemClock;
 import android.view.Surface;
 import android.view.View;
 
@@ -43,6 +44,7 @@ public class MediaPlayerNavigationInstrumentedTest {
         write(dir, "a.mp4");
         write(dir, "b.mp4");
         write(dir, "c.mp4");
+        write(dir, "other.mp3");
     }
 
     @After public void tearDown() {
@@ -68,9 +70,9 @@ public class MediaPlayerNavigationInstrumentedTest {
                 new Intent(context, MediaPlayerActivity.class)
                         .putExtra("play_path", new File(dir, "b.mp4").getAbsolutePath())
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
-        instrumentation.waitForIdleSync();
 
         PlayerManager manager = PlayerManager.getInstance(context);
+        waitForQueue(manager, 3);
         assertEquals("Queue holds every media sibling", 3, manager.getQueue().size());
         assertEquals("b.mp4", currentName(manager));
 
@@ -112,6 +114,16 @@ public class MediaPlayerNavigationInstrumentedTest {
         MediaItem item = manager.getCurrentItem();
         assertNotNull("No current item", item);
         return new File(item.path).getName();
+    }
+
+    private void waitForQueue(PlayerManager manager, int expectedSize) throws Exception {
+        long deadline = SystemClock.uptimeMillis() + 10_000;
+        while (SystemClock.uptimeMillis() < deadline) {
+            instrumentation.waitForIdleSync();
+            if (manager.getQueue().size() == expectedSize) return;
+            Thread.sleep(50);
+        }
+        assertEquals("Asynchronous sibling scan completed", expectedSize, manager.getQueue().size());
     }
 
     private static void write(File dir, String name) throws Exception {

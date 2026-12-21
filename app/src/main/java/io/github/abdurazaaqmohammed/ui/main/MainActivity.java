@@ -491,7 +491,9 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
 
     public void playMediaFile(String filePath) {
         String lower = filePath == null ? "" : filePath.toLowerCase(Locale.ROOT);
-        boolean isVideo = FileUtils.matchExt(fileExtension(lower), FileUtils.VIDEO_EXTS);
+        String extension = fileExtension(lower);
+        boolean isVideo = FileUtils.matchExt(extension, FileUtils.VIDEO_EXTS);
+        boolean isAudio = FileUtils.matchExt(extension, FileUtils.AUDIO_EXTS);
         boolean useActivity = isVideo || PreferenceManager.getDefaultSharedPreferences(this).getBoolean("player_open_activity", false);
         if (useActivity) MediaPlayerActivity.openAndPlay(this, filePath);
         else {
@@ -508,8 +510,9 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
                                 if (f == null || !f.isFile()) continue;
                                 String n = f.getName().toLowerCase(Locale.ROOT);
                                 String ext = fileExtension(n);
-                                if (FileUtils.matchExt(ext, FileUtils.AUDIO_EXTS)
-                                        || FileUtils.matchExt(ext, FileUtils.VIDEO_EXTS)) media.add(f);
+                                boolean supported = FileUtils.matchExt(ext, FileUtils.AUDIO_EXTS)
+                                        || (!isAudio && FileUtils.matchExt(ext, FileUtils.VIDEO_EXTS));
+                                if (supported) media.add(f);
                             }
                             ListPrefs lp = new ListPrefs(this);
                             String dirPath = dir.getAbsolutePath();
@@ -524,7 +527,8 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
                                     String path = arr[i].getAbsolutePath();
                                     if (path.equals(curAbs) || arr[i].getName().equalsIgnoreCase(curName)) {
                                         start = i;
-                                        q.add(PlayerManager.buildMediaItem(this, path));
+                                        q.add(isAudio ? PlayerManager.buildMediaItemFast(path)
+                                                : PlayerManager.buildMediaItem(this, path));
                                     } else {
                                         q.add(PlayerManager.buildMediaItemFast(path));
                                     }
@@ -537,7 +541,8 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
                     }
                 }
             } catch (Exception ignored) {}
-            pm.play(PlayerManager.buildMediaItem(this, filePath));
+            pm.play(isAudio ? PlayerManager.buildMediaItemFast(filePath)
+                    : PlayerManager.buildMediaItem(this, filePath));
             showMiniPlayer();
         }
     }

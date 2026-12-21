@@ -23,14 +23,11 @@ import androidx.preference.PreferenceManager;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 
-import io.github.abdurazaaqmohammed.data.prefs.ListPrefs;
-import io.github.abdurazaaqmohammed.domain.files.FileSorting;
 import io.github.abdurazaaqmohammed.privilege.api.PrivilegeManager;
 import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
 import io.github.abdurazaaqmohammed.util.io.FileUtils;
@@ -54,6 +51,9 @@ public class PlayerManager {
     private int currentIndex = -1;
     private RepeatMode repeatMode = RepeatMode.OFF;
     private boolean shuffle;
+    private RepeatMode videoRepeatMode = RepeatMode.OFF;
+    private boolean videoShuffle;
+    private boolean videoAutoplayNext = true;
     private boolean keepScreenOn = true;
     private float playbackSpeed = 1f;
     private float volumeLeft = 1f;
@@ -102,6 +102,17 @@ public class PlayerManager {
             this.playerTrackIndex = playerTrackIndex;
             this.label = label;
             this.external = external;
+        }
+
+        /** One selectable audio stream reported by the platform media engine. */
+        public static class AudioTrack {
+            public final int playerTrackIndex;
+            public final String label;
+
+            AudioTrack(int playerTrackIndex, String label) {
+                this.playerTrackIndex = playerTrackIndex;
+                this.label = label;
+            }
         }
     }
 
@@ -157,6 +168,60 @@ public class PlayerManager {
     public List<SubtitleTrack> getSubtitleTracks() {
         if (mediaPlayer != null && mediaPlayer.isSoftware()) refreshSubtitleTracks(mediaPlayer, -1, null);
         return new ArrayList<>(subtitleTracks);
+    }
+
+    public List<AudioTrack> getAudioTracks() {
+        List<AudioTrack> tracks = new ArrayList<>();
+        if (mediaPlayer == null || mediaPlayer.isSoftware()
+                || Build.VERSION.SDK_INT < Build.VERSION_CODES.KITKAT) return tracks;
+        MediaPlayer.TrackInfo[] info;
+        try {
+            info = mediaPlayer.getTrackInfo();
+        } catch (IllegalStateException e) {
+            return tracks;
+        }
+        if (info == null) return tracks;
+        for (int i = 0; i < info.length; i++) {
+            MediaPlayer.TrackInfo track = info[i];
+            if (track.getTrackType() != MediaPlayer.TrackInfo.MEDIA_TRACK_TYPE_AUDIO) continue;
+            String label = appContext.getString(R.string.audio_track_number, tracks.size() + 1);
+            try {
+                MediaFormat format = track.getFormat();
+                if (format != null && format.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) {
+                    label = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT) + "ch";
+                }
+                if (format != null && format.containsKey(MediaFormat.KEY_LANGUAGE)) {
+                    String language = format.getString(MediaFormat.KEY_LANGUAGE);
+                    if (language != null && !language.isEmpty() && !"und".equals(language)) {
+                        label += " · " + language;
+                    }
+                }
+            } catch (RuntimeException e) {
+                android.util.Log.w("PlayerManager", "Cannot read audio track metadata", e);
+            }
+            tracks.add(new AudioTrack(i, label));
+        }
+        return tracks;
+    }
+
+    public int getSelectedAudioTrack() {
+        if (mediaPlayer == null || mediaPlayer.isSoftware()
+                || Build.VERSION.SDK_INT < Build.VERSION_CODES.KITKAT) return -1;
+        try {
+            return mediaPlayer.getSelectedAudioTrack();
+        } catch (IllegalStateException e) {
+            return -1;
+        }
+    }
+
+    public boolean selectAudioTrack(int trackIndex) {
+        if (mediaPlayer == null || mediaPlayer.isSoftware()) return false;
+        try {
+            mediaPlayer.selectAudioTrack(trackIndex);
+            return true;
+        } catch (IllegalStateException | IllegalArgumentException e) {
+            return false;
+        }
     }
 
     public boolean isSubtitlesEnabled() {
@@ -566,13 +631,38 @@ public class PlayerManager {
         return null;
     }
 
-    public RepeatMode getRepeatMode() { return repeatMode; }
-    public void setRepeatMode(RepeatMode mode) {
-        this.repeatMode = mode;
-        saveSettings();
+    public RepeatMode getRepeatMode() {
+        return isCurrentItemVideo() ? videoRepeatMode : repeatMode;
     }
 
-    public boolean isShuffle() { return shuffle; }
+    public void setRepeatMode(RepeatMode mode) {
+        if (isCurrentItemVideo()) {
+            videoRepeatMode = mode;
+            PreferenceManager.getDefaultSharedPreferences(appContext).edit()
+                    .putBoolean("video_loop_playback", mode == RepeatMode.ONE).apply();
+        } else {
+            repeatMode = mode;
+            saveSettings();
+        }
+    }
+
+    public boolean isShuffle() { return isCurrentItemVideo() ? videoShuffle : shuffle; }
+
+    private boolean isCurrentItemVideo() {
+        MediaItem current = getCurrentItem();
+        return current != null && current.isVideo;
+    }
+
+    private boolean isShuffleEnabled() {
+        return isCurrentItemVideo() ? videoShuffle : shuffle;
+    }
+    public void setVideoAutoplayNext(boolean enabled) {
+        videoAutoplayNext = enabled;
+        PreferenceManager.getDefaultSharedPreferences(appContext).edit()
+                .putBoolean("video_autoplay_next", enabled).apply();
+    }
+
+    public boolean isVideoAutoplayNext() { return videoAutoplayNext; }
 
     public float getPlaybackSpeed() { return playbackSpeed; }
     public boolean isKeepScreenOn() { return keepScreenOn; }
@@ -621,7 +711,7 @@ public class PlayerManager {
         List<MediaItem> previous = queue;
         queue = new ArrayList<>(items);
         currentIndex = startIndex;
-        if (shuffle) buildShuffleOrder();
+        if (isShuffleEnabled()) buildShuffleOrder();
         playCurrent();
         cleanupStagedItems(previous, queue);
     }
@@ -675,7 +765,7 @@ public class PlayerManager {
         List<MediaItem> previous = this.queue;
         this.queue = new ArrayList<>(newQueue);
         this.currentIndex = Math.max(0, Math.min(newIndex, queue.size() - 1));
-        if (shuffle) buildShuffleOrder();
+        if (isShuffleEnabled()) buildShuffleOrder();
         cleanupStagedItems(previous, this.queue);
     }
 
@@ -710,7 +800,10 @@ public class PlayerManager {
 
     public void next() {
         if (queue.isEmpty()) return;
-        if (repeatMode == RepeatMode.ONE) { replayCurrent(); return; }
+        if (!isCurrentItemVideo() && repeatMode == RepeatMode.ONE) {
+            replayCurrent();
+            return;
+        }
         int next = getNextIndex();
         if (next >= 0) { currentIndex = next; playCurrent(); }
         else { stop(); notifyState(PlayState.ENDED); }
@@ -725,10 +818,16 @@ public class PlayerManager {
     }
 
     public void setShuffle(boolean s) {
-        shuffle = s;
+        if (isCurrentItemVideo()) {
+            videoShuffle = s;
+            PreferenceManager.getDefaultSharedPreferences(appContext).edit()
+                    .putBoolean("video_random_playback", s).apply();
+        } else {
+            shuffle = s;
+            saveSettings();
+        }
         if (s) buildShuffleOrder();
         else shuffleOrder = null;
-        saveSettings();
     }
 
     private void buildShuffleOrder() {
@@ -737,134 +836,31 @@ public class PlayerManager {
         Collections.shuffle(shuffleOrder, random);
     }
 
-    private static boolean isMediaName(String name) {
-        if (name == null) return false;
-        String n = name.toLowerCase(Locale.ROOT);
-        int dot = n.lastIndexOf('.');
-        if (dot < 0) return false;
-        String ext = n.substring(dot);
-        return FileUtils.matchExt(ext, FileUtils.AUDIO_EXTS)
-                || FileUtils.matchExt(ext, FileUtils.VIDEO_EXTS);
-    }
-
-    private List<File> sortedMediaSiblings(File currentFile) {
-        if (currentFile == null || PrivilegeManager.Staging.isStagingFile(appContext, currentFile)) return null;
-        File dir = currentFile.getParentFile();
-        if (dir == null || !dir.isDirectory()) return null;
-        File[] files = dir.listFiles();
-        if (files == null) return null;
-        List<File> out = new ArrayList<>();
-        for (File f : files) {
-            try {
-                if (f != null && f.isFile() && isMediaName(f.getName())) out.add(f);
-            } catch (Exception ignored) {}
-        }
-        try {
-            ListPrefs lp = new ListPrefs(appContext);
-            String dirPath = dir.getAbsolutePath();
-            File[] arr = out.toArray(new File[0]);
-            FileSorting.sortFiles(arr, lp.sortBy(dirPath), lp.sortReverse(dirPath));
-            out = new ArrayList<>(Arrays.asList(arr));
-        } catch (Exception ignored) {
-            try {
-                Collections.sort(out, (a, b) -> FileSorting.compareNaturalIgnoreCase(a.getName(), b.getName()));
-            } catch (Exception ignoredInner) {}
-        }
-        return out;
-    }
-
-    private boolean expandQueueFromFolder() {
-        if (currentIndex < 0 || currentIndex >= queue.size()) return false;
-        MediaItem current = queue.get(currentIndex);
-        if (current == null || current.path == null) return false;
-        File currentFile;
-        try { currentFile = new File(current.path); } catch (Exception ignored) { return false; }
-        List<File> siblings = sortedMediaSiblings(currentFile);
-        if (siblings == null || siblings.isEmpty()) return false;
-        String curName = currentFile.getName();
-        String curAbs = currentFile.getAbsolutePath();
-        int posInSiblings = -1;
-        for (int i = 0; i < siblings.size(); i++) {
-            File s = siblings.get(i);
-            try {
-                if (s.getAbsolutePath().equals(curAbs) || s.getName().equalsIgnoreCase(curName)) { posInSiblings = i; break; }
-            } catch (Exception ignored) {}
-        }
-        if (posInSiblings < 0) return false;
-        boolean changed = false;
-        if (queue.size() == 1) {
-            List<MediaItem> full = new ArrayList<>();
-            for (File s : siblings) full.add(buildMediaItemFast(s.getAbsolutePath()));
-            queue = full;
-            currentIndex = posInSiblings;
-            if (shuffle) buildShuffleOrder();
-            changed = true;
-        } else if (currentIndex + 1 >= queue.size() && posInSiblings + 1 < siblings.size()) {
-            for (int i = posInSiblings + 1; i < siblings.size(); i++) {
-                boolean already = false;
-                String ap = siblings.get(i).getAbsolutePath();
-                for (MediaItem m : queue) {
-                    if (m != null && ap.equals(m.path)) { already = true; break; }
-                }
-                if (!already) { queue.add(buildMediaItemFast(ap)); changed = true; }
-            }
-        }
-        return changed;
-    }
-
     private int getNextIndex() {
-        if (shuffle && shuffleOrder != null) {
+        if (isShuffleEnabled() && shuffleOrder != null) {
             int idx = shuffleOrder.indexOf(currentIndex);
             if (idx >= 0 && idx + 1 < shuffleOrder.size()) return shuffleOrder.get(idx + 1);
-            if (repeatMode == RepeatMode.ALL) {
-                expandQueueFromFolder();
+            if (getRepeatMode() == RepeatMode.ALL) {
                 buildShuffleOrder();
                 if (!shuffleOrder.isEmpty()) return shuffleOrder.get(0);
                 return 0;
             }
-            expandQueueFromFolder();
-            int idx2 = shuffleOrder.indexOf(currentIndex);
-            if (idx2 >= 0 && idx2 + 1 < shuffleOrder.size()) return shuffleOrder.get(idx2 + 1);
             return -1;
         }
         if (currentIndex + 1 < queue.size()) return currentIndex + 1;
-        if (repeatMode == RepeatMode.ALL && !queue.isEmpty()) {
-            expandQueueFromFolder();
+        if (getRepeatMode() == RepeatMode.ALL && !queue.isEmpty()) {
             return 0;
         }
-        expandQueueFromFolder();
-        if (currentIndex + 1 < queue.size()) return currentIndex + 1;
         return -1;
     }
 
     private int getPrevIndex() {
-        if (shuffle && shuffleOrder != null) {
+        if (isShuffleEnabled() && shuffleOrder != null) {
             int idx = shuffleOrder.indexOf(currentIndex);
             if (idx > 0) return shuffleOrder.get(idx - 1);
             return currentIndex;
         }
         if (currentIndex > 0) return currentIndex - 1;
-        if (currentIndex == 0 && currentIndex < queue.size()) {
-            MediaItem current = queue.get(currentIndex);
-            if (current != null && current.path != null) {
-                try {
-                    File currentFile = new File(current.path);
-                    List<File> siblings = sortedMediaSiblings(currentFile);
-                    if (siblings != null && !siblings.isEmpty()) {
-                        String curAbs = currentFile.getAbsolutePath();
-                        int pos = -1;
-                        for (int i = 0; i < siblings.size(); i++) {
-                            if (siblings.get(i).getAbsolutePath().equals(curAbs)) { pos = i; break; }
-                        }
-                        if (pos > 0) {
-                            File prev = siblings.get(pos - 1);
-                            queue.add(0, buildMediaItemFast(prev.getAbsolutePath()));
-                            return 0;
-                        }
-                    }
-                } catch (Exception ignored) {}
-            }
-        }
         return currentIndex;
     }
 
@@ -1081,7 +1077,13 @@ public class PlayerManager {
                 seekTo(abRepeatA);
                 return;
             }
-            if (repeatMode == RepeatMode.ONE) { replayCurrent(); return; }
+            if (getRepeatMode() == RepeatMode.ONE) { replayCurrent(); return; }
+            MediaItem completed = getCurrentItem();
+            if (completed != null && completed.isVideo && !videoAutoplayNext) {
+                saveResumePosition();
+                notifyState(PlayState.ENDED);
+                return;
+            }
             int next = getNextIndex();
             if (next >= 0) { currentIndex = next; playCurrent(); }
             else {
@@ -1322,6 +1324,10 @@ public class PlayerManager {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(appContext);
         try { repeatMode = RepeatMode.values()[prefs.getInt("player_repeat", 0)]; } catch (Exception e) { repeatMode = RepeatMode.OFF; }
         shuffle = prefs.getBoolean("player_shuffle", false);
+        videoRepeatMode = prefs.getBoolean("video_loop_playback", false)
+                ? RepeatMode.ONE : RepeatMode.OFF;
+        videoShuffle = prefs.getBoolean("video_random_playback", false);
+        videoAutoplayNext = prefs.getBoolean("video_autoplay_next", true);
         keepScreenOn = prefs.getBoolean("player_keep_screen_on", true);
         skipDuration = prefs.getInt("player_skip_duration", 10000);
         playbackSpeed = prefs.getFloat("player_speed", 1f);

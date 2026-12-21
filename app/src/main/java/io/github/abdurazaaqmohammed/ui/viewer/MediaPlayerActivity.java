@@ -1,8 +1,13 @@
 package io.github.abdurazaaqmohammed.ui.viewer;
 
 import android.app.Activity;
+import android.app.PendingIntent;
 import android.app.PictureInPictureParams;
+import android.app.RemoteAction;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
@@ -11,12 +16,15 @@ import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.media.MediaMetadataRetriever;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.InputType;
+import android.text.TextUtils;
 import android.util.Rational;
 import android.util.TypedValue;
 import android.util.Log;
@@ -29,15 +37,18 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewConfiguration;
 import android.view.WindowManager;
+import android.view.Gravity;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ListView;
+import android.widget.ProgressBar;
+import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -52,11 +63,18 @@ import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
 import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
 
 import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.widget.Toolbar;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.honey.product.R;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.color.MaterialColors;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
+import io.github.abdurazaaqmohammed.ui.common.components.MpFields;
+import io.github.abdurazaaqmohammed.ui.common.util.UiButtons;
 import io.github.abdurazaaqmohammed.data.prefs.ListPrefs;
 import io.github.abdurazaaqmohammed.domain.files.FileSorting;
 import io.github.abdurazaaqmohammed.privilege.api.PrivilegeManager;
@@ -65,6 +83,7 @@ import io.github.abdurazaaqmohammed.util.Exceptions;
 import io.github.abdurazaaqmohammed.util.io.ProgressManager;
 
 import java.io.File;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -87,10 +106,10 @@ public class MediaPlayerActivity extends BaseActivity implements
     private SurfaceView surfaceView;
     private FrameLayout videoContainer;
     private LinearLayout artworkContainer, abRepeatBar, controlsContainer;
-    private View toolbar;
+    private Toolbar toolbar;
     private ImageView artworkView;
     private TextView trackTitle, trackArtist, trackAlbum, currentTime, totalTime, speedLabel, errorMessage, bufferingIndicator, subtitleView;
-    private ImageButton btnPlayPause, btnNext, btnPrevious, btnRewind, btnFastForward, btnRepeat, btnShuffle, btnMute, btnQueue, btnLock, btnSettings, btnAspect, btnOrientation, btnUnlock, btnMinimize, btnPip;
+    private ImageButton btnPlayPause, btnNext, btnPrevious, btnRewind, btnFastForward, btnRepeat, btnShuffle, btnMute, btnQueue, btnLock, btnSettings, btnAspect, btnOrientation, btnUnlock, btnMinimize, btnPip, btnCast;
     private boolean isMinimizing;
     private boolean pipActive;
     private Button btnSetA, btnSetB;
@@ -107,13 +126,17 @@ public class MediaPlayerActivity extends BaseActivity implements
     private ProgressManager codecProgressDialog;
     private volatile java.util.concurrent.Future<?> codecTask;
     private volatile int codecGeneration;
-    private int prepareGeneration;
     private MediaItem pendingSoftwareItem;
     private int videoW;
     private int videoH;
     private int aspectMode;
     // Screen orientation mode: 0 = follow system, 1 = landscape, 2 = portrait
     private int orientationMode;
+    private boolean forceFullScreen;
+    private boolean autoOrient;
+    private boolean extendIntoCutout;
+    private boolean autoEnterPip;
+    private boolean loopCurrentVideo;
     private int fitRetryCount;
     private SharedPreferences prefs;
     private GestureDetector gestureDetector;
@@ -131,6 +154,52 @@ public class MediaPlayerActivity extends BaseActivity implements
     private final Handler autoHideHandler = new Handler(Looper.getMainLooper());
     private final Runnable autoHideRunnable = this::hideControls;
     private final Runnable autoHideUnlockRunnable = this::hideUnlock;
+    private final Handler sleepTimerHandler = new Handler(Looper.getMainLooper());
+    private Runnable sleepTimerRunnable;
+    private long sleepTimerDeadline;
+    private AlertDialog optionsDialog;
+    private AlertDialog castDialog;
+    private java.util.concurrent.Future<?> castTask;
+    private java.util.concurrent.Future<?> siblingScanTask;
+    private int castGeneration;
+    private int siblingScanGeneration;
+    private boolean pipReceiverRegistered;
+    private String pendingPlayPath;
+    private long lastVisibleVideoProgressUpdate;
+
+    private static final String PIP_ACTION_PLAY = "com.honey.product.action.VIDEO_PIP_PLAY";
+    private static final String PIP_ACTION_PREVIOUS = "com.honey.product.action.VIDEO_PIP_PREVIOUS";
+    private static final String PIP_ACTION_NEXT = "com.honey.product.action.VIDEO_PIP_NEXT";
+
+    private final BroadcastReceiver pipActionReceiver = new BroadcastReceiver() {
+        @Override public void onReceive(Context context, Intent intent) {
+            if (intent == null) return;
+            String action = intent.getAction();
+            if (PIP_ACTION_PLAY.equals(action)) playerManager.playPause();
+            else if (PIP_ACTION_PREVIOUS.equals(action)) playerManager.previous();
+            else if (PIP_ACTION_NEXT.equals(action)) playerManager.next();
+            updatePipActions();
+        }
+    };
+
+    private static final class SleepTimerTask implements Runnable {
+        private final WeakReference<MediaPlayerActivity> activityReference;
+
+        SleepTimerTask(MediaPlayerActivity activity) {
+            activityReference = new WeakReference<>(activity);
+        }
+
+        @Override public void run() {
+            MediaPlayerActivity activity = activityReference.get();
+            if (activity == null || activity.isDestroyed()) return;
+            activity.sleepTimerRunnable = null;
+            activity.sleepTimerDeadline = 0;
+            if (activity.playerManager.getState() == PlayerManager.PlayState.PLAYING) {
+                activity.playerManager.pause();
+            }
+            MpFeedback.show(activity, activity.getString(R.string.sleep_timer_finished), null);
+        }
+    }
 
     public static void open(Activity activity) {
         Intent intent = new Intent(activity, MediaPlayerActivity.class);
@@ -169,12 +238,22 @@ public class MediaPlayerActivity extends BaseActivity implements
         playerManager.registerSubtitleListener(this);
 
         initViews();
+        applyCutoutMode();
         applyOrientation();
-        hideSystemBars();
+        applySystemBars();
         setupControls();
         setupSeekBar();
         setupVideoSurface();
         setupQueueList();
+        playerManager.setVideoAutoplayNext(prefs.getBoolean("video_autoplay_next", true));
+        MediaItem current = playerManager.getCurrentItem();
+        if (current != null && current.isVideo) {
+            loopCurrentVideo = prefs.getBoolean("video_loop_playback",
+                    playerManager.getRepeatMode() == PlayerManager.RepeatMode.ONE);
+            playerManager.setRepeatMode(loopCurrentVideo
+                    ? PlayerManager.RepeatMode.ONE : PlayerManager.RepeatMode.OFF);
+            playerManager.setShuffle(prefs.getBoolean("video_random_playback", playerManager.isShuffle()));
+        }
 
         String playPath = getIntent().getStringExtra("play_path");
         if (playPath != null) {
@@ -212,6 +291,9 @@ public class MediaPlayerActivity extends BaseActivity implements
         seekTargetText = findViewById(R.id.seekTargetText);
         speedOverlay = findViewById(R.id.speedOverlay);
         toolbar = findViewById(R.id.toolbar);
+        toolbar.setNavigationIcon(R.drawable.ic_arrow_back_24);
+        toolbar.setNavigationContentDescription(R.string.back);
+        toolbar.setNavigationOnClickListener(v -> finish());
 
         btnPlayPause = findViewById(R.id.btnPlayPause);
         btnNext = findViewById(R.id.btnNext);
@@ -224,11 +306,13 @@ public class MediaPlayerActivity extends BaseActivity implements
         btnQueue = findViewById(R.id.btnQueue);
         btnLock = findViewById(R.id.btnLock);
         btnMinimize = findViewById(R.id.btnMinimize);
+        btnMinimize.setVisibility(View.GONE);
         btnSettings = findViewById(R.id.btnSettings);
         btnAspect = findViewById(R.id.btnAspect);
         btnOrientation = findViewById(R.id.btnOrientation);
         btnUnlock = findViewById(R.id.btnUnlock);
         btnPip = findViewById(R.id.btnPip);
+        btnCast = findViewById(R.id.btnCast);
         btnSetA = findViewById(R.id.btnSetA);
         btnSetB = findViewById(R.id.btnSetB);
         btnClearAB = findViewById(R.id.btnClearAB);
@@ -241,6 +325,10 @@ public class MediaPlayerActivity extends BaseActivity implements
         videoH = playerManager.getLastVideoHeight();
         aspectMode = prefs.getInt("video_aspect_mode", 0);
         orientationMode = prefs.getInt(PREF_ORIENTATION_MODE, ORIENTATION_FOLLOW);
+        forceFullScreen = prefs.getBoolean("video_force_full_screen", true);
+        autoOrient = prefs.getBoolean("video_auto_orientation", false);
+        extendIntoCutout = prefs.getBoolean("video_extend_cutout", false);
+        autoEnterPip = prefs.getBoolean("video_auto_pip", true);
         videoContainer.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, orr, ob) -> {
             if (r - l != orr - ol || b - t != ob - ot) fitVideo();
         });
@@ -291,7 +379,8 @@ public class MediaPlayerActivity extends BaseActivity implements
             btnPip.setOnClickListener(v -> enterPip());
         }
 
-        btnSettings.setOnClickListener(v -> showPlayerSettings());
+        btnCast.setOnClickListener(v -> showCastDialog());
+        btnSettings.setOnClickListener(v -> showVideoOptions());
 
         btnQueue.setOnClickListener(v -> toggleQueue());
     }
@@ -320,6 +409,7 @@ public class MediaPlayerActivity extends BaseActivity implements
             int[] aspect = PipSupport.aspectRatio(videoW, videoH);
             PictureInPictureParams params = new PictureInPictureParams.Builder()
                     .setAspectRatio(new Rational(aspect[0], aspect[1]))
+                    .setActions(buildPipActions())
                     .build();
             // Set the flag before the transition: player callbacks can fire
             // while the system still reports full-screen mode.
@@ -339,16 +429,20 @@ public class MediaPlayerActivity extends BaseActivity implements
     private void setPipUi(boolean inPip) {
         pipActive = inPip;
         if (inPip) {
+            registerPipReceiver();
             autoHideHandler.removeCallbacks(autoHideRunnable);
             autoHideHandler.removeCallbacks(autoHideUnlockRunnable);
             toolbar.setVisibility(View.GONE);
             controlsContainer.setVisibility(View.GONE);
             queueList.setVisibility(View.GONE);
             btnUnlock.setVisibility(View.GONE);
+            updateSideControlsVisibility();
+            updatePipActions();
         } else {
+            unregisterPipReceiver();
             updateUIForCurrentItem();
             showControls();
-            hideSystemBars();
+            applySystemBars();
         }
     }
 
@@ -357,14 +451,13 @@ public class MediaPlayerActivity extends BaseActivity implements
         super.onWindowFocusChanged(hasFocus);
         // System bars can reappear after transient reveal or when returning
         // from another screen; re-apply immersive mode whenever we regain focus.
-        if (hasFocus) hideSystemBars();
+        if (hasFocus) applySystemBars();
     }
 
     @Override
     protected void onUserLeaveHint() {
         super.onUserLeaveHint();
-        // Home or Recents while a video plays: keep it visible in a small window.
-        if (pipSupported() && playerManager.isPlayingVideo()
+        if (autoEnterPip && pipSupported() && playerManager.isPlayingVideo()
                 && playerManager.getState() == PlayerManager.PlayState.PLAYING) {
             enterPip();
         }
@@ -383,7 +476,7 @@ public class MediaPlayerActivity extends BaseActivity implements
         // Re-apply the requested orientation and immersive bars, then let the
         // surface re-fit to the new container dimensions.
         applyOrientation();
-        hideSystemBars();
+        applySystemBars();
         if (videoContainer != null) videoContainer.post(this::fitVideo);
     }
 
@@ -403,6 +496,10 @@ public class MediaPlayerActivity extends BaseActivity implements
                 showControlsTemporarily();
             }
         });
+        android.content.res.ColorStateList seekAccent =
+                android.content.res.ColorStateList.valueOf(Color.parseColor("#4A90E2"));
+        seekBar.setProgressTintList(seekAccent);
+        seekBar.setThumbTintList(seekAccent);
 
         btnSetA.setOnClickListener(v -> {
             int pos = playerManager.getCurrentPosition();
@@ -635,8 +732,9 @@ public class MediaPlayerActivity extends BaseActivity implements
         controlsContainer.setVisibility(View.VISIBLE);
         if (playerManager.isPlayingVideo()) {
             autoHideHandler.removeCallbacks(autoHideRunnable);
-            autoHideHandler.postDelayed(autoHideRunnable, 5000);
+            autoHideHandler.postDelayed(autoHideRunnable, 3500);
         }
+        updateSideControlsVisibility();
     }
 
     private void hideControls() {
@@ -644,6 +742,7 @@ public class MediaPlayerActivity extends BaseActivity implements
         toolbar.setVisibility(View.GONE);
         controlsContainer.setVisibility(View.GONE);
         queueList.setVisibility(View.GONE);
+        updateSideControlsVisibility();
         autoHideHandler.removeCallbacks(autoHideRunnable);
         hideUnlock();
     }
@@ -653,6 +752,7 @@ public class MediaPlayerActivity extends BaseActivity implements
         toolbar.setVisibility(View.GONE);
         controlsContainer.setVisibility(View.GONE);
         queueList.setVisibility(View.GONE);
+        updateSideControlsVisibility();
         btnUnlock.setVisibility(View.VISIBLE);
         autoHideHandler.removeCallbacks(autoHideRunnable);
         autoHideHandler.removeCallbacks(autoHideUnlockRunnable);
@@ -675,6 +775,14 @@ public class MediaPlayerActivity extends BaseActivity implements
         else showControlsTemporarily();
     }
 
+    private void updateSideControlsVisibility() {
+        if (btnLock == null || btnOrientation == null) return;
+        int visibility = controlsVisible && playerManager.isPlayingVideo()
+                && !pipActive && !isInPipMode() ? View.VISIBLE : View.GONE;
+        btnLock.setVisibility(visibility);
+        btnOrientation.setVisibility(visibility);
+    }
+
     private void cycleAspectMode() {
         aspectMode = (aspectMode + 1) % 4;
         prefs.edit().putInt("video_aspect_mode", aspectMode).apply();
@@ -685,7 +793,13 @@ public class MediaPlayerActivity extends BaseActivity implements
 
     private void cycleOrientation() {
         if (isInPipMode() || pipActive) return;
-        orientationMode = (orientationMode + 1) % 3;
+        if (autoOrient) {
+            autoOrient = false;
+            prefs.edit().putBoolean("video_auto_orientation", false).apply();
+        }
+        boolean currentlyLandscape = getResources().getConfiguration().orientation
+                == Configuration.ORIENTATION_LANDSCAPE;
+        orientationMode = currentlyLandscape ? ORIENTATION_PORTRAIT : ORIENTATION_LANDSCAPE;
         prefs.edit().putInt(PREF_ORIENTATION_MODE, orientationMode).apply();
         applyOrientation();
         int messageRes = orientationMode == ORIENTATION_LANDSCAPE
@@ -707,7 +821,10 @@ public class MediaPlayerActivity extends BaseActivity implements
     }
 
     private void applyOrientation() {
-        int requested = orientationMode == ORIENTATION_LANDSCAPE
+        int requested = autoOrient && videoW > 0 && videoH > 0
+                ? (videoW >= videoH ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+                        : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
+                : orientationMode == ORIENTATION_LANDSCAPE
                 ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
                 : orientationMode == ORIENTATION_PORTRAIT
                         ? ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
@@ -723,7 +840,8 @@ public class MediaPlayerActivity extends BaseActivity implements
      * A swipe from the bar edge temporarily reveals them again.
      */
     private void hideSystemBars() {
-        if (isFinishing() || isDestroyed() || pipActive || isInPipMode()) return;
+        if (!forceFullScreen || isFinishing() || isDestroyed() || pipActive || isInPipMode()) return;
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         // Paint the bars (and the window behind them) black, never the light
         // surface color. Even if a bar briefly resurfaces it blends with the
         // video letterbox instead of showing a white strip.
@@ -743,6 +861,23 @@ public class MediaPlayerActivity extends BaseActivity implements
                     WindowInsetsControllerCompat.BEHAVIOR_SHOW_BARS_BY_SWIPE);
         }
         clearContentInsetsPadding();
+    }
+
+    private void applySystemBars() {
+        if (forceFullScreen) {
+            hideSystemBars();
+            return;
+        }
+        if (isFinishing() || isDestroyed() || pipActive || isInPipMode()) return;
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
+        WindowInsetsControllerCompat controller =
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        if (controller != null) {
+            controller.show(WindowInsetsCompat.Type.statusBars()
+                    | WindowInsetsCompat.Type.navigationBars());
+        }
+        View content = getWindow().getDecorView().findViewById(android.R.id.content);
+        if (content != null) ViewCompat.setOnApplyWindowInsetsListener(content, null);
     }
 
     /**
@@ -872,6 +1007,7 @@ public class MediaPlayerActivity extends BaseActivity implements
     public void onStateChanged(PlayerManager.PlayState newState) {
         AppExecutors.runOnUiIfAlive(MediaPlayerActivity.this, () -> {
             updatePlayPauseIcon();
+            updatePipActions();
             switch (newState) {
                 case PLAYING:
                     errorMessage.setVisibility(View.GONE);
@@ -903,6 +1039,12 @@ public class MediaPlayerActivity extends BaseActivity implements
 
     @Override
     public void onProgress(int position, int duration) {
+        if (playerManager.isPlayingVideo()) {
+            if (!playerManager.isUIVisible() || pipActive || isInPipMode()) return;
+            long now = android.os.SystemClock.elapsedRealtime();
+            if (now - lastVisibleVideoProgressUpdate < 500) return;
+            lastVisibleVideoProgressUpdate = now;
+        }
         AppExecutors.runOnUiIfAlive(MediaPlayerActivity.this, () -> {
             currentTime.setText(formatTime(position));
             totalTime.setText(formatTime(duration));
@@ -919,6 +1061,15 @@ public class MediaPlayerActivity extends BaseActivity implements
     @Override
     public void onMediaItemChanged(MediaItem item) {
         AppExecutors.runOnUiIfAlive(MediaPlayerActivity.this, () -> {
+            if (item != null && item.isVideo) {
+                loopCurrentVideo = prefs.getBoolean("video_loop_playback",
+                        playerManager.getRepeatMode() == PlayerManager.RepeatMode.ONE);
+                playerManager.setRepeatMode(loopCurrentVideo
+                        ? PlayerManager.RepeatMode.ONE : PlayerManager.RepeatMode.OFF);
+                boolean shuffle = prefs.getBoolean("video_random_playback", playerManager.isShuffle());
+                playerManager.setShuffle(shuffle);
+                playerManager.setVideoAutoplayNext(prefs.getBoolean("video_autoplay_next", true));
+            }
             updateUIForCurrentItem();
             updateQueueAdapter();
             startService(new Intent(this, MusicService.class));
@@ -930,9 +1081,15 @@ public class MediaPlayerActivity extends BaseActivity implements
         if (item == null) return;
 
         boolean isVideo = item.isVideo;
+        if (toolbar != null) {
+            String filename = item.path == null ? item.title : new File(item.path).getName();
+            toolbar.setTitle(filename == null ? getString(R.string.media_unknown) : filename);
+        }
         videoContainer.setVisibility(isVideo ? View.VISIBLE : View.GONE);
         artworkContainer.setVisibility(isVideo ? View.GONE : View.VISIBLE);
         updatePipButton();
+        updatePipActions();
+        updateSideControlsVisibility();
 
         if (isVideo) {
             showControlsTemporarily();
@@ -1019,6 +1176,7 @@ public class MediaPlayerActivity extends BaseActivity implements
             if (width > 0 && height > 0) {
                 videoW = width;
                 videoH = height;
+                if (autoOrient && !isInPipMode()) applyOrientation();
                 updatePipButton();
                 fitVideo();
             }
@@ -1302,6 +1460,608 @@ public class MediaPlayerActivity extends BaseActivity implements
         }
     }
 
+    private void styleDarkChoiceDialog(AlertDialog dialog) {
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(
+                    new ColorDrawable(Color.parseColor("#FF282828")));
+        }
+        TextView title = dialog.findViewById(androidx.appcompat.R.id.alertTitle);
+        if (title != null) title.setTextColor(Color.parseColor("#FFE0E0E0"));
+        ListView list = dialog.getListView();
+        if (list != null) {
+            list.setBackgroundColor(Color.parseColor("#FF282828"));
+            list.post(() -> {
+                for (int i = 0; i < list.getChildCount(); i++) {
+                    styleDarkChoiceText(list.getChildAt(i));
+                }
+            });
+        }
+    }
+
+    private void styleDarkChoiceText(View view) {
+        if (view instanceof TextView text) {
+            text.setTextColor(Color.parseColor("#FFE0E0E0"));
+            AppFont.applyTo(text);
+        }
+        if (view instanceof ViewGroup group) {
+            for (int i = 0; i < group.getChildCount(); i++) {
+                styleDarkChoiceText(group.getChildAt(i));
+            }
+        }
+    }
+
+    private void showVideoOptions() {
+        if (optionsDialog != null && optionsDialog.isShowing()) return;
+        com.google.android.material.dialog.MaterialAlertDialogBuilder builder =
+                BaseDialog.builder(this).setTitle(R.string.player_options);
+        Context context = builder.getContext();
+        LinearLayout content = new LinearLayout(context);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(18), dp(6), dp(18), dp(12));
+        ScrollView scroll = new ScrollView(context);
+        scroll.setFillViewport(true);
+        scroll.addView(content);
+
+        addOptionSection(content, context, R.string.display);
+        addOptionSwitch(content, context, R.string.force_full_screen, forceFullScreen, checked -> {
+            forceFullScreen = checked;
+            prefs.edit().putBoolean("video_force_full_screen", checked).apply();
+            applySystemBars();
+        });
+        addOptionSwitch(content, context, R.string.stretch_to_fill, aspectMode == 1, checked -> {
+            aspectMode = checked ? 1 : 0;
+            prefs.edit().putInt("video_aspect_mode", aspectMode).apply();
+            fitVideo();
+        });
+        addOptionAction(content, context, R.string.aspect_ratio, aspectName(), () -> {
+            dismissOptions();
+            cycleAspectMode();
+        });
+        addOptionSwitch(content, context, R.string.adapt_orientation, autoOrient, checked -> {
+            autoOrient = checked;
+            prefs.edit().putBoolean("video_auto_orientation", checked).apply();
+            applyOrientation();
+        });
+        com.google.android.material.materialswitch.MaterialSwitch cutoutToggle =
+                addOptionSwitch(content, context, R.string.extend_into_cutout, extendIntoCutout, checked -> {
+            extendIntoCutout = checked;
+            prefs.edit().putBoolean("video_extend_cutout", checked).apply();
+            applyCutoutMode();
+        });
+        cutoutToggle.setEnabled(Build.VERSION.SDK_INT >= Build.VERSION_CODES.P);
+        addOptionSwitch(content, context, R.string.auto_enter_pip, autoEnterPip, checked -> {
+            autoEnterPip = checked;
+            prefs.edit().putBoolean("video_auto_pip", checked).apply();
+            updatePipActions();
+        });
+
+        addOptionSection(content, context, R.string.playback);
+        addOptionSwitch(content, context, R.string.loop_current_video, loopCurrentVideo, checked -> {
+            loopCurrentVideo = checked;
+            prefs.edit().putBoolean("video_loop_playback", checked).apply();
+            playerManager.setRepeatMode(checked
+                    ? PlayerManager.RepeatMode.ONE : PlayerManager.RepeatMode.OFF);
+            updateRepeatIcon();
+        });
+        addOptionSwitch(content, context, R.string.random_video_playback, playerManager.isShuffle(), checked -> {
+            prefs.edit().putBoolean("video_random_playback", checked).apply();
+            playerManager.setShuffle(checked);
+            btnShuffle.setAlpha(checked ? 1f : 0.4f);
+        });
+        addOptionSwitch(content, context, R.string.autoplay_next_video,
+                playerManager.isVideoAutoplayNext(), checked -> {
+                    playerManager.setVideoAutoplayNext(checked);
+                    prefs.edit().putBoolean("video_autoplay_next", checked).apply();
+                });
+        addOptionAction(content, context, R.string.sleep_timer, sleepTimerLabel(), () -> {
+            dismissOptions();
+            showSleepTimerChoices();
+        });
+        addOptionAction(content, context, R.string.playback_speed, null, null);
+        content.addView(createPlaybackSpeedRow(context));
+
+        addOptionSection(content, context, R.string.tracks);
+        addOptionAction(content, context, R.string.audio_track, audioTrackLabel(),
+                () -> {
+                    dismissOptions();
+                    showAudioTrackChoices();
+                });
+        addOptionAction(content, context, R.string.subtitle_track, subtitleTrackLabel(),
+                () -> {
+                    dismissOptions();
+                    openSubtitleChoices();
+                });
+
+        addOptionSection(content, context, R.string.player_options);
+        addOptionSwitch(content, context, R.string.mute, playerManager.isMuted(), checked -> {
+            playerManager.setMuted(checked);
+            btnMute.setImageResource(checked
+                    ? R.drawable.volume_off_24px : R.drawable.volume_up_24px);
+        });
+        addOptionSlider(content, context, R.string.audio_volume);
+        addOptionAction(content, context, R.string.open_queue, null, () -> {
+            dismissOptions();
+            toggleQueue();
+        });
+        addOptionAction(content, context, R.string.advanced_player_settings, null, () -> {
+            dismissOptions();
+            showPlayerSettings();
+        });
+        addOptionAction(content, context, R.string.minimize_player, null, () -> {
+            dismissOptions();
+            isMinimizing = true;
+            finish();
+        });
+
+        builder.setView(scroll);
+        optionsDialog = builder.create();
+        showDarkBottomDialog(optionsDialog, scroll);
+        optionsDialog.setOnDismissListener(dialog -> optionsDialog = null);
+    }
+
+    private void dismissOptions() {
+        if (optionsDialog != null) optionsDialog.dismiss();
+    }
+
+    private void addOptionSection(LinearLayout parent, Context context, int labelRes) {
+        TextView title = new TextView(context);
+        title.setText(labelRes);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        title.setTextColor(MaterialColors.getColor(
+                context, com.google.android.material.R.attr.colorPrimary, 0xFF4A90E2));
+        title.setPadding(0, dp(12), 0, dp(3));
+        AppFont.applyTo(title);
+        parent.addView(title, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+    }
+
+    private com.google.android.material.materialswitch.MaterialSwitch addOptionSwitch(
+            LinearLayout parent, Context context, int labelRes, boolean checked,
+            MpFields.ValueListener<Boolean> listener) {
+        LinearLayout row = new LinearLayout(context);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setMinimumHeight(dp(48));
+        TextView label = new TextView(context);
+        label.setText(labelRes);
+        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        label.setTextColor(MaterialColors.getColor(
+                context, com.google.android.material.R.attr.colorOnSurface, Color.WHITE));
+        label.setMaxLines(2);
+        AppFont.applyTo(label);
+        row.addView(label, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        com.google.android.material.materialswitch.MaterialSwitch control =
+                MpFields.switchControl(context, null, checked, listener);
+        control.setContentDescription(context.getString(labelRes));
+        row.addView(control);
+        parent.addView(row, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        return control;
+    }
+
+    private void addOptionAction(LinearLayout parent, Context context, int labelRes,
+                                 @Nullable String value, @Nullable Runnable action) {
+        LinearLayout row = new LinearLayout(context);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setMinimumHeight(dp(48));
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        TextView label = new TextView(context);
+        label.setText(labelRes);
+        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        label.setTextColor(MaterialColors.getColor(
+                context, com.google.android.material.R.attr.colorOnSurface, Color.WHITE));
+        AppFont.applyTo(label);
+        row.addView(label, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, value == null ? 1f : 0.62f));
+        if (value != null) {
+            TextView detail = new TextView(context);
+            detail.setText(value);
+            detail.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            detail.setTextColor(MaterialColors.getColor(
+                    context, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF9A9A9A));
+            detail.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+            detail.setMaxLines(1);
+            detail.setEllipsize(TextUtils.TruncateAt.END);
+            AppFont.applyTo(detail);
+            row.addView(detail, new LinearLayout.LayoutParams(0,
+                    ViewGroup.LayoutParams.WRAP_CONTENT, 0.38f));
+        }
+        row.setContentDescription(context.getString(labelRes)
+                + (value == null ? "" : ", " + value));
+        row.setClickable(action != null);
+        if (action != null) {
+            TypedValue out = new TypedValue();
+            context.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, out, true);
+            row.setBackgroundResource(out.resourceId);
+            row.setOnClickListener(v -> action.run());
+        }
+        parent.addView(row, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+    }
+
+    private View createPlaybackSpeedRow(Context context) {
+        android.widget.HorizontalScrollView horizontal = new android.widget.HorizontalScrollView(context);
+        horizontal.setHorizontalScrollBarEnabled(false);
+        LinearLayout row = new LinearLayout(context);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        float[] speeds = {0.5f, 1f, 1.25f, 1.5f, 2f, 3f};
+        for (float speed : speeds) {
+            String label = speed == 1f ? "1.0" : speed == 1.25f ? "1.25" : String.valueOf(speed);
+            MaterialButton button = UiButtons.create(context, label, UiButtons.Variant.TEXT);
+            button.setMinWidth(dp(52));
+            button.setContentDescription(getString(R.string.speed_value, label));
+            button.setOnClickListener(v -> {
+                playerManager.setPlaybackSpeed(speed);
+                speedSeekBar.setProgress(Math.round(speed * 100));
+                speedLabel.setText(String.format(Locale.getDefault(), "%.2fx", speed));
+                refreshSpeedRow(row, speed);
+            });
+            row.addView(button, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+        refreshSpeedRow(row, playerManager.getPlaybackSpeed());
+        horizontal.addView(row);
+        return horizontal;
+    }
+
+    private void refreshSpeedRow(LinearLayout row, float speed) {
+        int accent = Color.parseColor("#4A90E2");
+        for (int i = 0; i < row.getChildCount(); i++) {
+            MaterialButton button = (MaterialButton) row.getChildAt(i);
+            float value = Float.parseFloat(button.getText().toString());
+            boolean selected = Math.abs(value - speed) < 0.01f;
+            button.setTextColor(selected ? Color.WHITE : MaterialColors.getColor(
+                    button, com.google.android.material.R.attr.colorOnSurface, Color.WHITE));
+            button.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                    selected ? accent : Color.TRANSPARENT));
+        }
+    }
+
+    private void addOptionSlider(LinearLayout parent, Context context, int labelRes) {
+        TextView label = new TextView(context);
+        label.setText(labelRes);
+        label.setTextColor(MaterialColors.getColor(
+                context, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF9A9A9A));
+        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        AppFont.applyTo(label);
+        parent.addView(label);
+        SeekBar volume = new SeekBar(context);
+        volume.setMax(100);
+        volume.setProgress(playerManager.isMuted() ? 0 : 100);
+        volume.setContentDescription(context.getString(labelRes));
+        volume.setMinimumHeight(dp(48));
+        volume.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar bar, int value, boolean fromUser) {
+                if (fromUser) playerManager.setVolume(value / 100f, value / 100f);
+            }
+            @Override public void onStartTrackingTouch(SeekBar bar) {}
+            @Override public void onStopTrackingTouch(SeekBar bar) {}
+        });
+        parent.addView(volume, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+    }
+
+    private void showDarkBottomDialog(AlertDialog dialog, View body) {
+        dialog.show();
+        DialogUtil.keepButtonsHorizontal(dialog);
+        if (dialog.getWindow() == null) return;
+        // The requested charcoal scrim remains legible over bright video frames.
+        GradientDrawable surface = new GradientDrawable();
+        surface.setColor(Color.parseColor("#CC1E1E1E"));
+        surface.setCornerRadius(dp(20));
+        body.setBackgroundColor(Color.TRANSPARENT);
+        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        dialog.getWindow().getDecorView().setBackground(surface);
+        TextView title = dialog.findViewById(androidx.appcompat.R.id.alertTitle);
+        if (title != null) {
+            title.setTextColor(Color.parseColor("#FFE0E0E0"));
+            AppFont.applyTo(title);
+        }
+        dialog.getWindow().setDimAmount(0.38f);
+        dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+        dialog.getWindow().setGravity(Gravity.BOTTOM);
+        int height = Math.min(dp(720), (int) (getResources().getDisplayMetrics().heightPixels * 0.82f));
+        dialog.getWindow().setLayout(WindowManager.LayoutParams.MATCH_PARENT, height);
+    }
+
+    private void showSleepTimerChoices() {
+        String[] choices = {
+                getString(R.string.sleep_off), getString(R.string.sleep_15_minutes),
+                getString(R.string.sleep_30_minutes), getString(R.string.sleep_45_minutes),
+                getString(R.string.sleep_60_minutes), getString(R.string.sleep_90_minutes),
+                getString(R.string.sleep_custom)
+        };
+        com.google.android.material.dialog.MaterialAlertDialogBuilder builder = BaseDialog.builder(this)
+                .setTitle(R.string.sleep_timer)
+                .setItems(choices, (dialog, which) -> {
+                    int[] minutes = {0, 15, 30, 45, 60, 90};
+                    if (which == 0) setSleepTimer(0);
+                    else if (which < minutes.length) setSleepTimer(minutes[which]);
+                    else showCustomSleepTimer();
+                });
+        AlertDialog dialog = DialogUtil.showHorizontal(builder);
+        applyChrome(dialog);
+        styleDarkChoiceDialog(dialog);
+    }
+
+    private void showCustomSleepTimer() {
+        com.google.android.material.dialog.MaterialAlertDialogBuilder builder = BaseDialog.builder(this)
+                .setTitle(R.string.custom_sleep_timer)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {});
+        Context context = builder.getContext();
+        TextInputLayout field = MpFields.outlinedText(context, getString(R.string.minutes), null, false);
+        TextInputEditText input = field.findViewById(R.id.mp_field_input);
+        if (input != null) input.setInputType(InputType.TYPE_CLASS_NUMBER);
+        builder.setView(field);
+        AlertDialog dialog = builder.create();
+        dialog.show();
+        applyChrome(dialog);
+        styleDarkChoiceDialog(dialog);
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            int minutes;
+            try {
+                minutes = Integer.parseInt(input == null || input.getText() == null
+                        ? "" : input.getText().toString());
+            } catch (NumberFormatException e) {
+                field.setError(getString(R.string.invalid_number));
+                return;
+            }
+            if (minutes < 1 || minutes > 720) {
+                field.setError(getString(R.string.sleep_timer_range));
+                return;
+            }
+            dialog.dismiss();
+            setSleepTimer(minutes);
+        });
+    }
+
+    private void setSleepTimer(int minutes) {
+        if (sleepTimerRunnable != null) sleepTimerHandler.removeCallbacks(sleepTimerRunnable);
+        sleepTimerRunnable = null;
+        sleepTimerDeadline = 0;
+        if (minutes > 0) {
+            sleepTimerDeadline = android.os.SystemClock.elapsedRealtime() + minutes * 60_000L;
+            sleepTimerRunnable = new SleepTimerTask(this);
+            sleepTimerHandler.postDelayed(sleepTimerRunnable, minutes * 60_000L);
+            MpFeedback.show(this, getString(R.string.sleep_timer_set), null);
+        }
+    }
+
+    private String sleepTimerLabel() {
+        if (sleepTimerDeadline == 0) return getString(R.string.sleep_not_set);
+        long remaining = Math.max(0, sleepTimerDeadline - android.os.SystemClock.elapsedRealtime());
+        return getString(R.string.sleep_remaining, formatTime((remaining + 999) / 1000 * 1000));
+    }
+
+    private String audioTrackLabel() {
+        if (playerManager.getSelectedAudioTrack() < 0) return getString(R.string.audio_auto);
+        for (PlayerManager.AudioTrack track : playerManager.getAudioTracks()) {
+            if (track.playerTrackIndex == playerManager.getSelectedAudioTrack()) return track.label;
+        }
+        return getString(R.string.audio_auto);
+    }
+
+    private void showAudioTrackChoices() {
+        List<PlayerManager.AudioTrack> tracks = playerManager.getAudioTracks();
+        if (tracks.isEmpty()) {
+            MpFeedback.show(this, getString(R.string.no_audio_tracks), null);
+            return;
+        }
+        String[] labels = new String[tracks.size() + 1];
+        labels[0] = getString(R.string.audio_auto);
+        int checked = playerManager.getSelectedAudioTrack() < 0 ? 0 : -1;
+        for (int i = 0; i < tracks.size(); i++) {
+            labels[i + 1] = tracks.get(i).label;
+            if (tracks.get(i).playerTrackIndex == playerManager.getSelectedAudioTrack()) checked = i + 1;
+        }
+        com.google.android.material.dialog.MaterialAlertDialogBuilder builder = BaseDialog.builder(this)
+                .setTitle(R.string.audio_track)
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                    int index = which == 0 ? -1 : tracks.get(which - 1).playerTrackIndex;
+                    if (!playerManager.selectAudioTrack(index)) {
+                        MpFeedback.show(this, getString(R.string.audio_track_change_failed), null);
+                    }
+                    dialog.dismiss();
+                });
+        AlertDialog dialog = DialogUtil.showHorizontal(builder);
+        applyChrome(dialog);
+        styleDarkChoiceDialog(dialog);
+    }
+
+    private String subtitleTrackLabel() {
+        if (!playerManager.isSubtitlesEnabled() || playerManager.getActiveSubtitleLabel() == null) {
+            return getString(R.string.no_subtitles_available);
+        }
+        return playerManager.getActiveSubtitleLabel();
+    }
+
+    private void openSubtitleChoices() {
+        if (playerManager.getSubtitleTracks().isEmpty()) {
+            MpFeedback.show(this, getString(R.string.no_subtitles_available), null);
+            return;
+        }
+        showSubtitlesDialog();
+    }
+
+    private void applyCutoutMode() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return;
+        WindowManager.LayoutParams attributes = getWindow().getAttributes();
+        attributes.layoutInDisplayCutoutMode = extendIntoCutout
+                ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT;
+        getWindow().setAttributes(attributes);
+    }
+
+    private void showCastDialog() {
+        dismissOptions();
+        com.google.android.material.dialog.MaterialAlertDialogBuilder builder = BaseDialog.builder(this);
+        Context context = builder.getContext();
+        LinearLayout content = new LinearLayout(context);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(20), dp(18), dp(20), dp(14));
+        GradientDrawable castSurface = new GradientDrawable();
+        castSurface.setColor(Color.parseColor("#FF242424"));
+        castSurface.setCornerRadius(dp(20));
+        content.setBackground(castSurface);
+        LinearLayout header = new LinearLayout(context);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        TextView title = new TextView(context);
+        title.setText(R.string.cast_to);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+        title.setTextColor(Color.parseColor("#FFE0E0E0"));
+        AppFont.applyTo(title);
+        header.addView(title, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        MaterialButton close = UiButtons.createIcon(context, R.drawable.close_24px,
+                getString(R.string.close));
+        close.setOnClickListener(v -> {
+            if (castDialog != null) castDialog.dismiss();
+        });
+        header.addView(close);
+        content.addView(header);
+
+        TextView hint = new TextView(context);
+        hint.setText(R.string.cast_network_hint);
+        hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        hint.setTextColor(Color.parseColor("#FF9A9A9A"));
+        AppFont.applyTo(hint);
+        content.addView(hint);
+        ProgressBar progress = new ProgressBar(context);
+        progress.setIndeterminate(true);
+        LinearLayout.LayoutParams progressParams = new LinearLayout.LayoutParams(
+                dp(28), dp(28));
+        progressParams.topMargin = dp(14);
+        content.addView(progress, progressParams);
+        TextView status = new TextView(context);
+        status.setText(R.string.cast_searching);
+        status.setTextColor(Color.parseColor("#FFE0E0E0"));
+        status.setPadding(0, dp(8), 0, dp(8));
+        AppFont.applyTo(status);
+        content.addView(status);
+        LinearLayout results = new LinearLayout(context);
+        results.setOrientation(LinearLayout.VERTICAL);
+        content.addView(results);
+        MaterialButton searchAgain = UiButtons.create(context, R.string.search_again,
+                UiButtons.Variant.TEXT);
+        searchAgain.setAllCaps(true);
+        content.addView(searchAgain);
+
+        castDialog = builder.setView(content).create();
+        castDialog.setOnDismissListener(dialog -> {
+            if (castDialog != null) {
+                castDialog = null;
+                cancelCastDiscovery();
+            }
+        });
+        castDialog.show();
+        if (castDialog.getWindow() != null) {
+            castDialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            castDialog.getWindow().setDimAmount(0.45f);
+            castDialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+            castDialog.getWindow().setGravity(Gravity.BOTTOM);
+            castDialog.getWindow().setLayout(WindowManager.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+        searchAgain.setOnClickListener(v -> startCastDiscovery(status, progress, results));
+        startCastDiscovery(status, progress, results);
+    }
+
+    private void startCastDiscovery(TextView status, ProgressBar progress, LinearLayout results) {
+        cancelCastDiscovery();
+        int generation = ++castGeneration;
+        progress.setVisibility(View.VISIBLE);
+        status.setText(R.string.cast_searching);
+        results.removeAllViews();
+        castTask = AppExecutors.io().submit(() -> {
+            List<String> devices = LocalMediaDiscovery.discover(getApplicationContext());
+            AppExecutors.runOnUiIfAlive(this, () -> {
+                if (generation != castGeneration || castDialog == null || !castDialog.isShowing()) return;
+                progress.setVisibility(View.GONE);
+                if (devices.isEmpty()) {
+                    status.setText(R.string.cast_no_devices);
+                    return;
+                }
+                status.setText(R.string.cast_found_devices);
+                for (String device : devices) {
+                    TextView item = new TextView(results.getContext());
+                    item.setText(device);
+                    item.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+                    item.setTextColor(Color.parseColor("#FFE0E0E0"));
+                    item.setGravity(Gravity.CENTER_VERTICAL);
+                    item.setPadding(dp(8), dp(8), dp(8), dp(8));
+                    item.setMinHeight(dp(48));
+                    AppFont.applyTo(item);
+                    results.addView(item);
+                }
+            });
+        });
+    }
+
+    private void cancelCastDiscovery() {
+        castGeneration++;
+        if (castTask != null) {
+            castTask.cancel(true);
+            castTask = null;
+        }
+    }
+
+    private void registerPipReceiver() {
+        if (pipReceiverRegistered || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(PIP_ACTION_PLAY);
+        filter.addAction(PIP_ACTION_PREVIOUS);
+        filter.addAction(PIP_ACTION_NEXT);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(pipActionReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(pipActionReceiver, filter);
+        }
+        pipReceiverRegistered = true;
+    }
+
+    private void unregisterPipReceiver() {
+        if (!pipReceiverRegistered) return;
+        unregisterReceiver(pipActionReceiver);
+        pipReceiverRegistered = false;
+    }
+
+    private List<RemoteAction> buildPipActions() {
+        List<RemoteAction> actions = new ArrayList<>();
+        actions.add(buildPipAction(PIP_ACTION_PREVIOUS, R.drawable.skip_previous_24px,
+                getString(R.string.previous), 10));
+        int playIcon = playerManager.getState() == PlayerManager.PlayState.PLAYING
+                ? R.drawable.pause_24px : R.drawable.ic_start;
+        actions.add(buildPipAction(PIP_ACTION_PLAY, playIcon,
+                getString(R.string.play_pause), 11));
+        actions.add(buildPipAction(PIP_ACTION_NEXT, R.drawable.skip_next_24px,
+                getString(R.string.next), 12));
+        return actions;
+    }
+
+    private RemoteAction buildPipAction(String action, int iconRes, String title, int requestCode) {
+        Intent intent = new Intent(action).setPackage(getPackageName());
+        PendingIntent pending = PendingIntent.getBroadcast(this, requestCode, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        return new RemoteAction(android.graphics.drawable.Icon.createWithResource(this, iconRes),
+                title, title, pending);
+    }
+
+    private void updatePipActions() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || !pipSupported()) return;
+        MediaItem item = playerManager.getCurrentItem();
+        if (item == null || !item.isVideo) return;
+        int[] aspect = PipSupport.aspectRatio(videoW, videoH);
+        PictureInPictureParams.Builder builder = new PictureInPictureParams.Builder()
+                .setAspectRatio(new Rational(aspect[0], aspect[1]))
+                .setActions(buildPipActions());
+        try {
+            setPictureInPictureParams(builder.build());
+        } catch (RuntimeException e) {
+            Log.w("MediaPlayerPip", "Cannot update PiP actions", e);
+        }
+    }
+
     private void showPlayerSettings() {
         String subState = playerManager.isSubtitlesEnabled()
                 && playerManager.getActiveSubtitleLabel() != null
@@ -1487,80 +2247,88 @@ public class MediaPlayerActivity extends BaseActivity implements
 
     private void playPathWithSiblings(String playPath) {
         if (playPath == null) return;
-        File cur = new File(playPath);
-        boolean stagingCopy = PrivilegeManager.Staging.isStagingFile(this, cur);
-        if (!stagingCopy && PrivilegeManager.Staging.needsReadableCopy(this, cur)
-                && PrivilegeManager.Files.fileOpsOn(this)) {
-            final int generation = ++prepareGeneration;
-            if (bufferingIndicator != null) {
-                bufferingIndicator.setText(R.string.loading);
-                bufferingIndicator.setVisibility(View.VISIBLE);
-            }
-            AppExecutors.io().execute(() -> {
-                try {
-                    File staged = PrivilegeManager.Staging.stageForRead(this, playPath);
-                    AppExecutors.runOnUiIfAlive(this, () -> {
-                        if (generation != prepareGeneration || isFinishing() || isDestroyed()) return;
-                        if (bufferingIndicator != null) bufferingIndicator.setVisibility(View.GONE);
-                        playResolvedPath(staged);
-                    });
-                } catch (Exception e) {
-                    AppExecutors.runOnUiIfAlive(this, () -> {
-                        if (generation != prepareGeneration || isFinishing() || isDestroyed()) return;
-                        if (bufferingIndicator != null) bufferingIndicator.setVisibility(View.GONE);
-                        MpFeedback.show(this, Exceptions.briefMessage(e), null);
-                        finish();
-                    });
-                }
-            });
-            return;
+        pendingPlayPath = playPath;
+        if (siblingScanTask != null) siblingScanTask.cancel(true);
+        final int generation = ++siblingScanGeneration;
+        if (bufferingIndicator != null) {
+            bufferingIndicator.setText(R.string.loading);
+            bufferingIndicator.setVisibility(View.VISIBLE);
         }
-        playResolvedPath(cur);
-    }
+        siblingScanTask = AppExecutors.io().submit(() -> {
+            try {
+                File current = new File(playPath);
+                boolean stagingCopy = PrivilegeManager.Staging.isStagingFile(this, current);
+                if (!stagingCopy && PrivilegeManager.Staging.needsReadableCopy(this, current)
+                        && PrivilegeManager.Files.fileOpsOn(this)) {
+                    current = PrivilegeManager.Staging.stageForRead(this, playPath);
+                    stagingCopy = true;
+                }
 
-    private void playResolvedPath(File cur) {
-        try {
-            if (!PrivilegeManager.Staging.isStagingFile(this, cur)) {
-                File dir = cur.getParentFile();
-                if (dir != null && dir.isDirectory()) {
-                    File[] all = dir.listFiles();
-                    if (all != null) {
+                List<MediaItem> items = new ArrayList<>();
+                int selectedIndex = 0;
+                boolean folderScanFailed = false;
+                if (!stagingCopy) {
+                    File directory = current.getParentFile();
+                    File[] siblings = directory != null && directory.isDirectory()
+                            ? directory.listFiles() : null;
+                    if (siblings == null) {
+                        folderScanFailed = true;
+                    } else {
+                        boolean video = PlayerManager.buildMediaItemFast(current.getAbsolutePath()).isVideo;
                         List<File> media = new ArrayList<>();
-                        for (File f : all) {
-                            if (f == null || !f.isFile()) continue;
-                            String n = f.getName().toLowerCase(Locale.ROOT);
-                            int dot = n.lastIndexOf('.');
+                        boolean selectedFound = false;
+                        for (File sibling : siblings) {
+                            if (sibling == null || !sibling.isFile()) continue;
+                            if (Thread.currentThread().isInterrupted()) return;
+                            String name = sibling.getName().toLowerCase(Locale.ROOT);
+                            int dot = name.lastIndexOf('.');
                             if (dot < 0) continue;
-                            String ext = n.substring(dot);
-                            if (FileUtils.matchExt(ext, FileUtils.AUDIO_EXTS)
-                                    || FileUtils.matchExt(ext, FileUtils.VIDEO_EXTS)) media.add(f);
+                            String ext = name.substring(dot);
+                            boolean siblingVideo = FileUtils.matchExt(ext, FileUtils.VIDEO_EXTS);
+                            boolean siblingAudio = FileUtils.matchExt(ext, FileUtils.AUDIO_EXTS);
+                            if ((video && siblingVideo) || (!video && siblingAudio)) media.add(sibling);
                         }
-                        ListPrefs lp = new ListPrefs(this);
-                        String dirPath = dir.getAbsolutePath();
-                        File[] arr = media.toArray(new File[0]);
-                        FileSorting.sortFiles(arr, lp.sortBy(dirPath), lp.sortReverse(dirPath));
-                        if (arr.length > 0) {
-                            List<MediaItem> q = new ArrayList<>();
-                            int start = 0;
-                            String curAbs = cur.getAbsolutePath();
-                            String curName = cur.getName();
-                            for (int i = 0; i < arr.length; i++) {
-                                String path = arr[i].getAbsolutePath();
-                                if (path.equals(curAbs) || arr[i].getName().equalsIgnoreCase(curName)) {
-                                    start = i;
-                                    q.add(PlayerManager.buildMediaItem(this, path));
-                                } else {
-                                    q.add(PlayerManager.buildMediaItemFast(path));
-                                }
+                        ListPrefs listPrefs = new ListPrefs(this);
+                        File[] sorted = media.toArray(new File[0]);
+                        FileSorting.sortFiles(sorted, listPrefs.sortBy(directory.getAbsolutePath()),
+                                listPrefs.sortReverse(directory.getAbsolutePath()));
+                        for (File sibling : sorted) {
+                            String path = sibling.getAbsolutePath();
+                            if (path.equals(current.getAbsolutePath())) {
+                                selectedIndex = items.size();
+                                selectedFound = true;
+                                items.add(PlayerManager.buildMediaItem(this, path));
+                            } else {
+                                items.add(PlayerManager.buildMediaItemFast(path));
                             }
-                            playerManager.play(q, start);
-                            return;
+                        }
+                        if (!selectedFound) {
+                            selectedIndex = items.size();
+                            items.add(PlayerManager.buildMediaItem(this, current.getAbsolutePath()));
                         }
                     }
                 }
+                if (items.isEmpty()) items.add(PlayerManager.buildMediaItem(this, current.getAbsolutePath()));
+                boolean reportScanFailure = folderScanFailed;
+                int targetIndex = selectedIndex;
+                AppExecutors.runOnUiIfAlive(this, () -> {
+                    if (generation != siblingScanGeneration || isFinishing() || isDestroyed()) return;
+                    if (bufferingIndicator != null) bufferingIndicator.setVisibility(View.GONE);
+                    if (reportScanFailure) {
+                        MpFeedback.show(this, getString(R.string.video_folder_scan_failed), null);
+                    }
+                    pendingPlayPath = null;
+                    playerManager.play(items, targetIndex);
+                });
+            } catch (Exception e) {
+                AppExecutors.runOnUiIfAlive(this, () -> {
+                    if (generation != siblingScanGeneration || isFinishing() || isDestroyed()) return;
+                    if (bufferingIndicator != null) bufferingIndicator.setVisibility(View.GONE);
+                    MpFeedback.show(this, Exceptions.briefMessage(e), null);
+                    finish();
+                });
             }
-        } catch (Exception ignored) {}
-        playerManager.play(PlayerManager.buildMediaItem(this, cur.getAbsolutePath()));
+        });
     }
 
     @Override
@@ -1578,6 +2346,12 @@ public class MediaPlayerActivity extends BaseActivity implements
             pendingSoftwareItem = null;
         }
         playerManager.registerCallback(this);
+        if (isInPipMode()) registerPipReceiver();
+        if (pendingPlayPath != null
+                && (siblingScanTask == null || siblingScanTask.isCancelled()
+                || siblingScanTask.isDone())) {
+            playPathWithSiblings(pendingPlayPath);
+        }
         updateUIForCurrentItem();
         updateControlsState();
         updatePlayPauseIcon();
@@ -1587,8 +2361,30 @@ public class MediaPlayerActivity extends BaseActivity implements
         }
         startService(new Intent(this, MusicService.class));
         videoContainer.post(this::fitVideo);
-        hideSystemBars();
+        applySystemBars();
         if (playerManager.getState() == PlayerManager.PlayState.ERROR) offerSoftwareDecoder();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (isInPipMode()) registerPipReceiver();
+    }
+
+    @Override
+    protected void onStop() {
+        cancelCastDiscovery();
+        if (optionsDialog != null && optionsDialog.isShowing()) optionsDialog.dismiss();
+        if (pendingPlayPath != null) {
+            siblingScanGeneration++;
+            if (siblingScanTask != null) siblingScanTask.cancel(true);
+            siblingScanTask = null;
+        }
+        if (castDialog != null && castDialog.isShowing()) castDialog.dismiss();
+        unregisterPipReceiver();
+        View content = getWindow().getDecorView().findViewById(android.R.id.content);
+        if (content != null) ViewCompat.setOnApplyWindowInsetsListener(content, null);
+        super.onStop();
     }
 
     private void stopPlaybackAndService() {
@@ -1633,6 +2429,10 @@ public class MediaPlayerActivity extends BaseActivity implements
     @Override
     protected void onDestroy() {
         codecGeneration++;
+        siblingScanGeneration++;
+        if (siblingScanTask != null) siblingScanTask.cancel(true);
+        cancelCastDiscovery();
+        unregisterPipReceiver();
         if (codecTask != null) codecTask.cancel(true);
         if (codecProgressDialog != null) codecProgressDialog.dismiss();
         playerManager.unregisterCallback(this);
@@ -1642,6 +2442,14 @@ public class MediaPlayerActivity extends BaseActivity implements
             playerManager.setSurface(null);
         }
         autoHideHandler.removeCallbacks(autoHideRunnable);
+        autoHideHandler.removeCallbacks(autoHideUnlockRunnable);
+        if (sleepTimerRunnable != null) sleepTimerHandler.removeCallbacks(sleepTimerRunnable);
+        sleepTimerRunnable = null;
+        sleepTimerDeadline = 0;
+        if (optionsDialog != null) optionsDialog.dismiss();
+        if (castDialog != null) castDialog.dismiss();
+        View content = getWindow().getDecorView().findViewById(android.R.id.content);
+        if (content != null) ViewCompat.setOnApplyWindowInsetsListener(content, null);
         if (isFinishing() && !isMinimizing) {
             try {
                 playerManager.clearQueue();
@@ -1658,5 +2466,10 @@ public class MediaPlayerActivity extends BaseActivity implements
     private static String formatTime(long ms) {
         long totalSec = ms / 1000;
         return String.format("%d:%02d", totalSec / 60, totalSec % 60);
+    }
+
+    private int dp(int value) {
+        return Math.round(TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, value, getResources().getDisplayMetrics()));
     }
 }

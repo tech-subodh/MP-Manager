@@ -34,4 +34,6 @@
     <item name="settingsBtn" type="id" />
     <item name="minimizeBtn" type="id" />
     <item name="minimizedBubble" type="id" />
+    <!-- Keep the player playlist button addressable when UiButtons creates it. -->
+    <item name="btnPlaylist" type="id" />
 </resources>

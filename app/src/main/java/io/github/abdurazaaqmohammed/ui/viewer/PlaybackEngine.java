@@ -236,8 +236,22 @@ final class PlaybackEngine {
     }
 
     MediaPlayer.TrackInfo[] getTrackInfo() { return platform != null ? platform.getTrackInfo() : new MediaPlayer.TrackInfo[0]; }
+    int getSelectedAudioTrack() {
+        return platform != null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.KITKAT
+                ? platform.getSelectedTrack(MediaPlayer.TrackInfo.MEDIA_TRACK_TYPE_AUDIO) : -1;
+    }
     void selectTrack(int index) { if (platform != null) platform.selectTrack(index); else vlc.setSpuTrack(index); }
     void deselectTrack(int index) { if (platform != null) platform.deselectTrack(index); else vlc.setSpuTrack(-1); }
+    void selectAudioTrack(int index) {
+        if (platform != null) {
+            if (index >= 0) {
+                platform.selectTrack(index);
+            } else if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.KITKAT) {
+                int selected = getSelectedAudioTrack();
+                if (selected >= 0) platform.deselectTrack(selected);
+            }
+        }
+    }
     void disableSoftwareSubtitles() { if (vlc != null) vlc.setSpuTrack(-1); }
     void setSubtitleDelay(int millis) { if (vlc != null) vlc.setSpuDelay(millis * 1000L); }
 

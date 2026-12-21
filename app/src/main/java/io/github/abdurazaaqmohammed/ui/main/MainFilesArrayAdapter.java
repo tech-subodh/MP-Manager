@@ -825,6 +825,7 @@ public class MainFilesArrayAdapter extends RecyclerView.Adapter<MainFilesArrayAd
         holder.fileNameView.setText("");
         holder.fileDateView.setText("");
         holder.fileIconView.setImageDrawable(null);
+        holder.fileIconView.setTag(null);
         if (holder.appBadgeView != null) {
             holder.appBadgeView.setImageDrawable(null);
             holder.appBadgeView.setVisibility(View.GONE);

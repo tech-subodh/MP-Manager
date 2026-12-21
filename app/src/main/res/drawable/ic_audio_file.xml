@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Keep the requested coral red as file-type artwork. -->
+    <path
+        android:fillColor="#FFC44C4C"
+        android:pathData="M10,0H38C43.523,0 48,4.477 48,10V38C48,43.523 43.523,48 38,48H10C4.477,48 0,43.523 0,38V10C0,4.477 4.477,0 10,0Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M28,10V28.2C26.8,27.5 25.3,27.2 23.8,27.6C20.8,28.3 18.9,31 19.5,33.6C20.1,36.2 22.9,37.7 25.8,37C28.4,36.4 30.2,34.2 30,31.9V17H36V10Z" />
+</vector>

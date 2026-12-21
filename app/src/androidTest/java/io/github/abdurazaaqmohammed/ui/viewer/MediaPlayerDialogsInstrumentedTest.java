@@ -111,8 +111,7 @@ public class MediaPlayerDialogsInstrumentedTest {
         for (String theme : new String[]{BuiltInThemes.LIGHT_ID, BuiltInThemes.DARK_ID,
                 BuiltInThemes.BLACK_ID}) {
             openHost(theme);
-            View settings = pollSettingsButton();
-            instrumentation.runOnMainSync(() -> assertTrue(settings.performClick()));
+            openPlayerSettings();
             View dialog = pollByTitle(host.getString(R.string.player_settings), 30_000);
             assertNotNull("Player settings shown (" + theme + ")", dialog);
             pollListReady(dialog);
@@ -216,7 +215,83 @@ public class MediaPlayerDialogsInstrumentedTest {
     private void openPlayerSettings() throws Exception {
         View settings = pollSettingsButton();
         instrumentation.runOnMainSync(() -> assertTrue(settings.performClick()));
+        View options = pollByTitle(host.getString(R.string.player_options), 30_000);
+        assertNotNull("Player options shown", options);
+        clickOptionAction(options, host.getString(R.string.advanced_player_settings));
+    }
+
+    @Test public void videoOptionsExposeRequestedControls() throws Exception {
+        openHost(BuiltInThemes.DARK_ID);
+        View settings = pollSettingsButton();
+        instrumentation.runOnMainSync(() -> assertTrue(settings.performClick()));
+        View options = pollByTitle(host.getString(R.string.player_options), 30_000);
+        assertNotNull("Player options shown", options);
+        for (int label : new int[]{R.string.force_full_screen, R.string.stretch_to_fill,
+                R.string.adapt_orientation, R.string.extend_into_cutout,
+                R.string.auto_enter_pip, R.string.loop_current_video,
+                R.string.random_video_playback, R.string.autoplay_next_video,
+                R.string.sleep_timer, R.string.audio_track, R.string.subtitle_track}) {
+            assertNotNull("Option row " + host.getString(label),
+                    findText(options, host.getString(label)));
+        }
+        instrumentation.runOnMainSync(() -> {
+            View transport = host.findViewById(R.id.transportRow);
+            assertNotNull("Transport row present", transport);
+            int visible = 0;
+            ViewGroup group = (ViewGroup) transport;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                if (group.getChildAt(i).getVisibility() == View.VISIBLE) visible++;
+            }
+            assertEquals("Five visible transport controls", 5, visible);
+        });
+    }
+
+    @Test public void videoRepeatAndShufflePreferencesDoNotReplaceAudioPreferences() throws Exception {
+        openHost(BuiltInThemes.DARK_ID);
+        PlayerManager manager = PlayerManager.getInstance(context);
+        pollUntil(() -> manager.getCurrentItem() != null && manager.getCurrentItem().isVideo,
+                "Video queue loaded");
+        int audioRepeat = prefs.getInt("player_repeat", 0);
+        boolean audioShuffle = prefs.getBoolean("player_shuffle", false);
+
+        instrumentation.runOnMainSync(() -> {
+            manager.setRepeatMode(PlayerManager.RepeatMode.ONE);
+            manager.setShuffle(true);
+        });
+
+        assertTrue("Video loop preference saved", prefs.getBoolean("video_loop_playback", false));
+        assertTrue("Video random preference saved", prefs.getBoolean("video_random_playback", false));
+        assertEquals("Audio repeat preference is unchanged", audioRepeat,
+                prefs.getInt("player_repeat", 0));
+        assertEquals("Audio shuffle preference is unchanged", audioShuffle,
+                prefs.getBoolean("player_shuffle", false));
+    }
+
+    private void clickOptionAction(View dialog, String label) throws Exception {
+        instrumentation.runOnMainSync(() -> {
+            TextView text = findText(dialog, label);
+            assertNotNull("Option action exists: " + label, text);
+            View target = (View) text.getParent();
+            while (target != null && !target.isClickable() && target.getParent() instanceof View) {
+                target = (View) target.getParent();
+            }
+            assertNotNull("Clickable option row: " + label, target);
+            assertTrue("Option row handled: " + label, target.performClick());
+        });
         instrumentation.waitForIdleSync();
+    }
+
+    private static TextView findText(View view, String text) {
+        if (view instanceof TextView textView && text.contentEquals(textView.getText())) {
+            return textView;
+        }
+        if (view instanceof ViewGroup group) {
+            for (int i = 0; i < group.getChildCount(); i++) {
+                TextView found = findText(group.getChildAt(i), text);
+                if (found != null) return found;
+            }
+        }
+        return null;
     }
 
     private View pollSettingsButton() throws Exception {

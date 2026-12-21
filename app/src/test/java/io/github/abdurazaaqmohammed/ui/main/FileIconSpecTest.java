@@ -20,11 +20,13 @@ public class FileIconSpecTest {
         assertEquals(FileIconSpec.JAVA, FileIconSpec.forPath("/src/Main.java", false));
         assertEquals(FileIconSpec.JAR, FileIconSpec.forPath("/lib/runtime.jar", false));
         assertEquals(FileIconSpec.JAR, FileIconSpec.forPath("/lib/ANDROID.JAR", false));
-        assertEquals(FileIconSpec.ARCHIVE, FileIconSpec.forPath("/lib/runtime.zip", false));
+        assertEquals(FileIconSpec.ZIP, FileIconSpec.forPath("/lib/runtime.zip", false));
         assertEquals(FileIconSpec.ARCHIVE, FileIconSpec.forPath("/lib/runtime.7z", false));
         assertEquals(FileIconSpec.ARCHIVE, FileIconSpec.forPath("/lib/runtime.rar", false));
         assertEquals(FileIconSpec.APK, FileIconSpec.forPath("/lib/runtime.apk", false));
         assertEquals(FileIconSpec.ARCHIVE, FileIconSpec.forPath("/lib/runtime.apks", false));
+        assertEquals(com.honey.product.R.drawable.ic_file_zip, FileIconSpec.ZIP.glyph());
+        assertEquals(0xFF5F666D, FileIconSpec.ZIP.background());
         assertEquals(FileIconSpec.CERTIFICATE, FileIconSpec.forPath("/lib/runtime.idsig", false));
         assertEquals(com.honey.product.R.drawable.ic_file_java, FileIconSpec.JAVA.glyph());
         assertEquals(0xFF5578BC, FileIconSpec.JAVA.background());
@@ -68,12 +70,22 @@ public class FileIconSpecTest {
     }
 
     @Test
+    public void classifiesPdfAndPreservesArchivePrecedence() {
+        assertEquals(FileIconSpec.PDF, FileIconSpec.forPath("/docs/manual.PDF", false));
+        assertEquals(com.honey.product.R.drawable.ic_file_pdf, FileIconSpec.PDF.glyph());
+        assertEquals(0xFFB83B3B, FileIconSpec.PDF.background());
+        assertEquals(FileIconSpec.JAR, FileIconSpec.forPath("/lib/runtime.jar", false));
+        assertEquals(FileIconSpec.APK, FileIconSpec.forPath("/lib/runtime.apk", false));
+        assertEquals(FileIconSpec.ARCHIVE, FileIconSpec.forPath("/lib/runtime.apks", false));
+    }
+
+    @Test
     public void classifiesPlainEbooksAsDocumentsNotArchives() {
         assertFalse(FileUtils.matchExt(".fb2", FileUtils.ARCHIVE_EXTS));
         assertEquals(FileIconSpec.DOCUMENT, FileIconSpec.forPath("/Download/13\u044f \u043a\u0430\u0440\u0442\u0430.fb2", false));
         assertEquals(FileIconSpec.DOCUMENT, FileIconSpec.forPath("/Books/novel.mobi", false));
         assertEquals(FileIconSpec.DOCUMENT, FileIconSpec.forPath("/Books/novel.azw3", false));
-        assertEquals(FileIconSpec.ARCHIVE, FileIconSpec.forPath("/Books/book.fb2.zip", false));
+        assertEquals(FileIconSpec.ZIP, FileIconSpec.forPath("/Books/book.fb2.zip", false));
     }
 
     @Test

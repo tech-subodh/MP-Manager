@@ -115,6 +115,28 @@
 
         </LinearLayout>
 
+        <ImageButton
+            android:id="@+id/btnLock"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="start|center_vertical"
+            android:layout_marginStart="12dp"
+            android:background="@drawable/bg_video_floating_control"
+            android:src="@drawable/lock_24px"
+            android:tint="@android:color/white"
+            android:contentDescription="@string/lock_controls" />
+
+        <ImageButton
+            android:id="@+id/btnOrientation"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="end|center_vertical"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/bg_video_floating_control"
+            android:src="@drawable/ic_rotate_cw_24"
+            android:tint="@android:color/white"
+            android:contentDescription="@string/orientation_toggle" />
+
     </FrameLayout>
 
     <LinearLayout
@@ -161,13 +183,14 @@
 
     </LinearLayout>
 
+    <!-- Fixed player colors keep controls readable over arbitrary video frames. -->
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-
         android:minHeight="?attr/actionBarSize"
-        app:titleTextColor="?attr/colorOnSurface"
+        android:background="#AA1E1E1E"
+        app:titleTextColor="#FFE0E0E0"
         app:subtitleTextColor="?attr/colorOnSurfaceVariant">
 
         <ImageButton
@@ -180,15 +203,6 @@
             android:contentDescription="@string/minimize" />
 
         <ImageButton
-            android:id="@+id/btnLock"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_gravity="end"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/lock_24px"
-            android:contentDescription="@string/lock_controls" />
-
-        <ImageButton
             android:id="@+id/btnPip"
             android:layout_width="48dp"
             android:layout_height="48dp"
@@ -199,21 +213,21 @@
             android:contentDescription="@string/picture_in_picture" />
 
         <ImageButton
-            android:id="@+id/btnOrientation"
+            android:id="@+id/btnCast"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:layout_gravity="end"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_rotate_cw_24"
-            android:contentDescription="@string/orientation_toggle" />
+            android:src="@drawable/ic_cast_24"
+            android:contentDescription="@string/cast_to" />
         <ImageButton
             android:id="@+id/btnSettings"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:layout_gravity="end"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/baseline_settings_24"
-            android:contentDescription="@string/settings" />
+            android:src="@drawable/ic_more_vert_24"
+            android:contentDescription="@string/player_options" />
 
     </androidx.appcompat.widget.Toolbar>
 
@@ -238,7 +252,7 @@
                 android:id="@+id/currentTime"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="?attr/colorOnSurface"
+                android:textColor="@android:color/white"
                 android:textSize="12sp" />
 
             <SeekBar
@@ -254,12 +268,13 @@
                 android:id="@+id/totalTime"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="?attr/colorOnSurface"
+                android:textColor="@android:color/white"
                 android:textSize="12sp" />
 
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/transportRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
@@ -272,6 +287,7 @@
                 android:layout_height="48dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/repeat_24px"
+                android:visibility="gone"
                 android:contentDescription="@string/repeat" />
 
             <ImageButton
@@ -280,31 +296,69 @@
                 android:layout_height="48dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/skip_previous_24px"
+                android:tint="@android:color/white"
                 android:contentDescription="@string/previous" />
 
-            <ImageButton
-                android:id="@+id/btnRewind"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:src="@drawable/fast_rewind_24px"
-                android:contentDescription="@string/rewind" />
+            <FrameLayout
+                android:layout_width="48dp"
+                android:layout_height="48dp">
+
+                <ImageButton
+                    android:id="@+id/btnRewind"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/fast_rewind_24px"
+                    android:tint="@android:color/white"
+                    android:contentDescription="@string/rewind_10" />
+
+                <TextView
+                    android:layout_width="16dp"
+                    android:layout_height="14dp"
+                    android:layout_gravity="end|bottom"
+                    android:background="#CC242424"
+                    android:gravity="center"
+                    android:importantForAccessibility="no"
+                    android:text="10"
+                    android:textColor="@android:color/white"
+                    android:textSize="8sp"
+                    tools:ignore="HardcodedText" />
+            </FrameLayout>
 
             <ImageButton
                 android:id="@+id/btnPlayPause"
                 android:layout_width="64dp"
                 android:layout_height="64dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
+                android:background="@drawable/bg_video_play_button"
                 android:src="@drawable/ic_start"
+                android:tint="#FF242424"
                 android:contentDescription="@string/play_pause" />
 
-            <ImageButton
-                android:id="@+id/btnFastForward"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:src="@drawable/fast_forward_24px"
-                android:contentDescription="@string/fast_forward" />
+            <FrameLayout
+                android:layout_width="48dp"
+                android:layout_height="48dp">
+
+                <ImageButton
+                    android:id="@+id/btnFastForward"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/fast_forward_24px"
+                    android:tint="@android:color/white"
+                    android:contentDescription="@string/forward_10" />
+
+                <TextView
+                    android:layout_width="16dp"
+                    android:layout_height="14dp"
+                    android:layout_gravity="end|bottom"
+                    android:background="#CC242424"
+                    android:gravity="center"
+                    android:importantForAccessibility="no"
+                    android:text="10"
+                    android:textColor="@android:color/white"
+                    android:textSize="8sp"
+                    tools:ignore="HardcodedText" />
+            </FrameLayout>
 
             <ImageButton
                 android:id="@+id/btnNext"
@@ -312,6 +366,7 @@
                 android:layout_height="48dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/skip_next_24px"
+                android:tint="@android:color/white"
                 android:contentDescription="@string/next" />
 
             <ImageButton
@@ -320,16 +375,19 @@
                 android:layout_height="48dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/shuffle_24px"
+                android:visibility="gone"
                 android:contentDescription="@string/shuffle" />
 
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/speedRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:gravity="center"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:visibility="gone">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -358,11 +416,13 @@
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/volumeRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:gravity="center"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:visibility="gone">
 
             <ImageButton
                 android:id="@+id/btnMute"
@@ -465,6 +525,8 @@
         android:layout_width="match_parent"
         android:layout_height="200dp"
         android:layout_gravity="bottom"
+        android:background="#FF242424"
+        android:elevation="8dp"
         android:visibility="gone"
          />
 

@@ -40,11 +40,7 @@ import io.github.abdurazaaqmohammed.ui.common.theme.BuiltInThemes;
 import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
 import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
 
-/**
- * MiniPlayerDialog (Wave F): custom-view dialog on BaseDialog construction
- * with builder-context inflation, app-font body walk, 48dp transport
- * buttons, and the minimize-dismiss contract (queue retained).
- */
+/** Checks the dark player dialog, builder context, app font, touch targets, and release behavior. */
 @SdkSuppress(minSdkVersion = 29)
 public class MiniPlayerDialogInstrumentedTest {
 
@@ -100,7 +96,7 @@ public class MiniPlayerDialogInstrumentedTest {
         if (fontFile != null) fontFile.delete();
     }
 
-    @Test public void miniPlayerChromeAndMinimizeDismiss() throws Exception {
+    @Test public void miniPlayerChromeAndDismissReleasesQueue() throws Exception {
         for (String theme : new String[]{BuiltInThemes.DARK_ID, BuiltInThemes.LIGHT_ID}) {
             openHost(theme);
             instrumentation.runOnMainSync(() -> {
@@ -114,13 +110,13 @@ public class MiniPlayerDialogInstrumentedTest {
             instrumentation.runOnMainSync(() -> {
                 assertEquals("Requested theme applied", theme,
                         ThemeRegistry.appliedBaseId(host));
-                for (int id : new int[]{R.id.btnPlayPause, R.id.btnNext, R.id.btnExpand,
-                        R.id.btnMinimize}) {
+                for (int id : new int[]{R.id.btnRepeat, R.id.btnPrevious, R.id.btnPlayPause,
+                        R.id.btnNext, R.id.btnPlaylist}) {
                     View button = dialog.findViewById(id);
-                    assertNotNull("Transport button present: " + id, button);
-                    assertTrue("48dp transport button: " + id,
+                    assertNotNull("Player control present: " + id, button);
+                    assertTrue("48dp player control: " + id,
                             button.getWidth() >= dp(48) && button.getHeight() >= dp(48));
-                    assertNotNull("Labeled transport button: " + id,
+                    assertNotNull("Labeled player control: " + id,
                             button.getContentDescription());
                 }
                 assertAppFont(dialog.findViewById(R.id.trackTitle), "track title");
@@ -129,15 +125,12 @@ public class MiniPlayerDialogInstrumentedTest {
                 assertAppFont(dialog.findViewById(R.id.totalTime), "total time");
             });
 
-            // Minimize dismiss retains the queue (isMinimizing contract).
-            View minimize = dialog.findViewById(R.id.btnMinimize);
-            instrumentation.runOnMainSync(() -> assertTrue(minimize.performClick()));
+            instrumentation.runOnMainSync(() -> miniPlayer.dismiss());
             awaitDetached(dialog);
             instrumentation.runOnMainSync(() -> assertFalse(
                     "Mini player reports dismissed", miniPlayer.isShowing()));
-            // Note: queue retention after minimize is not asserted here —
-            // the fake clip errors out and the player clears its item
-            // independently of the mini-player dismiss listener.
+            assertTrue("Player queue released after dismissal",
+                    PlayerManager.getInstance(context).getQueue().isEmpty());
             miniPlayer = null;
             closeHost();
         }

@@ -14,6 +14,7 @@ import io.github.abdurazaaqmohammed.privilege.internal.ShizukuFile;
 import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
 import io.github.abdurazaaqmohammed.ui.viewer.ApkDrawableRenderer;
+import io.github.abdurazaaqmohammed.ui.viewer.AudioArtworkLoader;
 import io.github.abdurazaaqmohammed.ui.viewer.SvgRenderer;
 import io.github.abdurazaaqmohammed.util.archive.ArchiveBrowseUtil;
 import io.github.abdurazaaqmohammed.util.io.FileTreeStats;
@@ -137,8 +138,8 @@ public class FileIconLoader {
     private static final Handler badgeHandler = new Handler(Looper.getMainLooper());
 
     private static Drawable cachedUpFolderIcon, cachedFolderIcon, cachedApkIcon, cachedJarIcon, cachedImageIcon, cachedVideoIcon, cachedRiveIcon,
-            cachedDexIcon, cachedArscIcon,
-            cachedMusicIcon, cachedArchiveIcon, cachedPdfIcon, cachedTextIcon, cachedFileIcon, cachedStickerIcon, cachedElfIcon, cachedImgIcon,
+            cachedDexIcon, cachedArscIcon, cachedZipIcon,
+            cachedMusicIcon, cachedMusicPlaceholderIcon, cachedArchiveIcon, cachedPdfIcon, cachedTextIcon, cachedFileIcon, cachedStickerIcon, cachedElfIcon, cachedImgIcon,
             cachedDbIcon, cachedFontIcon, cachedBinaryIcon, cachedProtoIcon, cachedDocIcon, cachedSheetIcon, cachedSlideIcon, cachedScriptIcon, cachedBackupIcon, cachedCertIcon;
     private static final Map<FileIconSpec, Drawable> cachedCodeIcons = new IdentityHashMap<>();
     private static int cachedIconTheme = -1;
@@ -542,7 +543,28 @@ public class FileIconLoader {
                 showFileStatsAsync(file, fileDateView);
             }
             setupNonFolderIconView(file.getPath(), fileIconView);
+            String extension = FilenameUtils.getExtension(file.getName());
+            if (!isInZip && extension != null
+                    && FileUtils.matchExt("." + extension.toLowerCase(Locale.ROOT), FileUtils.AUDIO_EXTS)) {
+                setupAudioThumbnail(file, mt, fileIconView);
+            }
         }
+    }
+
+    private void setupAudioThumbnail(File file, long modified, ImageView imageView) {
+        String path = file.getAbsolutePath();
+        String key = AudioArtworkLoader.cacheKey(path, modified);
+        imageView.setTag(key);
+        Bitmap cached = AudioArtworkLoader.getThumbnail(path, modified);
+        if (cached != null) {
+            imageView.setImageDrawable(new BitmapDrawable(context.getResources(), cached));
+            return;
+        }
+        imageView.setImageDrawable(cloneForView(cachedMusicPlaceholderIcon));
+        AudioArtworkLoader.loadThumbnail(path, modified, bitmap -> {
+            if (bitmap == null || cancelled || !key.equals(imageView.getTag())) return;
+            imageView.setImageDrawable(new BitmapDrawable(context.getResources(), bitmap));
+        });
     }
 
     private String detailPrefixIfPerms(File file) {
@@ -1662,6 +1684,8 @@ public class FileIconLoader {
                     loadApkIconAsync(path, fileIconView);
                 }
             }
+        } else if (".zip".equals(ext)) {
+            resolved = cachedZipIcon;
         } else if (FileUtils.matchExt(ext, FileUtils.IMAGE_EXTS)) {
             resolved = cachedImageIcon;
             if (loadContent && !packArtKeys.contains(FileIconSpec.IMAGE.iconKey())) {
@@ -1989,9 +2013,12 @@ public class FileIconLoader {
         cachedVideoIcon = FileIconSpec.VIDEO.drawable(context);
         cachedRiveIcon = FileIconSpec.RIVE.drawable(context);
         cachedMusicIcon = FileIconSpec.AUDIO.drawable(context);
+        cachedMusicPlaceholderIcon = ResourcesCompat.getDrawable(
+                context.getResources(), R.drawable.ic_audio_file, context.getTheme());
         cachedArscIcon = FileIconSpec.ARSC.drawable(context);
         cachedDexIcon = FileIconSpec.DEX.drawable(context);
         cachedArchiveIcon = FileIconSpec.ARCHIVE.drawable(context);
+        cachedZipIcon = FileIconSpec.ZIP.drawable(context);
         cachedStickerIcon = FileIconSpec.STICKER.drawable(context);
         cachedPdfIcon = FileIconSpec.PDF.drawable(context);
         cachedTextIcon = FileIconSpec.TEXT.drawable(context);

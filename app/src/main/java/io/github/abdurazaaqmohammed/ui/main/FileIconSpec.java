@@ -38,12 +38,13 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
     public static final FileIconSpec IMAGE = spec(R.drawable.image_24px, 0xFF6A1B9A, R.string.image);
     public static final FileIconSpec VIDEO = spec(R.drawable.video_24px, 0xFFC62828, R.string.shortcut_icon_video);
     public static final FileIconSpec RIVE = spec(R.drawable.ic_rive_24, 0xFFE64A19, R.string.shortcut_icon_rive);
-    public static final FileIconSpec AUDIO = spec(R.drawable.music_24px, 0xFF00897B, R.string.shortcut_icon_audio);
+    public static final FileIconSpec AUDIO = spec(R.drawable.music_24px, 0xFFC44C4C, R.string.shortcut_icon_audio);
     public static final FileIconSpec ARSC = spec(R.drawable.mt_file_arsc, 0xFFD9822B, R.string.shortcut_icon_resources);
     public static final FileIconSpec DEX = spec(R.drawable.mt_file_dex, 0xFF269A8E, R.string.shortcut_icon_dex);
     public static final FileIconSpec ARCHIVE = spec(R.drawable.baseline_folder_zip_24, 0xFFE65100, R.string.shortcut_icon_archive);
     public static final FileIconSpec STICKER = spec(R.drawable.ic_sticker_24px, 0xFF00897B, R.string.shortcut_icon_sticker);
-    public static final FileIconSpec PDF = spec(R.drawable.pdf_24px, 0xFFAD1457, R.string.shortcut_icon_pdf);
+    public static final FileIconSpec PDF = spec(R.drawable.ic_file_pdf, 0xFFB83B3B, R.string.shortcut_icon_pdf);
+    public static final FileIconSpec ZIP = spec(R.drawable.ic_file_zip, 0xFF5F666D, R.string.shortcut_icon_archive);
     public static final FileIconSpec TEXT = spec(R.drawable.mt_file_text, 0xFF3B6CE2, R.string.shortcut_icon_text);
     public static final FileIconSpec JAVA = spec(R.drawable.ic_file_java, 0xFF5578BC, R.string.shortcut_icon_java);
     public static final FileIconSpec JAR = spec(R.drawable.ic_file_jar, 0xFF8C5A44, R.string.shortcut_icon_archive);
@@ -100,6 +101,7 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
         if (extension.equals(".jar")) return JAR;
         if (ApkIconHelper.isApkLikeExt(extension))
             return List.of(".apks", ".xapk", ".apkm", ".aspk").contains(extension) ? ARCHIVE : APK;
+        if (extension.equals(".zip")) return ZIP;
         if (FileUtils.matchExt(extension, FileUtils.IMAGE_EXTS)) return IMAGE;
         if (FileUtils.matchExt(extension, FileUtils.VIDEO_EXTS)) return VIDEO;
         if (".riv".equals(extension)) return RIVE;
@@ -141,6 +143,9 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
         if (spec == FOLDER) return R.drawable.mt_file_folder;
         if (spec == JAVA) return R.drawable.ic_file_java;
         if (spec == JAR) return R.drawable.ic_file_jar;
+        if (spec == AUDIO) return R.drawable.ic_audio_file;
+        if (spec == PDF) return R.drawable.ic_file_pdf;
+        if (spec == ZIP) return R.drawable.ic_file_zip;
         if (spec == XML) return R.drawable.mt_file_xml;
         if (spec == DEX) return R.drawable.mt_file_dex;
         if (spec == ARSC) return R.drawable.mt_file_arsc;
@@ -214,6 +219,7 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
         if (this == VIDEO) return "video";
         if (this == RIVE) return "rive";
         if (this == AUDIO) return "audio";
+        if (this == ZIP) return "archive";
         if (this == ARSC) return "arsc";
         if (this == DEX) return "dex";
         if (this == ARCHIVE) return "archive";
@@ -307,6 +313,9 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
         if (this == JAR) {
             return ResourcesCompat.getDrawable(context.getResources(), R.drawable.ic_file_jar, context.getTheme());
         }
+        if (this == ZIP) {
+            return ResourcesCompat.getDrawable(context.getResources(), R.drawable.ic_file_zip, context.getTheme());
+        }
         Bitmap pack = packBitmap(context, iconKey());
         if (pack != null) return new BitmapDrawable(context.getResources(), pack);
         if (customTileColor(context) != null) return FileIconArt.drawable(context, this);
@@ -337,9 +346,6 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
         int tile = standardTileDrawable(this);
         if (tile != 0) return ResourcesCompat.getDrawable(context.getResources(), tile, context.getTheme());
         float density = context.getResources().getDisplayMetrics().density;
-        // PDF keeps its own white-page artwork: tinting the old glyph white on
-        // the crimson tile erased the "PDF" cutout and read as a white square.
-        if (this == PDF) return new PdfIconDrawable(density);
         GradientDrawable backgroundDrawable = new GradientDrawable();
         backgroundDrawable.setCornerRadius(6 * density);
         backgroundDrawable.setColor(background);
