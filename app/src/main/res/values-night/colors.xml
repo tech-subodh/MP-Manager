@@ -5,8 +5,8 @@
     <color name="mp_dark_bottom_bar">#1E1E1E</color>
     <color name="mp_dark_divider">#333333</color>
     <color name="mp_dark_popup_surface">#2D2D2D</color>
-    <color name="mp_dark_primary_text">#D8D8D8</color>
-    <color name="mp_dark_secondary_text">#8E8E8E</color>
+    <color name="mp_dark_primary_text">#CFCFCF</color>
+    <color name="mp_dark_secondary_text">#8A8A8A</color>
     <color name="mp_dark_accent">#4BA3E3</color>
     <color name="mp_dark_selected">#343A40</color>
 </resources>
