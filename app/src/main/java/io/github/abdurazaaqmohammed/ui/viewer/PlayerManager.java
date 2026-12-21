@@ -18,6 +18,8 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.view.Surface;
 
+import com.honey.product.R;
+
 import androidx.preference.PreferenceManager;
 
 import java.io.File;
@@ -103,16 +105,16 @@ public class PlayerManager {
             this.label = label;
             this.external = external;
         }
+    }
 
-        /** One selectable audio stream reported by the platform media engine. */
-        public static class AudioTrack {
-            public final int playerTrackIndex;
-            public final String label;
+    /** One selectable audio stream reported by the platform media engine. */
+    public static final class AudioTrack {
+        public final int playerTrackIndex;
+        public final String label;
 
-            AudioTrack(int playerTrackIndex, String label) {
-                this.playerTrackIndex = playerTrackIndex;
-                this.label = label;
-            }
+        public AudioTrack(int playerTrackIndex, String label) {
+            this.playerTrackIndex = playerTrackIndex;
+            this.label = label;
         }
     }
 

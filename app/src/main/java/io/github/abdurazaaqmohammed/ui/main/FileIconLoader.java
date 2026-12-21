@@ -53,7 +53,10 @@ import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import androidx.core.content.res.ResourcesCompat;
 import androidx.preference.PreferenceManager;
+
+import com.honey.product.R;
 
 import org.apache.commons.io.FilenameUtils;
 
