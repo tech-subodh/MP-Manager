@@ -14,6 +14,7 @@ import android.os.Looper;
 import android.util.LruCache;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -164,11 +165,7 @@ public final class AudioArtworkLoader {
         } catch (Exception | OutOfMemoryError e) {
             return new PlayerArtwork(null, title, artist);
         } finally {
-            try {
-                retriever.release();
-            } catch (RuntimeException e) {
-                android.util.Log.w("AudioArtworkLoader", "Could not release metadata retriever", e);
-            }
+            releaseRetriever(retriever);
         }
     }
 
@@ -180,11 +177,15 @@ public final class AudioArtworkLoader {
         } catch (Exception | OutOfMemoryError e) {
             return null;
         } finally {
-            try {
-                retriever.release();
-            } catch (RuntimeException e) {
-                android.util.Log.w("AudioArtworkLoader", "Could not release metadata retriever", e);
-            }
+            releaseRetriever(retriever);
+        }
+    }
+
+    private static void releaseRetriever(MediaMetadataRetriever retriever) {
+        try {
+            retriever.release();
+        } catch (IOException | RuntimeException e) {
+            android.util.Log.w("AudioArtworkLoader", "Could not release metadata retriever", e);
         }
     }
 
