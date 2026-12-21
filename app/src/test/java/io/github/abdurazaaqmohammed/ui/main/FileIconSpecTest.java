@@ -26,7 +26,7 @@ public class FileIconSpecTest {
         assertEquals(FileIconSpec.APK, FileIconSpec.forPath("/lib/runtime.apk", false));
         assertEquals(FileIconSpec.ARCHIVE, FileIconSpec.forPath("/lib/runtime.apks", false));
         assertEquals(com.honey.product.R.drawable.ic_file_zip, FileIconSpec.ZIP.glyph());
-        assertEquals(0xFF5F666D, FileIconSpec.ZIP.background());
+        assertEquals(0xFF855843, FileIconSpec.ZIP.background());
         assertEquals(FileIconSpec.CERTIFICATE, FileIconSpec.forPath("/lib/runtime.idsig", false));
         assertEquals(com.honey.product.R.drawable.ic_file_java, FileIconSpec.JAVA.glyph());
         assertEquals(0xFF5578BC, FileIconSpec.JAVA.background());

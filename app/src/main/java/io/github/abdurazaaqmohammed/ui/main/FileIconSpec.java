@@ -44,7 +44,7 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
     public static final FileIconSpec ARCHIVE = spec(R.drawable.baseline_folder_zip_24, 0xFFE65100, R.string.shortcut_icon_archive);
     public static final FileIconSpec STICKER = spec(R.drawable.ic_sticker_24px, 0xFF00897B, R.string.shortcut_icon_sticker);
     public static final FileIconSpec PDF = spec(R.drawable.ic_file_pdf, 0xFFB83B3B, R.string.shortcut_icon_pdf);
-    public static final FileIconSpec ZIP = spec(R.drawable.ic_file_zip, 0xFF5F666D, R.string.shortcut_icon_archive);
+    public static final FileIconSpec ZIP = spec(R.drawable.ic_file_zip, 0xFF855843, R.string.shortcut_icon_archive);
     public static final FileIconSpec TEXT = spec(R.drawable.mt_file_text, 0xFF3B6CE2, R.string.shortcut_icon_text);
     public static final FileIconSpec JAVA = spec(R.drawable.ic_file_java, 0xFF5578BC, R.string.shortcut_icon_java);
     public static final FileIconSpec JAR = spec(R.drawable.ic_file_jar, 0xFF8C5A44, R.string.shortcut_icon_archive);

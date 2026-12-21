@@ -142,7 +142,7 @@ public class FileIconLoader {
 
     private static Drawable cachedUpFolderIcon, cachedFolderIcon, cachedApkIcon, cachedJarIcon, cachedImageIcon, cachedVideoIcon, cachedRiveIcon,
             cachedDexIcon, cachedArscIcon, cachedZipIcon,
-            cachedMusicIcon, cachedMusicPlaceholderIcon, cachedArchiveIcon, cachedPdfIcon, cachedTextIcon, cachedFileIcon, cachedStickerIcon, cachedElfIcon, cachedImgIcon,
+            cachedMusicIcon, cachedMusicPlaceholderIcon, cachedArchiveIcon, cachedPdfIcon, cachedJavaIcon, cachedTextIcon, cachedFileIcon, cachedStickerIcon, cachedElfIcon, cachedImgIcon,
             cachedDbIcon, cachedFontIcon, cachedBinaryIcon, cachedProtoIcon, cachedDocIcon, cachedSheetIcon, cachedSlideIcon, cachedScriptIcon, cachedBackupIcon, cachedCertIcon;
     private static final Map<FileIconSpec, Drawable> cachedCodeIcons = new IdentityHashMap<>();
     private static int cachedIconTheme = -1;
@@ -317,6 +317,22 @@ public class FileIconLoader {
 
     public static Drawable getCachedApkIcon() {
         return cachedApkIcon;
+    }
+
+    public static Drawable getCachedPdfIcon() {
+        return cachedPdfIcon;
+    }
+
+    public static Drawable getCachedZipIcon() {
+        return cachedZipIcon;
+    }
+
+    public static Drawable getCachedJavaIcon() {
+        return cachedJavaIcon;
+    }
+
+    public static Drawable getCachedJarIcon() {
+        return cachedJarIcon;
     }
 
     /** Configures the ".." parent navigation row with its distinct 3D parent folder icon. */
@@ -2024,9 +2040,11 @@ public class FileIconLoader {
         cachedZipIcon = FileIconSpec.ZIP.drawable(context);
         cachedStickerIcon = FileIconSpec.STICKER.drawable(context);
         cachedPdfIcon = FileIconSpec.PDF.drawable(context);
+        cachedJavaIcon = FileIconSpec.JAVA.drawable(context);
         cachedTextIcon = FileIconSpec.TEXT.drawable(context);
+        cachedCodeIcons.put(FileIconSpec.JAVA, cachedJavaIcon);
         for (FileIconSpec codeSpec : new FileIconSpec[]{
-                FileIconSpec.JAVA, FileIconSpec.KOTLIN, FileIconSpec.XML,
+                FileIconSpec.KOTLIN, FileIconSpec.XML,
                 FileIconSpec.JSON, FileIconSpec.PYTHON, FileIconSpec.SMALI, FileIconSpec.JS}) {
             cachedCodeIcons.put(codeSpec, codeSpec.drawable(context));
         }

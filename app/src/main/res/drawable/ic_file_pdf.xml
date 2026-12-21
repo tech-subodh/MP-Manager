@@ -1,17 +1,22 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="32dp"
-    android:height="32dp"
+    android:width="48dp"
+    android:height="48dp"
     android:viewportWidth="48"
     android:viewportHeight="48">
-    <!-- Keep the requested muted crimson as file-type artwork. -->
     <path
-        android:fillColor="#FFB83B3B"
-        android:pathData="M10,0H38C43.523,0 48,4.477 48,10V38C48,43.523 43.523,48 38,48H10C4.477,48 0,43.523 0,38V10C0,4.477 4.477,0 10,0Z" />
+        android:fillColor="#E01B16"
+        android:pathData="M11,4 H29 L40,15 V41 A3,3 0 0 1 37,44 H11 A3,3 0 0 1 8,41 V7 A3,3 0 0 1 11,4 Z" />
     <path
-        android:fillColor="@android:color/transparent"
-        android:pathData="M24,14C23.1,18.6 20.7,23.3 17.1,27.3C14.3,30.3 11.6,31.8 11.4,30.4C11.1,28.5 18,27.2 24.7,26.5C31.1,25.8 35.4,25.8 35,27.2C34.5,29 27.1,26.4 23.5,22.1C20.8,18.9 21.3,15.3 23.2,14.3C25,13.4 26.6,18.5 28.5,22.3C30.1,25.6 32.1,29.5 34.2,33"
-        android:strokeColor="#FFFFFFFF"
+        android:fillColor="#B0130F"
+        android:pathData="M29,15 H40 V22 Z" />
+    <path
+        android:fillColor="#F59E9B"
+        android:pathData="M29,4 L40,15 H31 A2,2 0 0 1 29,13 V4 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:strokeWidth="2.6" />
+        android:pathData="M23.6,17.2 C25.0,17.2 24.4,21.5 22.8,25.2 C20.8,29.8 18.0,34.8 15.0,37.0 C13.4,38.2 12.6,36.8 14.2,35.2 C16.5,32.8 22.2,30.5 28.8,29.8 C32.8,29.4 35.0,30.2 34.4,31.5 C33.8,32.7 30.4,32.4 27.6,29.6 C24.6,26.6 22.4,22.2 22.4,18.8 C22.4,17.6 22.9,17.2 23.6,17.2 Z" />
 </vector>

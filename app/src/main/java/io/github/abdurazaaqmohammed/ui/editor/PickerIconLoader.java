@@ -41,7 +41,7 @@ public class PickerIconLoader {
     private static final LruCache<String, Drawable> iconCache = new LruCache<>(100);
 
     private static Drawable cachedUpFolderIcon, cachedFolderIcon, cachedApkIcon, cachedImageIcon, cachedVideoIcon,
-            cachedMusicIcon, cachedArchiveIcon, cachedPdfIcon, cachedTextIcon, cachedFileIcon;
+            cachedMusicIcon, cachedArchiveIcon, cachedZipIcon, cachedPdfIcon, cachedJavaIcon, cachedJarIcon, cachedTextIcon, cachedFileIcon;
     private static boolean cachedNight;
     private static boolean cached3d;
     private static int cachedEpoch = -1;
@@ -91,7 +91,7 @@ public class PickerIconLoader {
         ext = ext == null ? "" : "." + ext.toLowerCase(Locale.ROOT);
 
         if (".jar".equals(ext)) {
-            fileIconView.setImageDrawable(FileIconSpec.JAR.drawable(context));
+            fileIconView.setImageDrawable(cachedJarIcon);
         } else if (ApkIconHelper.isApkLikeExt(ext)) {
             fileIconView.setImageDrawable(cachedApkIcon);
             if (!packArtKeys.contains(FileIconSpec.APK.iconKey())) {
@@ -109,6 +109,8 @@ public class PickerIconLoader {
             }
         } else if (FileUtils.matchExt(ext, FileUtils.AUDIO_EXTS)) {
             fileIconView.setImageDrawable(cachedMusicIcon);
+        } else if (".zip".equals(ext)) {
+            fileIconView.setImageDrawable(cachedZipIcon);
         } else if (FileUtils.matchExt(ext, FileUtils.ARCHIVE_EXTS)) {
             fileIconView.setImageDrawable(cachedArchiveIcon);
         } else if (".pdf".equals(ext)) {
@@ -116,7 +118,7 @@ public class PickerIconLoader {
         } else {
             FileIconSpec codeSpec = FileIconSpec.codeSpecForExt(ext);
             if (codeSpec != null) {
-                fileIconView.setImageDrawable(codeSpec.drawable(context));
+                fileIconView.setImageDrawable(codeSpec == FileIconSpec.JAVA ? cachedJavaIcon : codeSpec.drawable(context));
             } else {
                 FileIconSpec resolved = FileIconSpec.forPath(path, false);
                 if (resolved == FileIconSpec.TEXT) {
@@ -185,7 +187,10 @@ public class PickerIconLoader {
         cachedVideoIcon = FileIconSpec.VIDEO.drawable(context);
         cachedMusicIcon = FileIconSpec.AUDIO.drawable(context);
         cachedArchiveIcon = FileIconSpec.ARCHIVE.drawable(context);
+        cachedZipIcon = FileIconSpec.ZIP.drawable(context);
         cachedPdfIcon = FileIconSpec.PDF.drawable(context);
+        cachedJavaIcon = FileIconSpec.JAVA.drawable(context);
+        cachedJarIcon = FileIconSpec.JAR.drawable(context);
         cachedTextIcon = FileIconSpec.TEXT.drawable(context);
         cachedFileIcon = FileIconSpec.FILE.drawable(context);
         Set<String> art = new HashSet<>(3);
