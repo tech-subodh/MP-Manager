@@ -4,9 +4,9 @@
     android:viewportWidth="48"
     android:viewportHeight="48">
     <path
-        android:fillColor="#FF1B1B1B"
+        android:fillColor="@color/mp_folder_icon_background"
         android:pathData="M10,0H38C43.523,0 48,4.477 48,10V38C48,43.523 43.523,48 38,48H10C4.477,48 0,43.523 0,38V10C0,4.477 4.477,0 10,0Z" />
     <path
-        android:fillColor="#FFE0E0E0"
-        android:pathData="M8,16H18L21,19H40V32C40,33.105 39.105,34 38,34H10C8.895,34 8,33.105 8,32V18C8,16.895 8.895,16 10,16Z" />
+        android:fillColor="@color/mp_folder_icon_glyph"
+        android:pathData="M12,15H19L21,17H35C36.105,17 37,17.895 37,19V32C37,33.105 36.105,34 35,34H13C11.895,34 11,33.105 11,32V17C11,15.895 11.895,15 13,15Z" />
 </vector>
