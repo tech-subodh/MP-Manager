@@ -90,7 +90,9 @@ public class PickerIconLoader {
         String ext = FilenameUtils.getExtension(path);
         ext = ext == null ? "" : "." + ext.toLowerCase(Locale.ROOT);
 
-        if (ApkIconHelper.isApkLikeExt(ext)) {
+        if (".jar".equals(ext)) {
+            fileIconView.setImageDrawable(FileIconSpec.JAR.drawable(context));
+        } else if (ApkIconHelper.isApkLikeExt(ext)) {
             fileIconView.setImageDrawable(cachedApkIcon);
             if (!packArtKeys.contains(FileIconSpec.APK.iconKey())) {
                 loadApkIconAsync(path, fileIconView);

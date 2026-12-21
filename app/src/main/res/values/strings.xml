@@ -2486,6 +2486,11 @@ Strings are sent to the external service you configured.</string>
     <string name="dex_export_jar">Jar (Java sources)</string>
     <string name="dex_export_choose_folder">Select export folder</string>
     <string name="dex_export_none">No classes selected</string>
+    <string name="smali_export_saved">Saved successfully</string>
+    <string name="smali_export_failed">Could not save file: %1$s</string>
+    <string name="smali_export_target_is_directory">A folder already uses this file name</string>
+    <string name="create_folder">Create folder</string>
+    <string name="folder_already_exists">A folder with this name already exists</string>
     <string name="ai_warning">Warning: AI-generated responses are provided solely for informational purposes and may be inaccurate, incomplete, outdated, or unsafe. You are solely responsible for reviewing, verifying, and using any AI output. To the fullest extent permitted by law, the developer of MP Manager is not responsible for any loss, damage, or consequence arising from the use of this AI feature or from reliance on its output. API usage is subject to Google\'s Gemini terms of service, and you are responsible for any charges incurred through your API key.</string>
     <string name="agree">Agree</string>
     <string name="ai_usage_disclaimer">AI Usage Disclaimer</string>

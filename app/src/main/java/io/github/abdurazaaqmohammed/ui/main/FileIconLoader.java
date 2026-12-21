@@ -136,7 +136,7 @@ public class FileIconLoader {
     }
     private static final Handler badgeHandler = new Handler(Looper.getMainLooper());
 
-    private static Drawable cachedUpFolderIcon, cachedFolderIcon, cachedApkIcon, cachedImageIcon, cachedVideoIcon, cachedRiveIcon,
+    private static Drawable cachedUpFolderIcon, cachedFolderIcon, cachedApkIcon, cachedJarIcon, cachedImageIcon, cachedVideoIcon, cachedRiveIcon,
             cachedDexIcon, cachedArscIcon,
             cachedMusicIcon, cachedArchiveIcon, cachedPdfIcon, cachedTextIcon, cachedFileIcon, cachedStickerIcon, cachedElfIcon, cachedImgIcon,
             cachedDbIcon, cachedFontIcon, cachedBinaryIcon, cachedProtoIcon, cachedDocIcon, cachedSheetIcon, cachedSlideIcon, cachedScriptIcon, cachedBackupIcon, cachedCertIcon;
@@ -1650,7 +1650,9 @@ public class FileIconLoader {
         else ext = "";
 
         Drawable resolved;
-        if (ApkIconHelper.isApkLikeExt(ext)) {
+        if (".jar".equals(ext)) {
+            resolved = cachedJarIcon;
+        } else if (ApkIconHelper.isApkLikeExt(ext)) {
             if (isSplitApkExt(ext)) {
                 resolved = cachedArchiveIcon;
             } else {
@@ -1982,6 +1984,7 @@ public class FileIconLoader {
         cachedUpFolderIcon = FileIconSpec.parentDrawable(context);
         cachedFolderIcon = FileIconSpec.FOLDER.drawable(context);
         cachedApkIcon = FileIconSpec.APK.drawable(context);
+        cachedJarIcon = FileIconSpec.JAR.drawable(context);
         cachedImageIcon = FileIconSpec.IMAGE.drawable(context);
         cachedVideoIcon = FileIconSpec.VIDEO.drawable(context);
         cachedRiveIcon = FileIconSpec.RIVE.drawable(context);

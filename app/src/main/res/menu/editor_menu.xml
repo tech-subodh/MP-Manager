@@ -153,6 +153,10 @@
                     android:title="Read-only mode" />
             </group>
             <item
+                android:id="@+id/smali_export"
+                android:icon="@drawable/ic_export_24"
+                android:title="@string/export" />
+            <item
                 android:id="@+id/preference"
                 android:icon="@drawable/ic_setting_mt"
                 android:title="@string/settings" />

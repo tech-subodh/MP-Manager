@@ -1118,6 +1118,11 @@
     <string name="dex_export_none">未选择类</string>
     <string name="dex_export_smali">Smali（.smali 文件）</string>
     <string name="dex_export_title">导出类</string>
+    <string name="smali_export_saved">保存成功</string>
+    <string name="smali_export_failed">无法保存文件：%1$s</string>
+    <string name="smali_export_target_is_directory">已有文件夹使用此文件名</string>
+    <string name="create_folder">创建文件夹</string>
+    <string name="folder_already_exists">已存在同名文件夹</string>
     <string name="dex_li">DEX 库</string>
     <string name="dex_library_to_use">要使用的 Dex 库</string>
     <string name="dex_load_count">一次加载的 dex 文件数量</string>

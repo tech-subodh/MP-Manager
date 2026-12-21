@@ -55,6 +55,7 @@ import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
 import org.apache.commons.io.FilenameUtils;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -65,6 +66,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import io.github.abdurazaaqmohammed.MPManager.R;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;
 import io.github.abdurazaaqmohammed.ui.common.components.MpFeedback;
+import io.github.abdurazaaqmohammed.ui.common.components.MpFields;
 import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
 import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
 import io.github.abdurazaaqmohammed.ui.common.util.KeyboardUtil;
@@ -96,6 +98,8 @@ public class FilePickerDialog {
         public String preferenceKey;
         public boolean restoreLastPath = true;
         public boolean allowFileNameInput = false;
+        public boolean allowCreateFolder = false;
+        public boolean directoriesOnly = false;
         public String defaultFileName;
         public String fileNameHint;
         public String requiredExtension;
@@ -154,9 +158,14 @@ public class FilePickerDialog {
         fileNameLayout = view.findViewById(R.id.file_picker_filename_layout);
         fileNameInput = view.findViewById(R.id.file_picker_filename);
         ImageButton sortButton = view.findViewById(R.id.file_picker_sort);
+        ImageButton createFolderButton = view.findViewById(R.id.file_picker_new_folder);
         EditText searchView = view.findViewById(R.id.file_picker_search);
         AppFont.applyTo(pathView);
         AppFont.applyTo(searchView);
+        if (props.allowCreateFolder) {
+            createFolderButton.setVisibility(View.VISIBLE);
+            createFolderButton.setOnClickListener(v -> showCreateFolderDialog());
+        }
         if (props.allowFileNameInput && fileNameLayout != null && fileNameInput != null) {
             fileNameLayout.setVisibility(View.VISIBLE);
             AppFont.applyTo(fileNameInput);
@@ -373,6 +382,7 @@ public class FilePickerDialog {
             List<File> list = new ArrayList<>();
             for (File f : files) {
                 if (f == null) continue;
+                if (props.directoriesOnly && !f.isDirectory()) continue;
                 if (f.isFile() && !passesExtension(f)) continue;
                 if (!matchesFilter(f)) continue;
                 if (!nameFilter.isEmpty() && !f.getName().toLowerCase(Locale.ROOT).contains(nameFilter)) continue;
@@ -396,6 +406,7 @@ public class FilePickerDialog {
     }
 
     private boolean matchesFilter(File f) {
+        if (props.directoriesOnly) return f.isDirectory();
         int filter = settings.getInt(PREF_FILTER, 0); // 0 all, 1 files, 2 folders
         if (filter == 0) return true;
         return (filter == 1) ? f.isFile() : f.isDirectory();
@@ -473,6 +484,53 @@ public class FilePickerDialog {
                 })
                 .setNegativeButton(android.R.string.cancel, null));
         applyChrome(sortDialog);
+    }
+
+    private void showCreateFolderDialog() {
+        MaterialAlertDialogBuilder builder = BaseDialog.builder(context);
+        Context dialogContext = builder.getContext();
+        TextInputLayout nameLayout = MpFields.outlinedText(dialogContext,
+                dialogContext.getString(R.string.enter_name), null, false);
+        EditText nameInput = nameLayout.getEditText();
+        nameInput.setSingleLine(true);
+        AppFont.applyTo(nameInput);
+        AlertDialog createDialog = DialogUtil.showHorizontal(builder
+                .setTitle(R.string.create_folder)
+                .setView(nameLayout)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.create, null));
+        AppFont.applyTo(createDialog.getButton(DialogInterface.BUTTON_POSITIVE));
+        AppFont.applyTo(createDialog.getButton(DialogInterface.BUTTON_NEGATIVE));
+        createDialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String name = FilePickerSupport.normalizeSaveFileName(nameInput.getText().toString(), null);
+            if (name == null) {
+                nameLayout.setError(context.getString(R.string.invalid_filename));
+                return;
+            }
+            File target = new File(currentDir, name);
+            if (target.exists()) {
+                nameLayout.setError(context.getString(R.string.folder_already_exists));
+                return;
+            }
+            try {
+                boolean created = target.mkdir();
+                if (!created && PrivilegeManager.Files.fileOpsConfigured(context)
+                        && PrivilegeManager.Files.fileOpsOn(context)
+                        && PrivilegeManager.Files.needsElevated(context, target.getAbsolutePath())) {
+                    PrivilegeManager.Files.mkdir(context, target.getAbsolutePath(), true);
+                    created = PrivilegeManager.Files.isDirectory(context, target.getAbsolutePath());
+                }
+                if (!created) {
+                    feedback(context.getString(R.string.failed_to_create_folder, name));
+                    return;
+                }
+                createDialog.dismiss();
+                refresh();
+            } catch (IOException e) {
+                feedback(context.getString(R.string.failed_to_create_folder, name) + ": "
+                        + (e.getMessage() == null ? e.toString() : e.getMessage()));
+            }
+        });
     }
 
     private void reloadCurrent() {

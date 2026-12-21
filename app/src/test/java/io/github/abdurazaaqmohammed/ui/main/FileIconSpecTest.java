@@ -19,11 +19,17 @@ public class FileIconSpecTest {
     public void classifiesCodeExtensionsDistinctly() {
         assertEquals(FileIconSpec.JAVA, FileIconSpec.forPath("/src/Main.java", false));
         assertEquals(FileIconSpec.JAR, FileIconSpec.forPath("/lib/runtime.jar", false));
+        assertEquals(FileIconSpec.JAR, FileIconSpec.forPath("/lib/ANDROID.JAR", false));
         assertEquals(FileIconSpec.ARCHIVE, FileIconSpec.forPath("/lib/runtime.zip", false));
+        assertEquals(FileIconSpec.ARCHIVE, FileIconSpec.forPath("/lib/runtime.7z", false));
+        assertEquals(FileIconSpec.ARCHIVE, FileIconSpec.forPath("/lib/runtime.rar", false));
+        assertEquals(FileIconSpec.APK, FileIconSpec.forPath("/lib/runtime.apk", false));
+        assertEquals(FileIconSpec.ARCHIVE, FileIconSpec.forPath("/lib/runtime.apks", false));
+        assertEquals(FileIconSpec.CERTIFICATE, FileIconSpec.forPath("/lib/runtime.idsig", false));
         assertEquals(io.github.abdurazaaqmohammed.MPManager.R.drawable.ic_file_java, FileIconSpec.JAVA.glyph());
         assertEquals(0xFF5578BC, FileIconSpec.JAVA.background());
         assertEquals(io.github.abdurazaaqmohammed.MPManager.R.drawable.ic_file_jar, FileIconSpec.JAR.glyph());
-        assertEquals(0xFFC46B3B, FileIconSpec.JAR.background());
+        assertEquals(0xFF8C5A44, FileIconSpec.JAR.background());
         assertEquals(FileIconSpec.KOTLIN, FileIconSpec.forPath("/src/App.kt", false));
         assertEquals(FileIconSpec.KOTLIN, FileIconSpec.forPath("/build.gradle.kts", false));
         assertEquals(FileIconSpec.XML, FileIconSpec.forPath("/res/layout/main.xml", false));

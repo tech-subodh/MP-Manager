@@ -127,7 +127,10 @@ import com.google.android.material.tabs.TabLayoutMediator;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
 
@@ -1048,6 +1051,8 @@ public class DexEditorActivity extends BaseActivity {
 
             // Sub-items in "More"
             menu.findItem(R.id.smali2java).setVisible(isSmali).setEnabled(Build.VERSION.SDK_INT > 23);
+            MenuItem exportSmaliItem = menu.findItem(R.id.smali_export);
+            if (exportSmaliItem != null) exportSmaliItem.setVisible(isSmali);
             MenuItem viewSmaliItem = menu.findItem(R.id.view_smali);
             if (viewSmaliItem != null) viewSmaliItem.setVisible(isJava);
             menu.findItem(R.id.smali_instruction).setVisible(isSmali);
@@ -1082,6 +1087,8 @@ public class DexEditorActivity extends BaseActivity {
             handleUndoRedo();
         } else {
             if (resolveResItem != null) resolveResItem.setVisible(false);
+            MenuItem exportSmaliItem = menu.findItem(R.id.smali_export);
+            if (exportSmaliItem != null) exportSmaliItem.setVisible(false);
             MenuItem cleanControlFlow = menu.findItem(R.id.clean_control_flow);
             if (cleanControlFlow != null) cleanControlFlow.setVisible(false);
         }
@@ -1251,6 +1258,9 @@ public class DexEditorActivity extends BaseActivity {
             } else if (id == R.id.smali2java) {
                 smali2java(editorFragment);
                 return true;
+            } else if (id == R.id.smali_export) {
+                showSmaliExportPicker(editorFragment);
+                return true;
             } else if (id == R.id.view_smali) {
                 if (currentTabIndex >= 0 && currentTabIndex < tabs.size()) {
                     openClassInSmali(tabs.get(currentTabIndex).className);
@@ -1259,6 +1269,68 @@ public class DexEditorActivity extends BaseActivity {
             }
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    private void showSmaliExportPicker(UnifiedEditorFragment fragment) {
+        String simpleName = SmaliHelper.extractSimpleName(fragment.getClassName());
+        if (simpleName == null || simpleName.isEmpty()) simpleName = "a";
+        if (simpleName.toLowerCase(Locale.ROOT).endsWith(".smali")) {
+            simpleName = simpleName.substring(0, simpleName.length() - ".smali".length());
+        }
+
+        FilePickerDialog.Properties props = new FilePickerDialog.Properties();
+        props.selection_type = FilePickerDialog.DIR_SELECT;
+        props.selection_mode = FilePickerDialog.SINGLE_MODE;
+        props.preferenceKey = "dex_smali_export";
+        props.restoreLastPath = false;
+        props.offset = new File("/storage/emulated/0/");
+        props.directoriesOnly = true;
+        props.allowCreateFolder = true;
+        props.allowFileNameInput = true;
+        props.defaultFileName = simpleName + ".smali";
+        props.requiredExtension = ".smali";
+
+        FilePickerDialog picker = new FilePickerDialog(this, props);
+        picker.setTitle(getString(R.string.export));
+        picker.setDialogSelectionListener(paths -> {
+            if (paths == null || paths.length == 0) return;
+            File target = new File(paths[0]);
+            if (target.isDirectory()) {
+                MpFeedback.show(this, getString(R.string.smali_export_target_is_directory), null);
+                return;
+            }
+            Runnable write = () -> writeSmaliExport(target, fragment.getCode());
+            if (target.exists()) {
+                DialogUtil.showHorizontal(BaseDialog.builder(this)
+                        .setTitle(R.string.editor_overwrite)
+                        .setMessage(getString(R.string.checksum_overwrite_confirm, target.getName()))
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton(R.string.checksum_overwrite, (dialog, which) -> write.run()));
+            } else {
+                write.run();
+            }
+        });
+        picker.show();
+    }
+
+    private void writeSmaliExport(File target, String text) {
+        AppExecutors.io().execute(() -> {
+            String error = null;
+            try (OutputStreamWriter writer = new OutputStreamWriter(
+                    new FileOutputStream(target), StandardCharsets.UTF_8)) {
+                writer.write(text);
+            } catch (IOException e) {
+                error = e.getMessage() == null ? e.toString() : e.getMessage();
+            }
+            String finalError = error;
+            AppExecutors.runOnUiIfAlive(this, () -> {
+                if (finalError == null) {
+                    MpFeedback.show(this, getString(R.string.smali_export_saved), null);
+                } else {
+                    MpFeedback.show(this, getString(R.string.smali_export_failed, finalError), null);
+                }
+            });
+        });
     }
 
     // get the smali instruction from cursor position in editor

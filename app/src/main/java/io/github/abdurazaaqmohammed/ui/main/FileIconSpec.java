@@ -46,7 +46,7 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
     public static final FileIconSpec PDF = spec(R.drawable.pdf_24px, 0xFFAD1457, R.string.shortcut_icon_pdf);
     public static final FileIconSpec TEXT = spec(R.drawable.mt_file_text, 0xFF3B6CE2, R.string.shortcut_icon_text);
     public static final FileIconSpec JAVA = spec(R.drawable.ic_file_java, 0xFF5578BC, R.string.shortcut_icon_java);
-    public static final FileIconSpec JAR = spec(R.drawable.ic_file_jar, 0xFFC46B3B, R.string.shortcut_icon_archive);
+    public static final FileIconSpec JAR = spec(R.drawable.ic_file_jar, 0xFF8C5A44, R.string.shortcut_icon_archive);
     public static final FileIconSpec KOTLIN = spec(R.drawable.code_24px, 0xFF7F52FF, R.string.shortcut_icon_kotlin);
     public static final FileIconSpec XML = spec(R.drawable.mt_file_xml, 0xFF3B6CE2, R.string.shortcut_icon_xml);
     public static final FileIconSpec JSON = spec(R.drawable.mt_file_text, 0xFF3B6CE2, R.string.shortcut_icon_json);
@@ -97,9 +97,9 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
     public static FileIconSpec forPath(String path, boolean directory, int theme) {
         if (directory) return FOLDER;
         String extension = "." + FilenameUtils.getExtension(path).toLowerCase(Locale.ROOT);
+        if (extension.equals(".jar")) return JAR;
         if (ApkIconHelper.isApkLikeExt(extension))
             return List.of(".apks", ".xapk", ".apkm", ".aspk").contains(extension) ? ARCHIVE : APK;
-        if (extension.equals(".jar")) return JAR;
         if (FileUtils.matchExt(extension, FileUtils.IMAGE_EXTS)) return IMAGE;
         if (FileUtils.matchExt(extension, FileUtils.VIDEO_EXTS)) return VIDEO;
         if (".riv".equals(extension)) return RIVE;
@@ -304,6 +304,9 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
     /** Drawable for this spec: a pack PNG when the active pack overrides this
      *  key, otherwise the built-in 3D/flat rendering (preference-driven). */
     public Drawable drawable(Context context) {
+        if (this == JAR) {
+            return ResourcesCompat.getDrawable(context.getResources(), R.drawable.ic_file_jar, context.getTheme());
+        }
         Bitmap pack = packBitmap(context, iconKey());
         if (pack != null) return new BitmapDrawable(context.getResources(), pack);
         if (customTileColor(context) != null) return FileIconArt.drawable(context, this);

@@ -26,6 +26,15 @@
             android:textStyle="bold"/>
 
         <ImageButton
+            android:id="@+id/file_picker_new_folder"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:src="@drawable/ic_add_24"
+            android:contentDescription="@string/create_folder"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:visibility="gone"/>
+
+        <ImageButton
             android:id="@+id/file_picker_refresh"
             android:layout_width="48dp"
             android:layout_height="48dp"
@@ -60,6 +69,13 @@
             android:maxLines="1" />
     </com.google.android.material.textfield.TextInputLayout>
 
+    <modder.hub.dexeditor.views.FastScrollerRecyclerView
+        android:id="@+id/file_picker_list"
+        android:layout_width="match_parent"
+        android:layout_height="400dp"
+        android:clipToPadding="false"
+        android:paddingBottom="64dp"/>
+
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/file_picker_filename_layout"
         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
@@ -79,11 +95,4 @@
             android:inputType="textNoSuggestions"
             android:maxLines="1" />
     </com.google.android.material.textfield.TextInputLayout>
-
-    <modder.hub.dexeditor.views.FastScrollerRecyclerView
-        android:id="@+id/file_picker_list"
-        android:layout_width="match_parent"
-        android:layout_height="400dp"
-        android:clipToPadding="false"
-        android:paddingBottom="64dp"/>
 </LinearLayout>
