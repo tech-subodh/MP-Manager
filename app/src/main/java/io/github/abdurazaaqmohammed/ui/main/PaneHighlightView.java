@@ -8,6 +8,7 @@ import android.graphics.RectF;
 import android.view.View;
 import android.view.animation.Interpolator;
 
+import androidx.core.content.ContextCompat;
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator;
 
 import com.google.android.material.color.MaterialColors;
@@ -68,8 +69,10 @@ public class PaneHighlightView extends View {
         borderStroke = 2 * density;
         cornerRadius = 10 * density;
         fillColor = resolveFillColor(context);
-        accentColor = ThemeRegistry.packColor(context, "list_highlight", MaterialColors.getColor(context,
-                android.R.attr.colorPrimary, 0xFF607D8B));
+        int defaultIndicator = ThemeRegistry.isDarkTheme(context)
+                ? MaterialColors.getColor(context, android.R.attr.colorPrimary, 0xFF607D8B)
+                : ContextCompat.getColor(context, R.color.mp_light_pane_indicator);
+        accentColor = ThemeRegistry.packColor(context, "list_highlight", defaultIndicator);
     }
 
     private static int resolveFillColor(Context context) {

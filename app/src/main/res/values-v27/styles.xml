@@ -17,10 +17,10 @@
         <item name="materialButtonStyle">@style/Widget.MPManager.Button</item>
         <item name="materialButtonOutlinedStyle">@style/Widget.MPManager.Button.Outlined</item>
     </style>
-    <style name="Theme.MyApp.Light" parent="Theme.Material3.DynamicColors.Light.NoActionBar">
-        <item name="android:statusBarColor">?attr/colorSurface</item>
-        <item name="android:navigationBarColor">?attr/colorSurface</item>
-        <item name="android:windowLightStatusBar">true</item>
+    <style name="Theme.MyApp.Light" parent="@style/Theme.MPManager.LightPalette">
+        <item name="android:statusBarColor">@color/mp_light_status_bar</item>
+        <item name="android:navigationBarColor">@color/mp_light_bottom_bar</item>
+        <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">true</item>
         <item name="android:windowActivityTransitions">true</item>
         <item name="android:windowContentTransitions">true</item>

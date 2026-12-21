@@ -378,10 +378,45 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
     private boolean bypassArchiveExitGuard = false;
     private boolean initialPane1Loaded = false;
     private boolean initialPane2Loaded = false;
+    private boolean launchListFadePending = false;
+    private boolean launchPane1FadeComplete = false;
+    private boolean launchPane2FadeComplete = false;
+
+    private void prepareLaunchFileListFade(boolean freshLaunch) {
+        if (!freshLaunch) return;
+        RecyclerView pane1 = paneView(true);
+        RecyclerView pane2 = paneView(false);
+        if (pane1 == null || pane2 == null) return;
+        launchListFadePending = true;
+        pane1.setAlpha(0f);
+        pane2.setAlpha(0f);
+        pane1.postDelayed(this::revealPendingLaunchLists, 1600);
+    }
+
+    private void revealInitialPane(boolean pane1) {
+        if (!launchListFadePending) return;
+        if (pane1 ? launchPane1FadeComplete : launchPane2FadeComplete) return;
+        RecyclerView pane = paneView(pane1);
+        if (pane != null) {
+            pane.animate().cancel();
+            pane.animate().alpha(1f).setDuration(320).start();
+        }
+        if (pane1) launchPane1FadeComplete = true;
+        else launchPane2FadeComplete = true;
+        if (launchPane1FadeComplete && launchPane2FadeComplete) {
+            launchListFadePending = false;
+        }
+    }
+
+    private void revealPendingLaunchLists() {
+        revealInitialPane(true);
+        revealInitialPane(false);
+    }
 
     private void markInitialPaneLoaded(boolean pane1) {
         if (pane1) initialPane1Loaded = true;
         else initialPane2Loaded = true;
+        revealInitialPane(pane1);
     }
     /** Folder counts can finish after a newer pane or archive has been selected. */
     private final java.util.concurrent.atomic.AtomicLong folderHeaderGeneration =
@@ -1340,6 +1375,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         //WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
 
         setContentView(R.layout.activity_main);
+        prepareLaunchFileListFade(savedInstanceState == null);
         setupSystemBars();
         paneHighlight.attach();
         checkStoragePerm();

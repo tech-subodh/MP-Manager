@@ -1,6 +1,6 @@
 <resources>
     <string name="hex_diff_cancelled">Comparison cancelled</string>
-    <string name="app_name" translatable="false">MP Manager</string>
+    <string name="app_name" translatable="false">SB Manager</string>
     <string name="success_saved">File saved successfully to %s</string>
     <string name="enable_logs" >Save logs</string>
     <string name="xposed_patcher_lite_title">LSPatch</string>
@@ -1293,8 +1293,8 @@ Layout Inspector
     <string name="channel_checking">Checking…</string>
     <string name="channel_unavailable">Unavailable</string>
     <string name="shizuku_file_operations">Shizuku file operations (Android/data, obb, media)</string>
-    <string name="pick_file_activity_label">MP Manager</string>
-    <string name="storage_provider_label">MP Manager</string>
+    <string name="pick_file_activity_label">SB Manager</string>
+    <string name="storage_provider_label">SB Manager</string>
     
     <string name="storage_provider_internal">Internal storage</string>
     <string name="storage_provider_root">Root filesystem</string>
@@ -1730,7 +1730,7 @@ Strings are sent to the external service you configured.</string>
     <string name="rec_capturing_sub">Tap the recorder to stop</string>
     <string name="locate_failed">Could not locate this file</string>
     <string name="locate_resolving">Resolving file…</string>
-    <string name="shared_entry_title">MP Manager</string>
+    <string name="shared_entry_title">SB Manager</string>
     <string name="shared_entry_subtitle">Choose what to do with this file</string>
     <string name="shared_entry_file_icon">File icon</string>
     <string name="shared_entry_unknown">Shared file</string>

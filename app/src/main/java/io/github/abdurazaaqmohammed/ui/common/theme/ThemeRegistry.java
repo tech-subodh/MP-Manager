@@ -1085,7 +1085,7 @@ public final class ThemeRegistry {
     /**
      * Tints the status/navigation bars from the active theme (pack tokens
      * {@code status_bar}/{@code nav_bar}, else the resolved Material surface)
-     * and flips the light-icon appearance where the platform supports it.
+     * and selects light status and navigation icons independently.
      * Pre-M light bars fall back to dark bar colors for icon contrast; the
      * nav bar falls back to onSurface between API 23 and 26 where dark nav
      * icons are not renderable. Pure runtime calls: no overlay APK/XML/dex.
@@ -1095,6 +1095,9 @@ public final class ThemeRegistry {
         try {
             String pluginId = appliedBaseId(activity);
             boolean lightBars = isLightBars(activity, pluginId);
+            boolean hasActivePack = ThemePacks.active(activity) != null;
+            boolean lightStatusBars = lightBars
+                    && (!BuiltInThemes.LIGHT_ID.equals(pluginId) || hasActivePack);
             int surfaceColor = BuiltInThemes.BLACK_ID.equals(pluginId) ? Color.BLACK
                     : MaterialColors.getColor(activity,
                         com.google.android.material.R.attr.colorSurface, Color.TRANSPARENT);
@@ -1114,7 +1117,7 @@ public final class ThemeRegistry {
             } else {
                 window.setNavigationBarColor(packColor(activity, "nav_bar", navigationBarColor));
             }
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M && lightBars) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M && lightStatusBars) {
                 // Old devices can't render dark status bar icons; use a dark
                 // bar so icons stay visible.
                 int darkBar = MaterialColors.getColor(activity,
@@ -1124,13 +1127,13 @@ public final class ThemeRegistry {
             }
             WindowInsetsControllerCompat controller =
                     WindowCompat.getInsetsController(window, window.getDecorView());
-            controller.setAppearanceLightStatusBars(lightBars);
+            controller.setAppearanceLightStatusBars(lightStatusBars);
             controller.setAppearanceLightNavigationBars(lightBars && lightNavSupported);
         } catch (Exception ignored) {
         }
     }
 
-    /** Light system-bar icons only when the resolved base theme is light. */
+    /** Returns whether the resolved base theme uses a light palette. */
     private static boolean isLightBars(Context context, String pluginId) {
         if (pluginId == null || BuiltInThemes.SYSTEM_DEFAULT_ID.equals(pluginId)) {
             return (context.getResources().getConfiguration().uiMode

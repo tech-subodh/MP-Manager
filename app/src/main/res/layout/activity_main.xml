@@ -34,7 +34,7 @@
                     android:scaleType="centerInside"
                     android:contentDescription="@string/menu"
                     android:background="?attr/selectableItemBackgroundBorderless"
-                    app:tint="?attr/colorOnSurface"
+                    app:tint="?attr/mpTopBarContentColor"
                     android:src="@drawable/baseline_menu_24" />
 
                 <LinearLayout
@@ -52,7 +52,7 @@
                         android:maxLines="1"
                         android:textSize="16sp"
                         android:textStyle="bold"
-                        android:textColor="?attr/colorOnSurface"
+                        android:textColor="?attr/mpTopBarContentColor"
                         android:textDirection="ltr"
                         android:contentDescription="@string/current_folder_path"/>
 
@@ -61,7 +61,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:textSize="12sp"
-                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textColor="?attr/mpTopBarSubtitleColor"
                         android:layout_marginEnd="8dp"/>
                 </LinearLayout>
 
@@ -73,7 +73,7 @@
                     android:scaleType="centerInside"
                     android:src="@drawable/baseline_more_vert_24"
                     android:contentDescription="@string/more"
-                    app:tint="?attr/colorOnSurface"
+                    app:tint="?attr/mpTopBarContentColor"
                     android:background="?attr/selectableItemBackgroundBorderless" />
             </LinearLayout>
 
@@ -368,7 +368,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_alignParentBottom="true"
-                android:background="?attr/mpBottomBarSurface"
+                android:background="@drawable/bg_mp_bottom_bar"
                 android:elevation="@dimen/mp_elevation"
                 android:orientation="vertical">
 
@@ -413,7 +413,7 @@
                         android:layout_height="44dp"
                         android:layout_weight="1"
                         android:scaleType="centerInside"
-                        app:tint="?attr/colorOnSurface"
+                        app:tint="@color/mp_bottom_bar_icon_tint"
                         android:src="@drawable/chevron_left_24px"
                         android:contentDescription="@string/back"
                         android:padding="8dp"
@@ -426,7 +426,7 @@
                         android:layout_height="44dp"
                         android:layout_weight="1"
                         android:scaleType="centerInside"
-                        app:tint="?attr/colorOnSurface"
+                        app:tint="@color/mp_bottom_bar_icon_tint"
                         android:src="@drawable/chevron_right_24px"
                         android:contentDescription="@string/forward"
                         android:padding="8dp"
@@ -439,7 +439,7 @@
                         android:layout_height="44dp"
                         android:layout_weight="1"
                         android:scaleType="centerInside"
-                        app:tint="?attr/colorOnSurface"
+                        app:tint="@color/mp_bottom_bar_icon_tint"
                         android:src="@drawable/add_24px"
                         android:contentDescription="@string/newFileOrFolder"
                         android:padding="8dp"
@@ -452,7 +452,7 @@
                         android:layout_height="44dp"
                         android:layout_weight="1"
                         android:scaleType="centerInside"
-                        app:tint="?attr/colorOnSurface"
+                        app:tint="@color/mp_bottom_bar_icon_tint"
                         android:src="@drawable/baseline_swap_horiz_24"
                         android:contentDescription="@string/sync"
                         android:padding="8dp"
@@ -465,7 +465,7 @@
                         android:layout_height="44dp"
                         android:layout_weight="1"
                         android:scaleType="centerInside"
-                        app:tint="?attr/colorOnSurface"
+                        app:tint="@color/mp_bottom_bar_icon_tint"
                         android:src="@drawable/arrow_drop_up_24px"
                         android:contentDescription="@string/parent_dir"
                         android:padding="8dp"

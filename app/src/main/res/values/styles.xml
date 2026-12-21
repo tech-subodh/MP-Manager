@@ -130,6 +130,7 @@
         <item name="android:navigationBarColor">@color/mp_dark_bottom_bar</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
+        <item name="mpBottomBarDivider">@color/mp_dark_bottom_bar</item>
         <item name="android:windowActivityTransitions">true</item>
         <item name="android:windowContentTransitions">true</item>
         <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.MPManager.Small</item>
@@ -160,10 +161,35 @@
         <item name="materialButtonStyle">@style/Widget.MPManager.Button</item>
         <item name="materialButtonOutlinedStyle">@style/Widget.MPManager.Button.Outlined</item>
     </style>
-    <style name="Theme.MyApp.Light" parent="Theme.Material3.DynamicColors.Light.NoActionBar">
-        <item name="android:statusBarColor">?attr/colorSurface</item>
+    <style name="Theme.MPManager.LightPalette" parent="Theme.Material3.DynamicColors.Light.NoActionBar">
+        <item name="mpTopBarSurface">@color/mp_light_status_bar</item>
+        <item name="mpTopBarContentColor">@android:color/white</item>
+        <item name="mpTopBarSubtitleColor">@color/mp_light_top_bar_subtitle</item>
+        <item name="mpBottomBarSurface">@color/mp_light_bottom_bar</item>
+        <item name="mpBottomBarDivider">@color/mp_light_bottom_bar_divider</item>
+        <item name="mpBottomBarEnabledIconColor">@color/mp_light_bottom_icon_enabled</item>
+        <item name="mpBottomBarDisabledIconColor">@color/mp_light_bottom_icon_disabled</item>
+        <item name="colorSurface">@color/mp_light_main_surface</item>
+        <item name="colorOnSurface">@color/mp_light_primary_text</item>
+        <item name="colorSurfaceVariant">@color/mp_light_bottom_bar</item>
+        <item name="colorOnSurfaceVariant">@color/mp_light_secondary_text</item>
+        <item name="colorOutline">@color/mp_light_secondary_text</item>
+        <item name="colorOutlineVariant">@color/mp_light_divider</item>
+        <item name="colorSurfaceDim">#FFF5F5F5</item>
+        <item name="colorSurfaceBright">@color/mp_light_main_surface</item>
+        <item name="colorSurfaceContainerLowest">@color/mp_light_main_surface</item>
+        <item name="colorSurfaceContainerLow">@color/mp_light_bottom_bar</item>
+        <item name="colorSurfaceContainer">@color/mp_light_bottom_bar</item>
+        <item name="colorSurfaceContainerHigh">@color/mp_light_bottom_bar</item>
+        <item name="colorSurfaceContainerHighest">#FFF5F5F5</item>
+        <item name="colorSurfaceInverse">@color/mp_light_status_bar</item>
+        <item name="colorOnSurfaceInverse">@android:color/white</item>
+        <item name="android:windowBackground">@color/mp_light_main_surface</item>
+    </style>
+    <style name="Theme.MyApp.Light" parent="@style/Theme.MPManager.LightPalette">
+        <item name="android:statusBarColor">@color/mp_light_status_bar</item>
         <item name="android:navigationBarColor">@color/mp_nav_bar_legacy</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">true</item>
         <item name="android:windowActivityTransitions">true</item>
         <item name="android:windowContentTransitions">true</item>
@@ -230,7 +256,12 @@
 
     <style name="ThemeOverlay.MPManager.Defaults" parent="android:ThemeOverlay">
         <item name="mpTopBarSurface">?attr/colorSurface</item>
+        <item name="mpTopBarContentColor">?attr/colorOnSurface</item>
+        <item name="mpTopBarSubtitleColor">?attr/colorOnSurfaceVariant</item>
         <item name="mpBottomBarSurface">?attr/colorSurface</item>
+        <item name="mpBottomBarDivider">?attr/colorSurface</item>
+        <item name="mpBottomBarEnabledIconColor">?attr/colorOnSurface</item>
+        <item name="mpBottomBarDisabledIconColor">?attr/colorOnSurface</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.MPManager.MaterialAlertDialog</item>
         <item name="alertDialogTheme">@style/ThemeOverlay.MPManager.AlertDialog</item>
         <item name="materialButtonStyle">@style/Widget.MPManager.Button</item>

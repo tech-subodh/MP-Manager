@@ -124,7 +124,7 @@
     
     <string name="app_icon_violet">紫罗兰</string>
     <string name="app_info">应用信息</string>
-    <string name="app_name" translatable="false">MP Manager</string>
+    <string name="app_name" translatable="false">SB Manager</string>
     <string name="app_ops">应用操作</string>
     <string name="app_ops_action_clear_data">清除数据</string>
     <string name="app_ops_action_disable">禁用</string>
@@ -2782,7 +2782,7 @@
     <string name="pick_a_color">选择颜色</string>
     <string name="pick_a_search_type">选择搜索类型</string>
     <string name="pick_file">选择文件</string>
-    <string name="pick_file_activity_label">MP Manager</string>
+    <string name="pick_file_activity_label">SB Manager</string>
     <string name="pick_folder">选择文件夹</string>
     <string name="picture_in_picture">画中画</string>
     <string name="player_options">播放器选项</string>
@@ -3394,7 +3394,7 @@
     <string name="shared_entry_single_media">媒体播放器需要单个媒体文件。</string>
     <string name="shared_entry_stage_failed">无法准备此文件的临时副本。</string>
     <string name="shared_entry_subtitle">选择如何处理此文件</string>
-    <string name="shared_entry_title">MP Manager</string>
+    <string name="shared_entry_title">SB Manager</string>
     <string name="shared_entry_unknown">共享文件</string>
     <string name="shell_log_save_failed">保存失败：%1$s</string>
     <string name="shell_mode_status">工作模式：%s</string>
@@ -3783,7 +3783,7 @@
     <string name="storage_open_settings">打开设置</string>
     <string name="storage_perm_needed">作为文件管理器需要存储权限</string>
     <string name="storage_provider_internal">内部存储</string>
-    <string name="storage_provider_label">MP Manager</string>
+    <string name="storage_provider_label">SB Manager</string>
     
     <string name="storage_provider_root">Root 文件系统</string>
     <string name="storage_root_need_msg">一键清除需要 root。没有 root 请使用下方自动清除，它会使用无障碍为每个应用点击清除缓存，或长按应用手动打开其应用信息。</string>
