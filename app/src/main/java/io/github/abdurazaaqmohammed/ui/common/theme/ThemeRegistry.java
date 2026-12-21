@@ -31,7 +31,7 @@ import io.github.abdurazaaqmohammed.plugins.themes.ThemePacks;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.preference.PreferenceManager;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 
 import com.google.android.material.color.ColorRoles;
 import com.google.android.material.color.MaterialColors;
@@ -374,11 +374,11 @@ public final class ThemeRegistry {
             if (prefs.contains("theme")) {
                 try {
                     int legacy = prefs.getInt("theme", 0);
-                    if (legacy == io.github.abdurazaaqmohammed.MPManager.R.style.Theme_MyApp_Light)
+                    if (legacy == com.honey.product.R.style.Theme_MyApp_Light)
                         return BuiltInThemes.LIGHT_ID;
-                    if (legacy == io.github.abdurazaaqmohammed.MPManager.R.style.Theme_MyApp_Dark)
+                    if (legacy == com.honey.product.R.style.Theme_MyApp_Dark)
                         return BuiltInThemes.DARK_ID;
-                    if (legacy == io.github.abdurazaaqmohammed.MPManager.R.style.Theme_MyApp_Black)
+                    if (legacy == com.honey.product.R.style.Theme_MyApp_Black)
                         return BuiltInThemes.BLACK_ID;
                 } catch (Exception ignored) {
                 }
@@ -842,7 +842,7 @@ public final class ThemeRegistry {
         });
     }
 
-    private static final int WALLPAPER_TAG = io.github.abdurazaaqmohammed.MPManager.R.id.theme_pack_wallpaper_state;
+    private static final int WALLPAPER_TAG = com.honey.product.R.id.theme_pack_wallpaper_state;
 
     private record WallpaperState(android.graphics.drawable.Drawable original) {}
 

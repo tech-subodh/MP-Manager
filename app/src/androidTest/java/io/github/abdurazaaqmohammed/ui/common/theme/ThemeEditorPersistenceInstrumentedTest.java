@@ -35,7 +35,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.feature.files.SettingsController;
 import io.github.abdurazaaqmohammed.plugins.themes.LocalThemes;
 import io.github.abdurazaaqmohammed.plugins.themes.ThemePackContracts;

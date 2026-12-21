@@ -24,7 +24,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 
 import static org.junit.Assert.*;
 

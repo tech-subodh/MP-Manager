@@ -14,7 +14,7 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.data.prefs.MinimizedEditors;
 import io.github.abdurazaaqmohammed.feature.webpreview.livecoding.LiveCodingWorkspace;
 import io.github.abdurazaaqmohammed.feature.webpreview.livecoding.WorkspaceStateManager;

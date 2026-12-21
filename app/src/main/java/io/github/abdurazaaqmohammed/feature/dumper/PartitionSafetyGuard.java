@@ -42,7 +42,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.privilege.api.SafetyPathResolver;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;
 import io.github.abdurazaaqmohammed.ui.common.util.AppFont;

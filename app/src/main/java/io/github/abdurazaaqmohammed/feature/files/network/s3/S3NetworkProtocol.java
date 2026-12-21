@@ -2,7 +2,7 @@ package io.github.abdurazaaqmohammed.feature.files.network.s3;
 
 import java.io.IOException;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.feature.files.network.NetworkProfile;
 import io.github.abdurazaaqmohammed.feature.files.network.NetworkProtocol;
 import io.github.abdurazaaqmohammed.feature.files.network.RemoteClient;

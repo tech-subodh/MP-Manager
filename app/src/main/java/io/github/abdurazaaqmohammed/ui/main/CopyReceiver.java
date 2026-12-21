@@ -7,7 +7,7 @@ import android.text.ClipboardManager;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.ui.common.components.MpFeedback;
 
 public class CopyReceiver extends BroadcastReceiver {
@@ -25,7 +25,7 @@ public class CopyReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
-        String ip = intent.getStringExtra("io.github.abdurazaaqmohammed.MPManager.ip");
+        String ip = intent.getStringExtra("com.honey.product.ip");
         ((ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE)).setText(ip);
         feedback((AppCompatActivity) context, R.string.copied);
     }

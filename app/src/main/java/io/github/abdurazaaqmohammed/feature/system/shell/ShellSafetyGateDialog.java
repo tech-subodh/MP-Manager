@@ -33,7 +33,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.List;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.privilege.api.ShellCommandAuditor;
 import io.github.abdurazaaqmohammed.privilege.api.DeadManProtectionManager;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;

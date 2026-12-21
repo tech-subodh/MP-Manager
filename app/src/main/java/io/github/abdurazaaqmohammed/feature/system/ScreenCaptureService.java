@@ -9,14 +9,14 @@ import android.content.pm.ServiceInfo;
 import android.os.Build;
 import android.os.IBinder;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 
 public class ScreenCaptureService extends Service {
 
     public static final String ACTION_START =
-            "io.github.abdurazaaqmohammed.MPManager.action.SCREEN_CAPTURE_START";
+            "com.honey.product.action.SCREEN_CAPTURE_START";
     public static final String ACTION_STOP =
-            "io.github.abdurazaaqmohammed.MPManager.action.SCREEN_CAPTURE_STOP";
+            "com.honey.product.action.SCREEN_CAPTURE_STOP";
 
     private static final String CHANNEL_ID = "screen_capture";
     private static final int NOTIF_ID = 4201;

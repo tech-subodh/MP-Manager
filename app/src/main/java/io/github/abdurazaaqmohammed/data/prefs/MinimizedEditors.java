@@ -26,7 +26,7 @@ import androidx.appcompat.app.AlertDialog;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.data.DexWorkspaceStore;
 import io.github.abdurazaaqmohammed.feature.apk.ApkEditorSwitcher;
 import io.github.abdurazaaqmohammed.re.apk.ArscTextActivity;

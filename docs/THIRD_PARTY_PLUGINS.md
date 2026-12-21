@@ -105,14 +105,14 @@ file action looks like this:
 <activity android:name=".HashAction" android:exported="true"
           android:label="Hash file">
     <intent-filter>
-        <action android:name="io.github.abdurazaaqmohammed.MPManager.action.FILE_MENU" />
+        <action android:name="com.honey.product.action.FILE_MENU" />
         <category android:name="android.intent.category.DEFAULT" />
     </intent-filter>
-    <meta-data android:name="io.github.abdurazaaqmohammed.MPManager.PLUGIN_ID"
+    <meta-data android:name="com.honey.product.PLUGIN_ID"
                android:value="mypack.hash" />
-    <meta-data android:name="io.github.abdurazaaqmohammed.MPManager.TITLE"
+    <meta-data android:name="com.honey.product.TITLE"
                android:value="Hash file" />
-    <meta-data android:name="io.github.abdurazaaqmohammed.MPManager.FILE_MIME"
+    <meta-data android:name="com.honey.product.FILE_MIME"
                android:value="*/*" />
 </activity>
 ```
@@ -158,14 +158,14 @@ The same action covers supported current and future points:
 <activity android:name=".HookActivity" android:exported="true"
           android:label="My plugin action">
     <intent-filter>
-        <action android:name="io.github.abdurazaaqmohammed.MPManager.action.HOOK" />
+        <action android:name="com.honey.product.action.HOOK" />
         <category android:name="android.intent.category.DEFAULT" />
     </intent-filter>
-    <meta-data android:name="io.github.abdurazaaqmohammed.MPManager.PLUGIN_ID"
+    <meta-data android:name="com.honey.product.PLUGIN_ID"
                android:value="mypack.action" />
-    <meta-data android:name="io.github.abdurazaaqmohammed.MPManager.CONTRACT_VERSION"
+    <meta-data android:name="com.honey.product.CONTRACT_VERSION"
                android:value="1" />
-    <meta-data android:name="io.github.abdurazaaqmohammed.MPManager.HOOKS"
+    <meta-data android:name="com.honey.product.HOOKS"
                android:value="toolbar.actions,filemenu.extra,dialog.elf.extra" />
 </activity>
 ```
@@ -202,11 +202,11 @@ fresh consent for it.
 ```xml
 <receiver android:name=".PluginEventReceiver" android:exported="true">
     <intent-filter>
-        <action android:name="io.github.abdurazaaqmohammed.MPManager.action.EVENT" />
+        <action android:name="com.honey.product.action.EVENT" />
     </intent-filter>
-    <meta-data android:name="io.github.abdurazaaqmohammed.MPManager.CONTRACT_VERSION"
+    <meta-data android:name="com.honey.product.CONTRACT_VERSION"
                android:value="1" />
-    <meta-data android:name="io.github.abdurazaaqmohammed.MPManager.HOOKS"
+    <meta-data android:name="com.honey.product.HOOKS"
                android:value="app.launch,file.opened,theme.changed" />
 </receiver>
 ```
@@ -283,11 +283,11 @@ provider authority metadata directly under `<application>`:
 <activity android:name=".ThemeInfoActivity" android:exported="true"
           android:excludeFromRecents="true">
     <intent-filter>
-        <action android:name="io.github.abdurazaaqmohammed.MPManager.action.THEME" />
+        <action android:name="com.honey.product.action.THEME" />
         <category android:name="android.intent.category.DEFAULT" />
     </intent-filter>
 </activity>
-<meta-data android:name="io.github.abdurazaaqmohammed.MPManager.THEME_PROVIDER"
+<meta-data android:name="com.honey.product.THEME_PROVIDER"
            android:value="com.example.mytheme.provider" />
 <provider android:name=".ThemeProvider" android:exported="true"
           android:authorities="com.example.mytheme.provider" />

@@ -41,7 +41,7 @@ import java.util.Locale;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.re.diff.AxmlArchiveDiff;
 import io.github.abdurazaaqmohammed.re.diff.AxmlDiffEngine;
 import io.github.abdurazaaqmohammed.re.diff.AxmlTextSource;

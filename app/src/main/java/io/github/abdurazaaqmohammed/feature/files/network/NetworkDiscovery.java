@@ -16,7 +16,7 @@ import com.hierynomus.smbj.SMBClient;
 import com.hierynomus.smbj.SmbConfig;
 import com.hierynomus.smbj.connection.Connection;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import okhttp3.HttpUrl;
 
 import java.io.Closeable;

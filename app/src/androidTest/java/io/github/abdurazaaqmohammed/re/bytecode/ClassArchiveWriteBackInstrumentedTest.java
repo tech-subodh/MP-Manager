@@ -36,7 +36,7 @@ import java.util.function.BooleanSupplier;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 
 /**
  * Archive write-back wiring: a save in a class editor marks the viewer as

@@ -30,7 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 
 /**
  * Paged-editor dialogs (§8.78 residue, §8.89): the UTF-8 open-failure dialog

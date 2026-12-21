@@ -24,14 +24,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.util.text.ShellQuote;
 import io.github.abdurazaaqmohammed.privilege.api.ShellSession;
 import io.github.abdurazaaqmohammed.data.prefs.PrivilegeChannelPrefs;
 import io.github.abdurazaaqmohammed.ui.common.components.MpFeedback;
 
 public class DnsManager {
-    public static final String APPLY_ACTION = "io.github.abdurazaaqmohammed.MPManager.APPLY_DNS_PROFILE";
+    public static final String APPLY_ACTION = "com.honey.product.APPLY_DNS_PROFILE";
     public static final String EXTRA_PROFILE_ID = "profile_id";
     private static final String PREFS_CUSTOM = "dns_custom_profiles";
     private static final String PREFS_ACTIVE = "dns_active_profile";

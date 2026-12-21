@@ -41,7 +41,7 @@ import org.junit.Before;
 import org.junit.After;
 import org.junit.Test;
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.ui.main.SidebarAdapter;
 import io.github.abdurazaaqmohammed.ui.main.RemoteFilesArrayAdapter;
 import io.github.abdurazaaqmohammed.ui.main.FtpFilesArrayAdapter;

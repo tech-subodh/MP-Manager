@@ -77,7 +77,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.feature.reader.DjvuEngine;
 import io.github.abdurazaaqmohammed.feature.reader.DjvuPack;
 import io.github.abdurazaaqmohammed.feature.reader.EpubEngine;

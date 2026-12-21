@@ -18,7 +18,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import io.github.abdurazaaqmohammed.MPManager.BuildConfig;
+import com.honey.product.BuildConfig;
 import io.github.ratul.topactivity.ui.ClipboardActivity;
 
 public class DataRepositoryTest {

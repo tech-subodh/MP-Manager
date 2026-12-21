@@ -20,7 +20,7 @@ import org.junit.Test;
 import java.io.File;
 import java.io.FileOutputStream;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 
 /**
  * Player navigation and surface handling: the next/previous buttons move

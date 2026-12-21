@@ -1,6 +1,6 @@
 package io.github.abdurazaaqmohammed.feature.apk;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.feature.apk.OverlayInjectorUtil;
 import io.github.abdurazaaqmohammed.feature.apk.OverlayProfiles;
 import io.github.abdurazaaqmohammed.re.apk.SignWrapper;

@@ -55,7 +55,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.feature.system.SetEditActivity.SettingEntry;
 import io.github.abdurazaaqmohammed.feature.system.SetEditActivity.SettingType;
 import io.github.abdurazaaqmohammed.plugins.themes.ThemePacks;

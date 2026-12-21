@@ -2,7 +2,7 @@ package io.github.abdurazaaqmohammed.feature.files.network;
 
 import java.io.IOException;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import okhttp3.HttpUrl;
 
 /** WebDAV over HTTP(S): a collection URL plus optional basic-auth credentials. */

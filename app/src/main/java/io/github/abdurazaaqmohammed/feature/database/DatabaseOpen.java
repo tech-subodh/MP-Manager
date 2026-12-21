@@ -9,7 +9,7 @@ import androidx.annotation.Nullable;
 import java.io.File;
 import java.util.Locale;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;
 import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
 import io.github.abdurazaaqmohammed.feature.database.h2.H2ViewerActivity;

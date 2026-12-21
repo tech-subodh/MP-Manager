@@ -21,7 +21,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.function.Consumer;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.feature.webpreview.WebPreviewManager;
 import io.github.abdurazaaqmohammed.feature.webpreview.model.DetectionStatus;
 import io.github.abdurazaaqmohammed.feature.webpreview.model.HtmlEntryPoint;

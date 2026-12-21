@@ -76,7 +76,7 @@ import java.util.TreeMap;
 import java.util.concurrent.Future;
 import java.util.zip.CRC32;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.ui.UiFields;
 import io.github.abdurazaaqmohammed.util.io.FileUtils;
 import io.github.abdurazaaqmohammed.util.hash.BytePatternSearch;

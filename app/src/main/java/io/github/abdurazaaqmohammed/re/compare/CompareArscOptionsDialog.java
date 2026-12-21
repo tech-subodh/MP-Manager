@@ -13,7 +13,7 @@ import androidx.preference.PreferenceManager;
 
 import java.io.File;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.re.apk.ArscCompareEngine;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;
 import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;

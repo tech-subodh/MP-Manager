@@ -33,7 +33,7 @@ import java.util.Set;
  */
 public final class TranslationViews {
 
-    private static final String APP_PACKAGE = "io.github.abdurazaaqmohammed.MPManager";
+    private static final String APP_PACKAGE = "com.honey.product";
     private static final String[] ARRAY_KEYS = {
             "install_locations", "font_styles", "pref_magnifier_size_entries",
             "pref_capture_range_entries", "pref_capture_speed_entries",

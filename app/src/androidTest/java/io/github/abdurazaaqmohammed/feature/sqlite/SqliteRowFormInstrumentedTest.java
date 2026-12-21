@@ -30,7 +30,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.textfield.TextInputLayout;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 
 /**
  * SQLite row-form editor (§8.154, #162 row-form residue): builder-context

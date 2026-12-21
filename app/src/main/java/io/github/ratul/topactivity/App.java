@@ -40,7 +40,7 @@ import io.github.abdurazaaqmohammed.ui.common.components.MpFeedback;
 
 import androidx.core.app.NotificationManagerCompat;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.app.ServiceLocator;
 import io.github.abdurazaaqmohammed.i18n.LanguagePacks;
 import io.github.abdurazaaqmohammed.i18n.LocalizedResources;

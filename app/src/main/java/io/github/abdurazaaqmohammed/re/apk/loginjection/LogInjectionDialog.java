@@ -26,7 +26,7 @@ import com.google.android.material.textfield.TextInputLayout;
 import java.io.File;
 import java.util.concurrent.Future;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.re.apk.SignWrapper;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;
 import io.github.abdurazaaqmohammed.ui.common.components.MpFeedback;

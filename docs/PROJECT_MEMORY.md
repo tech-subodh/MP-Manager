@@ -110,7 +110,7 @@ Remaining work is enhancement-only unless device testing finds a regression.
   - per-ABI copies exist for all four ABIs.
 - **CMake**: `app/src/main/cpp` with `README.md` and `mpio/mpio.c`; `libmpio` built by `tools/build-mpio.py` via a custom Gradle `BuildMpioNativeTask` registered per variant in `androidComponents.onVariants`.
 - **NDK**: `29.0.14206865` (installed at `C:\Users\WALTON\AppData\Local\Android\Sdk\ndk\29.0.14206865`).
-- **Package**: `io.github.abdurazaaqmohammed.MPManager`.
+- **Package**: `com.honey.product`.
 
 ### Existing native/binary code (reuse, do not duplicate)
 - `app/src/main/java/io/github/abdurazaaqmohammed/feature/apk/nativelib/ElfParser.java`

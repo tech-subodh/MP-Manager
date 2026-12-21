@@ -34,7 +34,7 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.feature.rive.RiveRuntimeFiles;
 import io.github.abdurazaaqmohammed.feature.rive.RiveRuntimeLibs;
 import io.github.abdurazaaqmohammed.ui.common.theme.BuiltInThemes;

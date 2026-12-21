@@ -49,7 +49,7 @@ import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
 import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
 import io.github.abdurazaaqmohammed.ui.common.util.KeyboardUtil;
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.feature.ftp.FTPFileWrapper;
 import io.github.abdurazaaqmohammed.feature.ftp.FtpForegroundService;
 import io.github.abdurazaaqmohammed.feature.ftp.FtpsCertificateUtil;
@@ -151,7 +151,7 @@ public class FtpController {
 
         // This is very important to have notification so user remember that the FTP server is running and can stop it easily and should be shown always not just if dialog or app closed
         Intent serviceIntent = new Intent(activity, FtpForegroundService.class);
-        serviceIntent.putExtra("io.github.abdurazaaqmohammed.MPManager.ip", ipString);
+        serviceIntent.putExtra("com.honey.product.ip", ipString);
 
         String start = activity.rss.getString(R.string.start);
         String stop = activity.rss.getString(R.string.stop);

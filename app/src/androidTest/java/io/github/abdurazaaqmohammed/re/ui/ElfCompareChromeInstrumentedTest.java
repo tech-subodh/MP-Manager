@@ -29,7 +29,7 @@ import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
 
 import static io.github.abdurazaaqmohammed.re.ui.NativeReTestSupport.*;

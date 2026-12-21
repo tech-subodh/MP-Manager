@@ -18,7 +18,7 @@ import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.List;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.privilege.api.PrivilegeManager;
 import io.github.abdurazaaqmohammed.privilege.api.ShellSession;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;

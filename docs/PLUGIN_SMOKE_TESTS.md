@@ -1,7 +1,7 @@
 # Plugin smoke tests
 
 Use a debug host built with `-PeditorRegressionBuild` so it installs as
-`io.github.abdurazaaqmohammed.MPManager.editorregression`, not over a release or its
+`com.honey.product.editorregression`, not over a release or its
 user data. Use the normally installed plugin and theme samples with their own
 package IDs. This is a checklist, not a claim that every check has been executed.
 

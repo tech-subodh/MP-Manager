@@ -2,7 +2,7 @@ package io.github.abdurazaaqmohammed.util.archive;
 
 import android.content.Context;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 
 import net.lingala.zip4j.model.enums.CompressionLevel;
 

@@ -77,7 +77,7 @@ public class CustomCompletionLayout implements CompletionLayout {
 		android.app.Activity activity = asActivity(context);
 		if (activity != null && !activity.isFinishing() && !activity.isDestroyed()) {
 			MpFeedback.show(activity, message, activity.findViewById(
-					io.github.abdurazaaqmohammed.MPManager.R.id.bottomBar));
+					com.honey.product.R.id.bottomBar));
 		} else {
 			Toast.makeText(context, message, Toast.LENGTH_SHORT).show();
 		}

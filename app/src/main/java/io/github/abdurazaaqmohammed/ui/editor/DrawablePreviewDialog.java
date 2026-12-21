@@ -33,7 +33,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;
 import io.github.abdurazaaqmohammed.ui.common.components.MpFeedback;
 import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
@@ -54,8 +54,6 @@ import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
 public final class DrawablePreviewDialog {
 
     private static final int RENDER_PX = 768;
-    private static final String AUTHORITY = "io.github.abdurazaaqmohammed.MPManager.provider";
-
     private DrawablePreviewDialog() {
     }
 
@@ -479,7 +477,7 @@ public final class DrawablePreviewDialog {
                             throw new IllegalStateException("compress");
                         }
                     }
-                    Uri uri = FileProvider.getUriForFile(activity, AUTHORITY, png);
+                    Uri uri = FileProvider.getUriForFile(activity, activity.getPackageName() + ".provider", png);
                     Intent send = new Intent(Intent.ACTION_SEND);
                     send.setType("image/png");
                     send.putExtra(Intent.EXTRA_STREAM, uri);

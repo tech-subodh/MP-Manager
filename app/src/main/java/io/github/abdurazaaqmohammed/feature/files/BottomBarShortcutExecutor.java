@@ -2,7 +2,7 @@ package io.github.abdurazaaqmohammed.feature.files;
 
 import android.view.View;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.data.prefs.BottomBarItems;
 import io.github.abdurazaaqmohammed.data.prefs.BottomBarItems.Item;
 import io.github.abdurazaaqmohammed.data.prefs.BottomBarShortcuts.ButtonId;

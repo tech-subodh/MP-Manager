@@ -6,19 +6,19 @@ import org.junit.Test;
 
 public class CloudBackupParserTest {
 
-    private static final String PKG = "io.github.abdurazaaqmohammed.MPManager";
+    private static final String PKG = "com.honey.product";
 
     @Test
     public void buildCommandUsesUserZeroWithoutFlag() {
         assertEquals(
-                "bmgr backupnow io.github.abdurazaaqmohammed.MPManager",
+                "bmgr backupnow com.honey.product",
                 CloudBackupParser.buildCommand(PKG, 0));
     }
 
     @Test
     public void buildCommandAddsUserFlagForSecondaryUser() {
         assertEquals(
-                "bmgr --user 10 backupnow io.github.abdurazaaqmohammed.MPManager",
+                "bmgr --user 10 backupnow com.honey.product",
                 CloudBackupParser.buildCommand(PKG, 10));
     }
 
@@ -33,7 +33,7 @@ public class CloudBackupParserTest {
     public void parsesSuccessfulPackageResult() {
         String out = "Running incremental backup for 1 requested packages.\n"
                 + "Package @pm@ with result: Success\n"
-                + "Package io.github.abdurazaaqmohammed.MPManager with result: Success\n"
+                + "Package com.honey.product with result: Success\n"
                 + "Backup finished with result: Success\n";
         CloudBackupParser.Outcome outcome = CloudBackupParser.parseBmgrOutput(PKG, 0, out, "");
         assertEquals(CloudBackupParser.Status.SUCCESS, outcome.status);
@@ -43,7 +43,7 @@ public class CloudBackupParserTest {
     public void doesNotTreatPmSuccessAsAppSuccessWhenTargetHasTransportError() {
         String out = "Running incremental backup for 1 requested packages.\n"
                 + "Package @pm@ with result: Success\n"
-                + "Package io.github.abdurazaaqmohammed.MPManager with result: Transport error\n"
+                + "Package com.honey.product with result: Transport error\n"
                 + "Backup finished with result: Transport error\n";
         CloudBackupParser.Outcome outcome = CloudBackupParser.parseBmgrOutput(PKG, 0, out, "");
         assertEquals(CloudBackupParser.Status.TRANSPORT_ERROR, outcome.status);
@@ -53,21 +53,21 @@ public class CloudBackupParserTest {
     @Test
     public void parsesTransportRejected() {
         String out = "Package @pm@ with result: Success\n"
-                + "Package io.github.abdurazaaqmohammed.MPManager with result: Transport rejected package\n";
+                + "Package com.honey.product with result: Transport rejected package\n";
         CloudBackupParser.Outcome outcome = CloudBackupParser.parseBmgrOutput(PKG, 0, out, "");
         assertEquals(CloudBackupParser.Status.TRANSPORT_REJECTED, outcome.status);
     }
 
     @Test
     public void parsesQuotaExceeded() {
-        String out = "Package io.github.abdurazaaqmohammed.MPManager with result: Size quota exceeded\n";
+        String out = "Package com.honey.product with result: Size quota exceeded\n";
         CloudBackupParser.Outcome outcome = CloudBackupParser.parseBmgrOutput(PKG, 0, out, "");
         assertEquals(CloudBackupParser.Status.QUOTA_EXCEEDED, outcome.status);
     }
 
     @Test
     public void parsesBackupNotAllowed() {
-        String out = "Package io.github.abdurazaaqmohammed.MPManager with result: Backup is not allowed\n";
+        String out = "Package com.honey.product with result: Backup is not allowed\n";
         CloudBackupParser.Outcome outcome = CloudBackupParser.parseBmgrOutput(PKG, 0, out, "");
         assertEquals(CloudBackupParser.Status.NOT_ALLOWED, outcome.status);
     }

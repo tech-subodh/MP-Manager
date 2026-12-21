@@ -4,7 +4,7 @@ import android.app.Activity;
 
 import androidx.appcompat.app.AppCompatDelegate;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 
 /**
  * Bundled themes backed by styles.xml. Keeps theme choice out of

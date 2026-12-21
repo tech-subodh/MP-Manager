@@ -31,7 +31,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import com.google.android.material.textfield.TextInputLayout;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 
 /**
  * SQLite cell editor (§8.153, #162 Spinner residue): the platform Spinner

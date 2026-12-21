@@ -19,12 +19,12 @@ import java.io.File;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.util.Exceptions;
 
 /** User-started foreground service that keeps the HTTP file server alive. */
 public final class HttpFileServerService extends Service {
-    public static final String ACTION_STOP = "io.github.abdurazaaqmohammed.MPManager.HTTP_FILE_SERVER_STOP";
+    public static final String ACTION_STOP = "com.honey.product.HTTP_FILE_SERVER_STOP";
 
     private static final String CHANNEL_ID = "HttpFileServerChannel";
     private static final int NOTIFICATION_ID = 39;

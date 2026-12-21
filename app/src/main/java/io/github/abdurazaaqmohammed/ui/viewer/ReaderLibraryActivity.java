@@ -35,7 +35,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.feature.reader.ReaderFormat;
 import io.github.abdurazaaqmohammed.feature.reader.ReaderLibraryScanner;
 import io.github.abdurazaaqmohammed.feature.reader.ReaderLibraryStore;

@@ -1,7 +1,7 @@
 package io.github.abdurazaaqmohammed.ui.main;
 
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.data.prefs.UiPrefs;
 import io.github.abdurazaaqmohammed.re.apk.KeystoreInspector;
 import io.github.abdurazaaqmohammed.re.apk.SignWrapper;

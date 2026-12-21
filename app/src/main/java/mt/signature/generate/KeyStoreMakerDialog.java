@@ -75,7 +75,7 @@ import io.github.abdurazaaqmohammed.ui.common.util.KeyboardUtil;
 import java.io.File;
 import java.util.concurrent.Future;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.data.prefs.UiPrefs;
 import io.github.abdurazaaqmohammed.util.io.ProgressManager;
 import io.github.abdurazaaqmohammed.util.io.TransferCancelledException;

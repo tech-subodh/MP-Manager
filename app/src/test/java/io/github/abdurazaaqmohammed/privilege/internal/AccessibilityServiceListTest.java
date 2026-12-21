@@ -7,7 +7,7 @@ import org.junit.Test;
 public class AccessibilityServiceListTest {
 
     private static final String TARGET =
-            "io.github.abdurazaaqmohammed.MPManager/io.github.ratul.topactivity.services.AccessibilityMonitoringService";
+            "com.honey.product/io.github.ratul.topactivity.services.AccessibilityMonitoringService";
     private static final String OTHER_A = "com.example.one/com.example.one.ScreenReader";
     private static final String OTHER_B = "com.example.two/.TalkBackService";
 

@@ -32,7 +32,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class LocalizedResources extends Resources {
 
-    private static final String APP_PACKAGE = "io.github.abdurazaaqmohammed.MPManager";
+    private static final String APP_PACKAGE = "com.honey.product";
     private static final String NO_KEY = "";
 
     private final Resources base;

@@ -267,7 +267,7 @@ public class ScreenCapture {
         try {
             Intent intent = new Intent(context,
                     Class.forName("io.github.abdurazaaqmohammed.feature.system.ScreenCaptureService"));
-            intent.setAction("io.github.abdurazaaqmohammed.MPManager.action.SCREEN_CAPTURE_START");
+            intent.setAction("com.honey.product.action.SCREEN_CAPTURE_START");
             if (Build.VERSION.SDK_INT >= 26) {
                 context.startForegroundService(intent);
             } else {
@@ -281,7 +281,7 @@ public class ScreenCapture {
         try {
             Intent intent = new Intent(context,
                     Class.forName("io.github.abdurazaaqmohammed.feature.system.ScreenCaptureService"));
-            intent.setAction("io.github.abdurazaaqmohammed.MPManager.action.SCREEN_CAPTURE_STOP");
+            intent.setAction("com.honey.product.action.SCREEN_CAPTURE_STOP");
             context.startService(intent);
         } catch (Exception ignored) {
         }

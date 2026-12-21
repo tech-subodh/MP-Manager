@@ -1,7 +1,7 @@
 package io.github.abdurazaaqmohammed.feature.files;
 
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.data.prefs.BottomBarItems;
 import io.github.abdurazaaqmohammed.data.prefs.BottomBarOverflowMode;
 import io.github.abdurazaaqmohammed.data.prefs.PrivilegeChannelPrefs;

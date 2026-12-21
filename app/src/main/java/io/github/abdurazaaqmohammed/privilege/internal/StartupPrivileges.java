@@ -9,7 +9,7 @@ import android.content.SharedPreferences;
 import android.os.Handler;
 import androidx.preference.PreferenceManager;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.data.prefs.PrivilegeChannelPrefs;
 import io.github.abdurazaaqmohammed.privilege.internal.ShizukuShell;
 import io.github.abdurazaaqmohammed.data.prefs.WorkingModePrefs;

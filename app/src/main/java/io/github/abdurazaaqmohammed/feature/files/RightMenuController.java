@@ -37,7 +37,7 @@ import com.google.android.material.textfield.TextInputLayout;
 import io.github.abdurazaaqmohammed.ui.common.util.MarqueeTextHelper;
 import io.github.abdurazaaqmohammed.ui.common.util.ProgressiveEdgeScroller;
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.ui.main.MainFilesArrayAdapter;
 import io.github.abdurazaaqmohammed.ui.main.RightMenuAdapter;
 import io.github.codehasan.colorpicker.extensions.Extensions;

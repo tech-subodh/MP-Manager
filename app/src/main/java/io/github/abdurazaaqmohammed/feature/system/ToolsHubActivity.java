@@ -47,7 +47,7 @@ import java.util.Locale;
 
 import androidx.preference.PreferenceManager;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.ui.common.util.UiButtons;
 import io.github.abdurazaaqmohammed.ui.common.util.ThemeDialogs;
 import io.github.abdurazaaqmohammed.ui.main.SidebarAdapter;

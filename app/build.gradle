@@ -20,7 +20,7 @@ android {
         abortOnError = false
     }
     defaultConfig {
-        applicationId "io.github.abdurazaaqmohammed.MPManager"
+        applicationId "com.honey.product"
         minSdk 23
         targetSdk 37
         multiDexEnabled true
@@ -102,7 +102,7 @@ android {
         targetCompatibility JavaVersion.VERSION_17
         coreLibraryDesugaringEnabled true
     }
-    namespace 'io.github.abdurazaaqmohammed.MPManager'
+    namespace 'com.honey.product'
 
     buildFeatures {
         aidl true

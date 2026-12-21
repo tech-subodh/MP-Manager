@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.re.cfg.CfgGraph;
 /**
  * Read-only control-flow graph canvas. Nodes are laid out in layers; edges use

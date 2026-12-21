@@ -34,12 +34,12 @@ public class PathGuardsSymlinkTest {
     @Test
     public void posixDirectoriesRespectAppRootAndShizukuWritePrivileges() {
         assertTrue(PathGuards.isPosixSymlinkFilesystemPath("/data/local/tmp"));
-        assertTrue(PathGuards.isPosixSymlinkFilesystemPath("/data/user/0/io.github.abdurazaaqmohammed.MPManager/files"));
+        assertTrue(PathGuards.isPosixSymlinkFilesystemPath("/data/user/0/com.honey.product/files"));
         assertTrue(PathGuards.isPosixSymlinkFilesystemPath("/data/adb/modules"));
 
         // App-private writable path allowed without Root or Shizuku
         assertTrue(PathGuards.canCreateSymlinkInPath(
-                "/data/user/0/io.github.abdurazaaqmohammed.MPManager/files",
+                "/data/user/0/com.honey.product/files",
                 true, false, false));
 
         // System/root paths blocked without Root even if Shizuku is granted

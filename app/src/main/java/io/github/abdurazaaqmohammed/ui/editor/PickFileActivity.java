@@ -15,8 +15,8 @@ import androidx.annotation.Nullable;
 import java.io.File;
 import java.util.ArrayList;
 
-import io.github.abdurazaaqmohammed.MPManager.BuildConfig;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.BuildConfig;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
 
 /**

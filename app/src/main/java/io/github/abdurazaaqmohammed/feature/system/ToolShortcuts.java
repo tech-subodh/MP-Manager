@@ -9,7 +9,7 @@ import android.os.Build;
 
 import androidx.annotation.StringRes;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.plugins.packs.PackDescriptor;
 import io.github.abdurazaaqmohammed.ui.common.components.MpFeedback;
 

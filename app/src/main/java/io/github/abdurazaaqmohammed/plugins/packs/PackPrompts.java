@@ -144,7 +144,7 @@ public final class PackPrompts {
     private static void startDownload(Activity activity, PackDescriptor pack, Runnable onInstalled, View action) {
         if (!pack.supportsDevice()) {
             MpFeedback.show(activity, activity.getString(
-                    io.github.abdurazaaqmohammed.MPManager.R.string.tools_hub_min_sdk, pack.minSdk()), null);
+                    com.honey.product.R.string.tools_hub_min_sdk, pack.minSdk()), null);
             return;
         }
         if (!pack.hasChecksum()) {

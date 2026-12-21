@@ -13,7 +13,7 @@ import android.os.Build;
 import android.os.IBinder;
 import androidx.core.app.NotificationCompat;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.util.misc.ForegroundServices;
 
 public class FtpForegroundService extends Service {
@@ -31,11 +31,11 @@ public class FtpForegroundService extends Service {
         Intent stopIntent = new Intent(this, StopReceiver.class);
         PendingIntent stopPendingIntent = PendingIntent.getBroadcast(this, 0, stopIntent, PendingIntent.FLAG_IMMUTABLE);
 
-        String ip = intent.getStringExtra("io.github.abdurazaaqmohammed.MPManager.ip");
+        String ip = intent.getStringExtra("com.honey.product.ip");
         if (ip == null) ip = "";
 
         Intent copyIntent = new Intent(this, CopyReceiver.class);
-        copyIntent.putExtra("io.github.abdurazaaqmohammed.MPManager.ip", ip);
+        copyIntent.putExtra("com.honey.product.ip", ip);
         PendingIntent copyPendingIntent = PendingIntent.getBroadcast(this, 1, copyIntent, PendingIntent.FLAG_IMMUTABLE);
 
 

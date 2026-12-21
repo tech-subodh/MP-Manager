@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-19  
 **Status:** In Review  
-**Target Project:** MP-Manager (`io.github.abdurazaaqmohammed.MPManager`)  
+**Target Project:** MP-Manager (`com.honey.product`)
 **Target Platforms:** Android 8.0+ (API 26 to API 37 / Android 16), Rooted & Non-Rooted Devices  
 
 ---

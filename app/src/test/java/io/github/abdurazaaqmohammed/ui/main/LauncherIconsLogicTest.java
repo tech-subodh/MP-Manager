@@ -191,9 +191,9 @@ public class LauncherIconsLogicTest {
         // EditorTasks matches task baseIntent components; a launcher-tapped
         // task records the alias, not MainActivity.
         assertTrue(LauncherIcons.isLauncherAliasClassName(
-                "io.github.abdurazaaqmohammed.MPManager.LauncherDefault"));
+                "com.honey.product.LauncherDefault"));
         assertTrue(LauncherIcons.isLauncherAliasClassName(
-                "io.github.abdurazaaqmohammed.MPManager.editorregression.LauncherMono"));
+                "com.honey.product.editorregression.LauncherMono"));
         assertFalse("MainActivity itself is not an alias",
                 LauncherIcons.isLauncherAliasClassName(
                         "io.github.abdurazaaqmohammed.ui.main.MainActivity"));

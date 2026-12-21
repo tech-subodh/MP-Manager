@@ -1,6 +1,6 @@
 package io.github.abdurazaaqmohammed.ui.main;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.data.prefs.FolderPins;
 import io.github.abdurazaaqmohammed.data.prefs.ListPrefs;
 import io.github.abdurazaaqmohammed.domain.files.FileTypes;
@@ -1907,7 +1907,7 @@ final View.OnClickListener originalClickListener;
                                     if (plainFiles.size() == 1) {
                                         File only = plainFiles.get(0);
                                         fileOpener.withReadableCopy(only, readable -> {
-                                            Uri uri = FileProvider.getUriForFile(context, "io.github.abdurazaaqmohammed.MPManager.provider", readable);
+                                            Uri uri = FileProvider.getUriForFile(context, context.getPackageName() + ".provider", readable);
                                             String shareMime = MimeUtil.getMimeTypeForAction(context, readable);
                                             context.startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND)
                                                     .setType(shareMime != null ? shareMime : "application/octet-stream")
@@ -1920,7 +1920,7 @@ final View.OnClickListener originalClickListener;
                                         for (File sf : plainFiles) {
                                             fileOpener.withReadableCopy(sf, readable -> {
                                                 try {
-                                                    Uri uri = FileProvider.getUriForFile(context, "io.github.abdurazaaqmohammed.MPManager.provider", readable);
+                                                    Uri uri = FileProvider.getUriForFile(context, context.getPackageName() + ".provider", readable);
                                                     uris.add(uri);
                                                 } catch (Exception ignored) {
                                                 }
@@ -1940,7 +1940,7 @@ final View.OnClickListener originalClickListener;
                             } else if (file != null && file.isDirectory()) {
                                 fileOpener.shareFolderAsZip(file);
                             } else fileOpener.withReadableCopy(file, readable -> {
-                                Uri uri = FileProvider.getUriForFile(context, "io.github.abdurazaaqmohammed.MPManager.provider", readable);
+                                Uri uri = FileProvider.getUriForFile(context, context.getPackageName() + ".provider", readable);
                                 String shareMime = MimeUtil.getMimeTypeForAction(context, readable);
                                 context.startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType(shareMime != null ? shareMime : "application/octet-stream").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Share " + fileName));
                             });

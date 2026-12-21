@@ -225,7 +225,7 @@ def main():
     text = "\n".join((JAVA / PKG / source).read_text(encoding="utf-8") for source in SOURCES)
     strings = sorted(set(re.findall(r"(?<!android\.)R\.string\.(\w+)", text)))
     attrs = sorted(set(re.findall(r"com\.google\.android\.material\.R\.attr\.(\w+)", text)))
-    STUBS[PKG + "MPManager/R.java"] = "package io.github.abdurazaaqmohammed.MPManager; public class R { public static class string { " + " ".join(f"public static final int {s}={i+1};" for i, s in enumerate(strings)) + " } }"
+    STUBS[PKG + "MPManager/R.java"] = "package com.honey.product; public class R { public static class string { " + " ".join(f"public static final int {s}={i+1};" for i, s in enumerate(strings)) + " } }"
     STUBS["com/google/android/material/R.java"] = "package com.google.android.material; public class R { public static class attr { " + " ".join(f"public static final int {s}={i+1};" for i, s in enumerate(attrs)) + " } }"
     STUBS["android/R.java"] = "package android; public class R { public static class string { public static final int ok=1,cancel=2; } public static class drawable { public static final int ic_dialog_alert=1; } }"
     STUBS["SafetyLifecycleHarness.java"] = HARNESS

@@ -23,7 +23,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.ui.main.DialogAdapter;
 import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
 

@@ -39,7 +39,7 @@ import java.io.File;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.data.prefs.MinimizedEditors;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;
@@ -363,8 +363,8 @@ public class HtmlViewerActivity extends BaseActivity {
 
     private void openExternally() {
         try {
-            Uri uri = FileProvider.getUriForFile(this,
-                    "io.github.abdurazaaqmohammed.MPManager.provider", file);
+                Uri uri = FileProvider.getUriForFile(this,
+                    getPackageName() + ".provider", file);
             openInExternalApp(uri);
         } catch (Exception e) {
             new ErrorUtil(this).showError(e);

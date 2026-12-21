@@ -43,7 +43,7 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.re.NativeReFiles;
 import io.github.abdurazaaqmohammed.re.NativeReLibraries;
 import io.github.abdurazaaqmohammed.re.cfg.CfgGraph;

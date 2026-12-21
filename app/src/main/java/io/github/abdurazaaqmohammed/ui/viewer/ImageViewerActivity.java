@@ -67,7 +67,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.Future;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.util.io.FileUtils;
 import io.github.abdurazaaqmohammed.utils.JpegtranJni;
 import io.github.abdurazaaqmohammed.privilege.api.PrivilegeManager;
@@ -775,7 +775,7 @@ public class ImageViewerActivity extends BaseActivity {
 
     private Uri getFileUri(String path) {
         return FileProvider.getUriForFile(this,
-                "io.github.abdurazaaqmohammed.MPManager.provider", new File(path));
+                getPackageName() + ".provider", new File(path));
     }
 
     private void shareOrOpenImages(String action, String title, List<Integer> positions) {

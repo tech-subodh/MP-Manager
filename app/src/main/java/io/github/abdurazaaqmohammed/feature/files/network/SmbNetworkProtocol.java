@@ -5,7 +5,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Locale;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 
 /** SMB2/3 share: {@code smb://host/share} with optional port and domain. */
 final class SmbNetworkProtocol implements NetworkProtocol {

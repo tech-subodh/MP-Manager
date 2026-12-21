@@ -32,7 +32,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.feature.sqlite.SqliteEditor.IndexColumn;
 import io.github.abdurazaaqmohammed.feature.sqlite.SqliteEditor.IndexInfo;
 import io.github.abdurazaaqmohammed.feature.sqlite.SqliteEditor.SchemaObject;

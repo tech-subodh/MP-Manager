@@ -35,7 +35,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 
 /**
  * SQLite BLOB editor (§8.159, #162 blob residue): shared BaseDialog

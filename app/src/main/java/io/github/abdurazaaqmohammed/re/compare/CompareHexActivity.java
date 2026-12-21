@@ -38,7 +38,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.Future;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.re.diff.FileHexSource;
 import io.github.abdurazaaqmohammed.re.diff.HexDiffEngine;
 import io.github.abdurazaaqmohammed.re.diff.HexSource;

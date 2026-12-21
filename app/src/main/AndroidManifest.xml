@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:installLocation="preferExternal"
-    package="io.github.abdurazaaqmohammed.MPManager">
+    package="com.honey.product">
     <uses-sdk tools:overrideLibrary="com.rosan.dhizuku.api, io.github.rosemoe.sora.langs.java, androidx.window, androidx.window.core, rikka.shizuku.provider, rikka.shizuku.api, rikka.shizuku.shared, rikka.shizuku.aidl" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
@@ -50,29 +50,29 @@
     <!-- External plugin discovery (out-of-process plugins expose these actions). -->
     <queries>
         <intent>
-            <action android:name="io.github.abdurazaaqmohammed.MPManager.action.SIDEBAR_OPEN" />
+            <action android:name="com.honey.product.action.SIDEBAR_OPEN" />
         </intent>
         <intent>
-            <action android:name="io.github.abdurazaaqmohammed.MPManager.action.SETTING_CONFIG" />
+            <action android:name="com.honey.product.action.SETTING_CONFIG" />
         </intent>
         <intent>
-            <action android:name="io.github.abdurazaaqmohammed.MPManager.action.FILE_MENU" />
+            <action android:name="com.honey.product.action.FILE_MENU" />
         </intent>
         <intent>
-            <action android:name="io.github.abdurazaaqmohammed.MPManager.action.EDITOR_ACTION" />
+            <action android:name="com.honey.product.action.EDITOR_ACTION" />
         </intent>
         <intent>
-            <action android:name="io.github.abdurazaaqmohammed.MPManager.action.APK_ACTION" />
+            <action android:name="com.honey.product.action.APK_ACTION" />
         </intent>
         <intent>
-            <action android:name="io.github.abdurazaaqmohammed.MPManager.action.HOOK" />
+            <action android:name="com.honey.product.action.HOOK" />
         </intent>
         <intent>
-            <action android:name="io.github.abdurazaaqmohammed.MPManager.action.EVENT" />
+            <action android:name="com.honey.product.action.EVENT" />
         </intent>
         <!-- Theme providers (fixed content://<authority>/theme row contract). -->
         <intent>
-            <action android:name="io.github.abdurazaaqmohammed.MPManager.action.THEME" />
+            <action android:name="com.honey.product.action.THEME" />
             <category android:name="android.intent.category.DEFAULT" />
         </intent>
     </queries>
@@ -109,7 +109,7 @@
             one alias stays enabled at all times (enable target first, then
             disable the rest, rolling back on failure). Alias names are
             RELATIVE: they resolve against the manifest package attribute
-            (io.github.abdurazaaqmohammed.MPManager), which differs from the
+            (com.honey.product), which differs from the
             runtime applicationId in the .editorregression debug build, so
             LauncherIcons resolves the full alias class names from
             PackageManager instead of guessing from the applicationId.
@@ -325,7 +325,7 @@
             android:name="io.github.abdurazaaqmohammed.feature.system.WifiManagerActivity"
             android:exported="true">
             <intent-filter>
-                <action android:name="io.github.abdurazaaqmohammed.MPManager.APPLY_DNS_PROFILE" />
+                <action android:name="com.honey.product.APPLY_DNS_PROFILE" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
@@ -357,7 +357,7 @@
             android:theme="@style/Theme.Material3.DayNight.NoActionBar"
             android:name="io.github.abdurazaaqmohammed.feature.system.LogcatActivity"
             android:label="@string/sidebar_logcat"
-            android:taskAffinity="io.github.abdurazaaqmohammed.MPManager.logcat"
+            android:taskAffinity="com.honey.product.logcat"
             android:exported="false">
         </activity>
         <activity

@@ -76,7 +76,7 @@ public class UpdateUtilDialogsInstrumentedTest {
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
                                 | Intent.FLAG_ACTIVITY_CLEAR_TASK));
         instrumentation.waitForIdleSync();
-        pollUntil(() -> host.findViewById(io.github.abdurazaaqmohammed.MPManager.R.id.bottomBar) != null,
+        pollUntil(() -> host.findViewById(com.honey.product.R.id.bottomBar) != null,
                 "Bottom bar present");
     }
 

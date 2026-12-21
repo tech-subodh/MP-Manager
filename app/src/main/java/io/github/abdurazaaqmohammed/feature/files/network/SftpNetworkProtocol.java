@@ -6,7 +6,7 @@ import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 
 /** SFTP over SSH: {@code sftp://host[:port]} with password or private-key auth. */
 final class SftpNetworkProtocol implements NetworkProtocol {

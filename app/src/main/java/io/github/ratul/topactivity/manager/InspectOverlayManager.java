@@ -36,7 +36,7 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.ratul.topactivity.App;
 import io.github.ratul.topactivity.analysis.UiBounds;
 import io.github.ratul.topactivity.analysis.UiHitTester;

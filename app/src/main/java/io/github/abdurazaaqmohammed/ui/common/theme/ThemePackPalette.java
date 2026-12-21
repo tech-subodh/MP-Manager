@@ -11,7 +11,7 @@ import java.util.Map;
 
 import com.google.android.material.color.ThemePackColorLoaderBridge;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.i18n.LocalizedResources;
 
 /** Owns one host-generated exact-color loader per Resources (Android 11+). */

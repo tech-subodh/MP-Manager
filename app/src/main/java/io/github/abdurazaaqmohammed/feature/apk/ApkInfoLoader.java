@@ -9,7 +9,7 @@ import android.os.SystemClock;
 import android.text.TextUtils;
 import android.util.Log;
 
-import io.github.abdurazaaqmohammed.MPManager.BuildConfig;
+import com.honey.product.BuildConfig;
 import io.github.abdurazaaqmohammed.feature.apk.flutter.FlutterDetector;
 import io.github.abdurazaaqmohammed.util.archive.ZipCompat;
 import io.github.abdurazaaqmohammed.utils.CertUtil;

@@ -1,6 +1,6 @@
 package io.github.abdurazaaqmohammed.feature.system;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.privilege.api.PrivilegeManager;
 import io.github.abdurazaaqmohammed.re.apk.frida.FridaConfig;
 import io.github.abdurazaaqmohammed.re.apk.frida.FridaGadgetPatcher;

@@ -27,7 +27,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
-import io.github.abdurazaaqmohammed.MPManager.BuildConfig;
+import com.honey.product.BuildConfig;
 import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
 
 /**

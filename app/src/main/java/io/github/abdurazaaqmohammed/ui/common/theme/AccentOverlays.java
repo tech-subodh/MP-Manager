@@ -1,6 +1,6 @@
 package io.github.abdurazaaqmohammed.ui.common.theme;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 
 /**
  * Direct references to the static Material 3 accent themes so resource

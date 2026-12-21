@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.ratul.topactivity.analysis.UiAction;
 import io.github.ratul.topactivity.analysis.UiActions;
 import io.github.ratul.topactivity.analysis.UiBounds;

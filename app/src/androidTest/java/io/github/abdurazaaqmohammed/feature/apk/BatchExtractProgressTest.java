@@ -192,8 +192,8 @@ public class BatchExtractProgressTest {
 
     private static boolean hasProgressContainer(android.view.View root) {
         if (root.getVisibility() != View.VISIBLE) return false;
-        if (root.findViewById(io.github.abdurazaaqmohammed.MPManager.R.id.progressBar) != null
-                && root.findViewById(io.github.abdurazaaqmohammed.MPManager.R.id.hideButton) != null) {
+        if (root.findViewById(com.honey.product.R.id.progressBar) != null
+                && root.findViewById(com.honey.product.R.id.hideButton) != null) {
             return true;
         }
         if (root instanceof android.view.ViewGroup) {

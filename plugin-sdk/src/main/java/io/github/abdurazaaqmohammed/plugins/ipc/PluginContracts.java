@@ -26,7 +26,7 @@ public final class PluginContracts {
 
     /** Open a plugin screen from the sidebar. Extras: EXTRA_PLUGIN_ID. */
     public static final String ACTION_SIDEBAR_OPEN =
-            "io.github.abdurazaaqmohammed.MPManager.action.SIDEBAR_OPEN";
+            "com.honey.product.action.SIDEBAR_OPEN";
 
     /**
      * Configure a setting. Host starts for result; plugin returns
@@ -34,7 +34,7 @@ public final class PluginContracts {
      * EXTRA_KEY, EXTRA_VALUE (current).
      */
     public static final String ACTION_SETTING_CONFIG =
-            "io.github.abdurazaaqmohammed.MPManager.action.SETTING_CONFIG";
+            "com.honey.product.action.SETTING_CONFIG";
 
     /**
      * Run a file action. Files arrive as content URIs (ClipData + data URI,
@@ -42,7 +42,7 @@ public final class PluginContracts {
      * Plugin returns EXTRA_MESSAGE and optionally EXTRA_OUTPUT_URI.
      */
     public static final String ACTION_FILE_MENU =
-            "io.github.abdurazaaqmohammed.MPManager.action.FILE_MENU";
+            "com.honey.product.action.FILE_MENU";
 
     /**
      * Transform editor text. Host sends EXTRA_SELECTED_TEXT (+ truncated
@@ -50,7 +50,7 @@ public final class PluginContracts {
      * EXTRA_SET_FULL_TEXT (+ EXTRA_NEW_SELECTION).
      */
     public static final String ACTION_EDITOR =
-            "io.github.abdurazaaqmohammed.MPManager.action.EDITOR_ACTION";
+            "com.honey.product.action.EDITOR_ACTION";
 
     /**
      * Act on an APK. Host sends a staged copy URI (read+write grant) +
@@ -59,7 +59,7 @@ public final class PluginContracts {
      * optionally EXTRA_OUTPUT_NAME (suggested file name for the result).
      */
     public static final String ACTION_APK =
-            "io.github.abdurazaaqmohammed.MPManager.action.APK_ACTION";
+            "com.honey.product.action.APK_ACTION";
 
     /**
      * Invoke one declared hook. Host starts the hook activity for result
@@ -69,7 +69,7 @@ public final class PluginContracts {
      * hook-specific result extras). Declared ids live in META_HOOKS.
      */
     public static final String ACTION_HOOK =
-            "io.github.abdurazaaqmohammed.MPManager.action.HOOK";
+            "com.honey.product.action.HOOK";
 
     /**
      * Broadcast event. Host sends an explicit broadcast to the plugin's
@@ -78,29 +78,29 @@ public final class PluginContracts {
      * file contents, no URI grants).
      */
     public static final String ACTION_EVENT =
-            "io.github.abdurazaaqmohammed.MPManager.action.EVENT";
+            "com.honey.product.action.EVENT";
 
     // ---------- plugin manifest meta-data ----------
 
     /** Stable namespaced id, e.g. "mypack.hash". */
     public static final String META_PLUGIN_ID =
-            "io.github.abdurazaaqmohammed.MPManager.PLUGIN_ID";
+            "com.honey.product.PLUGIN_ID";
 
     /** Comma-separated mime list for file actions, e.g. "text/*,application/zip". Empty = all. */
     public static final String META_FILE_MIME =
-            "io.github.abdurazaaqmohammed.MPManager.FILE_MIME";
+            "com.honey.product.FILE_MIME";
 
     /** Regex matched against the file name for file actions. Empty = all. */
     public static final String META_FILE_PATTERN =
-            "io.github.abdurazaaqmohammed.MPManager.FILE_PATTERN";
+            "com.honey.product.FILE_PATTERN";
 
     /** Display title override (sidebar entries). Empty = activity label. */
     public static final String META_TITLE =
-            "io.github.abdurazaaqmohammed.MPManager.TITLE";
+            "com.honey.product.TITLE";
 
     /** Setting pref key for setting entries. Empty = plugin id. */
     public static final String META_SETTING_KEY =
-            "io.github.abdurazaaqmohammed.MPManager.SETTING_KEY";
+            "com.honey.product.SETTING_KEY";
 
     /**
      * Comma-separated APK-action options for the host material options dialog.
@@ -109,20 +109,20 @@ public final class PluginContracts {
      * via the "method" extra.
      */
     public static final String META_APK_CHOICES =
-            "io.github.abdurazaaqmohammed.MPManager.APK_CHOICES";
+            "com.honey.product.APK_CHOICES";
 
     /**
      * Whether the host should show an "Auto sign" checkbox. "1" = yes.
      */
     public static final String META_APK_AUTO_SIGN =
-            "io.github.abdurazaaqmohammed.MPManager.APK_AUTO_SIGN";
+            "com.honey.product.APK_AUTO_SIGN";
 
     /**
      * Setting entry type: "boolean" (host persists EXTRA_VALUE) or "action"
      * (tap opens the config screen, nothing persisted). Default "boolean".
      */
     public static final String META_SETTING_TYPE =
-            "io.github.abdurazaaqmohammed.MPManager.SETTING_TYPE";
+            "com.honey.product.SETTING_TYPE";
 
     /**
      * Comma-separated stable hook ids served by the hook activity, e.g.
@@ -130,13 +130,13 @@ public final class PluginContracts {
      * host; at most 32 entries and 2048 characters (see PluginRequests).
      */
     public static final String META_HOOKS =
-            "io.github.abdurazaaqmohammed.MPManager.HOOKS";
+            "com.honey.product.HOOKS";
 
     /**
      * Declared wire contract version. Absent = 1; the host accepts 1.
      */
     public static final String META_CONTRACT_VERSION =
-            "io.github.abdurazaaqmohammed.MPManager.CONTRACT_VERSION";
+            "com.honey.product.CONTRACT_VERSION";
 
     // ---------- wire version ----------
 
@@ -146,74 +146,74 @@ public final class PluginContracts {
     // ---------- extras ----------
 
     public static final String EXTRA_PLUGIN_ID =
-            "io.github.abdurazaaqmohammed.MPManager.extra.PLUGIN_ID";
+            "com.honey.product.extra.PLUGIN_ID";
 
     /** Setting key being configured (SETTING_CONFIG in). */
     public static final String EXTRA_KEY =
-            "io.github.abdurazaaqmohammed.MPManager.extra.KEY";
+            "com.honey.product.extra.KEY";
 
     /** Current/new setting value: boolean or String (SETTING_CONFIG). */
     public static final String EXTRA_VALUE =
-            "io.github.abdurazaaqmohammed.MPManager.extra.VALUE";
+            "com.honey.product.extra.VALUE";
 
     /** Display names of the shared files (FILE_MENU in). */
     public static final String EXTRA_FILE_NAMES =
-            "io.github.abdurazaaqmohammed.MPManager.extra.FILE_NAMES";
+            "com.honey.product.extra.FILE_NAMES";
 
     /** Mime type of the shared file(s) (FILE_MENU in). */
     public static final String EXTRA_MIME =
-            "io.github.abdurazaaqmohammed.MPManager.extra.MIME";
+            "com.honey.product.extra.MIME";
 
     /** Editor selection, "" when empty (EDITOR in). */
     public static final String EXTRA_SELECTED_TEXT =
-            "io.github.abdurazaaqmohammed.MPManager.extra.SELECTED_TEXT";
+            "com.honey.product.extra.SELECTED_TEXT";
 
     /** Truncated full document, "" when too large (EDITOR in). */
     public static final String EXTRA_FULL_TEXT =
-            "io.github.abdurazaaqmohammed.MPManager.extra.FULL_TEXT";
+            "com.honey.product.extra.FULL_TEXT";
 
     /** Replacement for the selection (EDITOR out). */
     public static final String EXTRA_REPLACE_SELECTION =
-            "io.github.abdurazaaqmohammed.MPManager.extra.REPLACE_SELECTION";
+            "com.honey.product.extra.REPLACE_SELECTION";
 
     /** Replacement for the whole document (EDITOR out). */
     public static final String EXTRA_SET_FULL_TEXT =
-            "io.github.abdurazaaqmohammed.MPManager.extra.SET_FULL_TEXT";
+            "com.honey.product.extra.SET_FULL_TEXT";
 
     /** APK display name (APK in). */
     public static final String EXTRA_APK_NAME =
-            "io.github.abdurazaaqmohammed.MPManager.extra.APK_NAME";
+            "com.honey.product.extra.APK_NAME";
 
     /** Short human-readable result message (FILE_MENU / APK / hooks out). */
     public static final String EXTRA_MESSAGE =
-            "io.github.abdurazaaqmohammed.MPManager.extra.MESSAGE";
+            "com.honey.product.extra.MESSAGE";
 
     /** Output file URI produced by the plugin (FILE_MENU out). */
     public static final String EXTRA_OUTPUT_URI =
-            "io.github.abdurazaaqmohammed.MPManager.extra.OUTPUT_URI";
+            "com.honey.product.extra.OUTPUT_URI";
 
     /** Suggested file name for the plugin's result (APK out). */
     public static final String EXTRA_OUTPUT_NAME =
-            "io.github.abdurazaaqmohammed.MPManager.extra.OUTPUT_NAME";
+            "com.honey.product.extra.OUTPUT_NAME";
 
     /** int contract version the host attaches to every invocation (host in). */
     public static final String EXTRA_CONTRACT_VERSION =
-            "io.github.abdurazaaqmohammed.MPManager.extra.CONTRACT_VERSION";
+            "com.honey.product.extra.CONTRACT_VERSION";
 
     /** Host package name (host in). */
     public static final String EXTRA_HOST_PACKAGE =
-            "io.github.abdurazaaqmohammed.MPManager.extra.HOST_PACKAGE";
+            "com.honey.product.extra.HOST_PACKAGE";
 
     /** String[] of stable hook ids the host currently supports (host in). */
     public static final String EXTRA_HOST_HOOKS =
-            "io.github.abdurazaaqmohammed.MPManager.extra.HOST_HOOKS";
+            "com.honey.product.extra.HOST_HOOKS";
 
     /**
      * Stable hook id (ACTION_HOOK invocations) or stable event id
      * (ACTION_EVENT broadcasts) (host in).
      */
     public static final String EXTRA_HOOK_ID =
-            "io.github.abdurazaaqmohammed.MPManager.extra.HOOK_ID";
+            "com.honey.product.extra.HOOK_ID";
 
     /**
      * Bundle of primitive key -> primitive value entries (e.g.
@@ -222,30 +222,30 @@ public final class PluginContracts {
      * URI grants.
      */
     public static final String EXTRA_HOOK_PAYLOAD =
-            "io.github.abdurazaaqmohammed.MPManager.extra.HOOK_PAYLOAD";
+            "com.honey.product.extra.HOOK_PAYLOAD";
 
     /** Theme id currently applied by the host (host in). */
     public static final String EXTRA_THEME_ID =
-            "io.github.abdurazaaqmohammed.MPManager.extra.THEME_ID";
+            "com.honey.product.extra.THEME_ID";
 
     /** int accent color of the current host theme (host in). */
     public static final String EXTRA_THEME_ACCENT =
-            "io.github.abdurazaaqmohammed.MPManager.extra.THEME_ACCENT";
+            "com.honey.product.extra.THEME_ACCENT";
 
     /** boolean dark flag of the current host theme (host in). */
     public static final String EXTRA_THEME_DARK =
-            "io.github.abdurazaaqmohammed.MPManager.extra.THEME_DARK";
+            "com.honey.product.extra.THEME_DARK";
 
     /**
      * Bundle of allowlisted palette name -> int color primitives only
      * (host in). See PluginTheme.PALETTE_KEYS.
      */
     public static final String EXTRA_THEME_PALETTE =
-            "io.github.abdurazaaqmohammed.MPManager.extra.THEME_PALETTE";
+            "com.honey.product.extra.THEME_PALETTE";
 
     /** Plugin -> host request: apply the theme with this id. */
     public static final String EXTRA_APPLY_THEME_ID =
-            "io.github.abdurazaaqmohammed.MPManager.extra.APPLY_THEME_ID";
+            "com.honey.product.extra.APPLY_THEME_ID";
 
     // ---------- stable hooks (host allowlist) ----------
 

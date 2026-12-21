@@ -513,7 +513,7 @@ def andResGuardEnabled = providers.gradleProperty('mp.andResGuard')
         .getOrElse(false)
 def andResGuardToolDir = new File(repoRoot, 'tools/andresguard')
 def andResGuardCommonsIo = 'commons-io:commons-io:2.11.0'
-def andResGuardWhitelist = 'io.github.abdurazaaqmohammed.MPManager.R.drawable.*'
+def andResGuardWhitelist = 'com.honey.product.R.drawable.*'
 
 def compileAndResGuard = null
 if (andResGuardEnabled) {

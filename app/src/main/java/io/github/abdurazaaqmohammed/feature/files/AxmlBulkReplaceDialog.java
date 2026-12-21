@@ -20,7 +20,7 @@ import com.google.android.material.textfield.TextInputLayout;
 import java.io.File;
 import java.util.regex.PatternSyntaxException;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.domain.files.ZipEntryInfo;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;
 import io.github.abdurazaaqmohammed.ui.common.components.MpFields;

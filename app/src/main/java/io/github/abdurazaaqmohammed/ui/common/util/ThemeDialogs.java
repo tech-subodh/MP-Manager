@@ -54,7 +54,7 @@ public final class ThemeDialogs {
         }
         final int[] selected = {checked};
         DialogUtil.showHorizontal(BaseDialog.builder(context)
-                .setTitle(io.github.abdurazaaqmohammed.MPManager.R.string.theme)
+                .setTitle(com.honey.product.R.string.theme)
                 .setSingleChoiceItems(names, checked, (d, which) -> selected[0] = which)
                 .setPositiveButton(R.string.ok, (d, which) -> {
                     io.github.abdurazaaqmohammed.plugins.themes.ThemePacks.deactivate(context);
@@ -184,10 +184,10 @@ public final class ThemeDialogs {
                 String text;
                 if (isFollow) {
                     text = themed.getString(
-                            io.github.abdurazaaqmohammed.MPManager.R.string.accent_follow_system);
+                            com.honey.product.R.string.accent_follow_system);
                 } else if (isCustom) {
                     text = themed.getString(
-                            io.github.abdurazaaqmohammed.MPManager.R.string.accent_custom);
+                            com.honey.product.R.string.accent_custom);
                 } else {
                     text = ThemeRegistry.accentPresetLabel(themed, presets[position][0]);
                 }
@@ -207,7 +207,7 @@ public final class ThemeDialogs {
         });
 
         dialogHolder[0] = DialogUtil.showHorizontal(builder
-                .setTitle(io.github.abdurazaaqmohammed.MPManager.R.string.accent_color)
+                .setTitle(com.honey.product.R.string.accent_color)
                 .setView(grid));
     }
 
@@ -291,7 +291,7 @@ public final class ThemeDialogs {
         wheel.setColor(initial);
 
         DialogUtil.showHorizontal(builder
-                .setTitle(io.github.abdurazaaqmohammed.MPManager.R.string.custom_color)
+                .setTitle(com.honey.product.R.string.custom_color)
                 .setView(root)
                 .setPositiveButton(R.string.ok, (d, w) -> {
                     int color = chosen[0] | 0xFF000000;

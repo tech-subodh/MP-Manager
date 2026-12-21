@@ -43,7 +43,7 @@ import app.rive.runtime.kotlin.core.Direction;
 import app.rive.runtime.kotlin.core.Fit;
 import app.rive.runtime.kotlin.core.Loop;
 import app.rive.runtime.kotlin.core.Rive;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.feature.rive.RiveRuntime;
 import io.github.abdurazaaqmohammed.feature.rive.RiveRuntimeFiles;
 import io.github.abdurazaaqmohammed.feature.rive.RiveRuntimeLibs;

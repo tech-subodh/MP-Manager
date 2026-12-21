@@ -55,7 +55,7 @@ import java.security.Security;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.zip.ZipFile;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import com.google.android.material.color.MaterialColors;
 
 import io.github.abdurazaaqmohammed.data.prefs.UiPrefs;

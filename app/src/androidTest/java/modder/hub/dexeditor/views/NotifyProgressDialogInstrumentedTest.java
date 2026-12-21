@@ -135,18 +135,18 @@ public class NotifyProgressDialogInstrumentedTest {
         assertNotNull("ProgressManager determinate dialog shown", progressDialog);
         pollUntil(() -> {
             TextView title = progressDialog.findViewById(
-                    io.github.abdurazaaqmohammed.MPManager.R.id.dialogTitle);
+                    com.honey.product.R.id.dialogTitle);
             return title != null && "Working on it".contentEquals(title.getText());
         }, "Progress title applied");
         instrumentation.runOnMainSync(() -> {
             assertAppFont(progressDialog.findViewById(
-                    io.github.abdurazaaqmohammed.MPManager.R.id.operationLabel), "progress op");
+                    com.honey.product.R.id.operationLabel), "progress op");
             assertAppFont(progressDialog.findViewById(
-                    io.github.abdurazaaqmohammed.MPManager.R.id.dialogTitle), "progress title");
+                    com.honey.product.R.id.dialogTitle), "progress title");
             View cancelBtn = progressDialog.findViewById(
-                    io.github.abdurazaaqmohammed.MPManager.R.id.cancelButton);
+                    com.honey.product.R.id.cancelButton);
             View pauseBtn = progressDialog.findViewById(
-                    io.github.abdurazaaqmohammed.MPManager.R.id.pauseButton);
+                    com.honey.product.R.id.pauseButton);
             assertEquals("Cancel button visible in CANCEL_ONLY", View.VISIBLE, cancelBtn.getVisibility());
             assertEquals("Pause button hidden in CANCEL_ONLY", View.GONE, pauseBtn.getVisibility());
         });
@@ -166,16 +166,16 @@ public class NotifyProgressDialogInstrumentedTest {
         assertNotNull("ProgressManager non-cancellable dialog shown", ncDialog);
         pollUntil(() -> {
             TextView title = ncDialog.findViewById(
-                    io.github.abdurazaaqmohammed.MPManager.R.id.dialogTitle);
+                    com.honey.product.R.id.dialogTitle);
             return title != null && "Please wait".contentEquals(title.getText());
         }, "Non-cancellable title applied");
         instrumentation.runOnMainSync(() -> {
             assertAppFont(ncDialog.findViewById(
-                    io.github.abdurazaaqmohammed.MPManager.R.id.operationLabel), "non-cancel op");
+                    com.honey.product.R.id.operationLabel), "non-cancel op");
             assertAppFont(ncDialog.findViewById(
-                    io.github.abdurazaaqmohammed.MPManager.R.id.dialogTitle), "non-cancel title");
+                    com.honey.product.R.id.dialogTitle), "non-cancel title");
             View controlRow = ncDialog.findViewById(
-                    io.github.abdurazaaqmohammed.MPManager.R.id.controlRow);
+                    com.honey.product.R.id.controlRow);
             assertEquals("Control row hidden when non-cancellable", View.GONE, controlRow.getVisibility());
             nonCancellable.onFinished();
             nonCancellable.dismiss();

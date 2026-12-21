@@ -84,7 +84,7 @@ $resourceStub = Join-Path $Output 'R.java'
 $resourceFields = for ($i = 0; $i -lt $resourceNames.Count; $i++) {
     "public static final int $($resourceNames[$i]) = $($i + 1);"
 }
-[IO.File]::WriteAllText($resourceStub, ('package io.github.abdurazaaqmohammed.MPManager; public final class R { public static final class string { ' + ($resourceFields -join ' ') + ' } }'))
+[IO.File]::WriteAllText($resourceStub, ('package com.honey.product; public final class R { public static final class string { ' + ($resourceFields -join ' ') + ' } }'))
 $sources += $resourceStub
 & javac --release 17 -encoding UTF-8 -cp $classpath -d $Output @sources
 if ($LASTEXITCODE -ne 0) { throw "javac failed: $LASTEXITCODE" }

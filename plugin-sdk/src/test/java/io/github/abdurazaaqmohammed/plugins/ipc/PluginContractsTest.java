@@ -12,7 +12,7 @@ import org.junit.Test;
 public class PluginContractsTest {
 
     private static final String EXTRA_PREFIX =
-            "io.github.abdurazaaqmohammed.MPManager.extra.";
+            "com.honey.product.extra.";
 
     @Test
     public void newExtras_shareTheHostNamespace() {
@@ -35,13 +35,13 @@ public class PluginContractsTest {
 
     @Test
     public void hookAndEventActionsAreNamespaced() {
-        assertEquals("io.github.abdurazaaqmohammed.MPManager.action.HOOK",
+        assertEquals("com.honey.product.action.HOOK",
                 PluginContracts.ACTION_HOOK);
-        assertEquals("io.github.abdurazaaqmohammed.MPManager.action.EVENT",
+        assertEquals("com.honey.product.action.EVENT",
                 PluginContracts.ACTION_EVENT);
-        assertEquals("io.github.abdurazaaqmohammed.MPManager.HOOKS",
+        assertEquals("com.honey.product.HOOKS",
                 PluginContracts.META_HOOKS);
-        assertEquals("io.github.abdurazaaqmohammed.MPManager.CONTRACT_VERSION",
+        assertEquals("com.honey.product.CONTRACT_VERSION",
                 PluginContracts.META_CONTRACT_VERSION);
         assertEquals(1, PluginContracts.CONTRACT_VERSION);
     }
@@ -71,17 +71,17 @@ public class PluginContractsTest {
 
     @Test
     public void legacyStringsRetained() {
-        assertEquals("io.github.abdurazaaqmohammed.MPManager.action.SIDEBAR_OPEN",
+        assertEquals("com.honey.product.action.SIDEBAR_OPEN",
                 PluginContracts.ACTION_SIDEBAR_OPEN);
-        assertEquals("io.github.abdurazaaqmohammed.MPManager.action.SETTING_CONFIG",
+        assertEquals("com.honey.product.action.SETTING_CONFIG",
                 PluginContracts.ACTION_SETTING_CONFIG);
-        assertEquals("io.github.abdurazaaqmohammed.MPManager.action.FILE_MENU",
+        assertEquals("com.honey.product.action.FILE_MENU",
                 PluginContracts.ACTION_FILE_MENU);
-        assertEquals("io.github.abdurazaaqmohammed.MPManager.action.EDITOR_ACTION",
+        assertEquals("com.honey.product.action.EDITOR_ACTION",
                 PluginContracts.ACTION_EDITOR);
-        assertEquals("io.github.abdurazaaqmohammed.MPManager.action.APK_ACTION",
+        assertEquals("com.honey.product.action.APK_ACTION",
                 PluginContracts.ACTION_APK);
-        assertEquals("io.github.abdurazaaqmohammed.MPManager.PLUGIN_ID",
+        assertEquals("com.honey.product.PLUGIN_ID",
                 PluginContracts.META_PLUGIN_ID);
         assertEquals(EXTRA_PREFIX + "PLUGIN_ID", PluginContracts.EXTRA_PLUGIN_ID);
         assertEquals(EXTRA_PREFIX + "VALUE", PluginContracts.EXTRA_VALUE);

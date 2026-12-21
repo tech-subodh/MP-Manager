@@ -34,7 +34,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import com.google.android.material.tabs.TabLayout;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
 
 /**

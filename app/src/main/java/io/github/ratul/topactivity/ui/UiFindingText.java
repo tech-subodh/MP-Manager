@@ -2,7 +2,7 @@ package io.github.ratul.topactivity.ui;
 
 import android.content.Context;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.ratul.topactivity.analysis.UiFinding;
 import io.github.ratul.topactivity.analysis.UiNode;
 import io.github.ratul.topactivity.analysis.UiSnapshot;

@@ -64,15 +64,15 @@ substitution.
 ## Hook/event protocol summary
 
 - Declare served hooks in manifest meta-data
-  `io.github.abdurazaaqmohammed.MPManager.HOOKS` (comma-separated stable ids,
+  `com.honey.product.HOOKS` (comma-separated stable ids,
   <= 32 entries / 2048 chars) and declare
-  `io.github.abdurazaaqmohammed.MPManager.CONTRACT_VERSION` (`1`, absent = 1).
-- Handle `io.github.abdurazaaqmohammed.MPManager.action.HOOK` in an exported
+  `com.honey.product.CONTRACT_VERSION` (`1`, absent = 1).
+- Handle `com.honey.product.action.HOOK` in an exported
   activity; the host picks the hook with extra
   `...extra.HOOK_ID` and may attach `...extra.HOOK_PAYLOAD` (a Bundle of
   primitive values, <= 16 KiB). Return `RESULT_OK` with `...extra.MESSAGE`.
 - Register an exported receiver for
-  `io.github.abdurazaaqmohammed.MPManager.action.EVENT`; the event id rides
+  `com.honey.product.action.EVENT`; the event id rides
   in `...extra.HOOK_ID`. Events (`app.launch`, `file.opened`,
   `theme.changed`) carry a small primitive Bundle payload (`file_name`,
   `mime`) or, for `theme.changed`, only the common `...extra.THEME_*`

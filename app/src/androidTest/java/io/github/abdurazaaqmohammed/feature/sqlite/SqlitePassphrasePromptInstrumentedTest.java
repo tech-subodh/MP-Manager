@@ -29,7 +29,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 
 /**
  * SQLCipher passphrase prompt (§8.157, #162 cipher cluster): shared

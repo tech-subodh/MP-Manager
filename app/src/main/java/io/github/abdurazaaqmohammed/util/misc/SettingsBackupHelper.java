@@ -35,7 +35,8 @@ import io.github.abdurazaaqmohammed.data.prefs.BottomBarShortcuts;
  */
 public final class SettingsBackupHelper {
 
-    private static final String CANONICAL_DEFAULT_PREF_KEY = "io.github.abdurazaaqmohammed.MPManager_preferences";
+    private static final String CANONICAL_DEFAULT_PREF_KEY = "com.honey.product_preferences";
+    private static final String LEGACY_DEFAULT_PREF_KEY = "io.github.abdurazaaqmohammed.MPManager_preferences";
     private static final String DEFAULT_ALIAS_KEY = "__default__";
     public static final String INTERNAL_STATE_PREF = "mp_auto_backup_internal";
     public static final String PREF_AUTO_BACKUP_ENABLED = "auto_settings_backup_enabled";
@@ -116,6 +117,7 @@ public final class SettingsBackupHelper {
 
     private static boolean isDefaultPrefKey(String prefName, String activeDefaultName) {
         return CANONICAL_DEFAULT_PREF_KEY.equals(prefName)
+                || LEGACY_DEFAULT_PREF_KEY.equals(prefName)
                 || DEFAULT_ALIAS_KEY.equals(prefName)
                 || (activeDefaultName != null && activeDefaultName.equals(prefName));
     }

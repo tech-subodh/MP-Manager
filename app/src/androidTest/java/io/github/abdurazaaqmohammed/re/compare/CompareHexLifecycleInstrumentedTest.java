@@ -27,7 +27,7 @@ import java.io.RandomAccessFile;
 import java.lang.reflect.Field;
 import java.util.function.Supplier;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.util.io.ProgressManager;
 
 import static org.junit.Assert.assertEquals;

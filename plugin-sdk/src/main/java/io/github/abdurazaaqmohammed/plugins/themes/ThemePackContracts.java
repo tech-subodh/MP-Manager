@@ -45,11 +45,11 @@ public final class ThemePackContracts {
 
     /** Intent action a provider activity declares (with category DEFAULT). */
     public static final String ACTION_THEME =
-            "io.github.abdurazaaqmohammed.MPManager.action.THEME";
+            "com.honey.product.action.THEME";
 
     /** Application meta-data carrying the provider's ContentProvider authority. */
     public static final String META_AUTHORITY =
-            "io.github.abdurazaaqmohammed.MPManager.THEME_PROVIDER";
+            "com.honey.product.THEME_PROVIDER";
 
     // ---------- fixed endpoints ----------
 

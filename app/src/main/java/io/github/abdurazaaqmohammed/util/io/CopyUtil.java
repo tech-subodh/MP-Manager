@@ -5,7 +5,7 @@ import android.app.Dialog;
 import android.content.Context;
 import android.text.ClipboardManager;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import io.github.abdurazaaqmohammed.ui.common.components.MpFeedback;
 import io.github.codehasan.colorpicker.extensions.Extensions;
 

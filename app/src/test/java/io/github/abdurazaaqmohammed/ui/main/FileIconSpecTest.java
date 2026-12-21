@@ -26,9 +26,9 @@ public class FileIconSpecTest {
         assertEquals(FileIconSpec.APK, FileIconSpec.forPath("/lib/runtime.apk", false));
         assertEquals(FileIconSpec.ARCHIVE, FileIconSpec.forPath("/lib/runtime.apks", false));
         assertEquals(FileIconSpec.CERTIFICATE, FileIconSpec.forPath("/lib/runtime.idsig", false));
-        assertEquals(io.github.abdurazaaqmohammed.MPManager.R.drawable.ic_file_java, FileIconSpec.JAVA.glyph());
+        assertEquals(com.honey.product.R.drawable.ic_file_java, FileIconSpec.JAVA.glyph());
         assertEquals(0xFF5578BC, FileIconSpec.JAVA.background());
-        assertEquals(io.github.abdurazaaqmohammed.MPManager.R.drawable.ic_file_jar, FileIconSpec.JAR.glyph());
+        assertEquals(com.honey.product.R.drawable.ic_file_jar, FileIconSpec.JAR.glyph());
         assertEquals(0xFF8C5A44, FileIconSpec.JAR.background());
         assertEquals(FileIconSpec.KOTLIN, FileIconSpec.forPath("/src/App.kt", false));
         assertEquals(FileIconSpec.KOTLIN, FileIconSpec.forPath("/build.gradle.kts", false));
@@ -63,8 +63,8 @@ public class FileIconSpecTest {
         assertEquals(FileIconSpec.FILE, FileIconSpec.forPath("/unknown.data", false));
         assertEquals(FileIconSpec.APK, FileIconSpec.forPath("/base.apk", false));
         assertEquals(FileIconSpec.IMAGE, FileIconSpec.forPath("/icon.png", false));
-        assertEquals(io.github.abdurazaaqmohammed.MPManager.R.drawable.mt_file_text, FileIconSpec.JSON.glyph());
-        assertEquals(io.github.abdurazaaqmohammed.MPManager.R.drawable.mt_file_blank, FileIconSpec.FILE.glyph());
+        assertEquals(com.honey.product.R.drawable.mt_file_text, FileIconSpec.JSON.glyph());
+        assertEquals(com.honey.product.R.drawable.mt_file_blank, FileIconSpec.FILE.glyph());
     }
 
     @Test

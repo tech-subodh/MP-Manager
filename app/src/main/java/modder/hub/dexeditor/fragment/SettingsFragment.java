@@ -60,7 +60,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.honey.product.R;
 import modder.hub.dexeditor.activity.EditFloatingMenusActivity;
 import okhttp3.Call;
 import okhttp3.Callback;
