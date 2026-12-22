@@ -11,9 +11,11 @@
     </style>
     <style name="ThemeOverlay.MPManager.MaterialAlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.MPManager.Dialog</item>
-        <item name="android:backgroundDimAmount">0.32</item>
-        <item name="android:colorBackground">?attr/colorSurfaceContainerHigh</item>
-        <item name="colorSurface">?attr/colorSurfaceContainerHigh</item>
+        <item name="android:windowAnimationStyle">@style/Animation.MPManager.Dialog</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.54</item>
+        <item name="android:colorBackground">?attr/mpApkDialogSurface</item>
+        <item name="colorSurface">?attr/mpApkDialogSurface</item>
         <item name="buttonBarPositiveButtonStyle">@style/Widget.MPManager.Dialog.PositiveButton</item>
         <item name="buttonBarNegativeButtonStyle">@style/Widget.MPManager.Dialog.SecondaryButton</item>
         <item name="buttonBarNeutralButtonStyle">@style/Widget.MPManager.Dialog.SecondaryButton</item>
@@ -21,9 +23,11 @@
     </style>
     <style name="ThemeOverlay.MPManager.AlertDialog" parent="ThemeOverlay.Material3.Dialog.Alert">
         <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.MPManager.Dialog</item>
-        <item name="android:backgroundDimAmount">0.32</item>
-        <item name="android:colorBackground">?attr/colorSurfaceContainerHigh</item>
-        <item name="colorSurface">?attr/colorSurfaceContainerHigh</item>
+        <item name="android:windowAnimationStyle">@style/Animation.MPManager.Dialog</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.54</item>
+        <item name="android:colorBackground">?attr/mpApkDialogSurface</item>
+        <item name="colorSurface">?attr/mpApkDialogSurface</item>
         <item name="buttonBarPositiveButtonStyle">@style/Widget.MPManager.Dialog.PositiveButton</item>
         <item name="buttonBarNegativeButtonStyle">@style/Widget.MPManager.Dialog.SecondaryButton</item>
         <item name="buttonBarNeutralButtonStyle">@style/Widget.MPManager.Dialog.SecondaryButton</item>
