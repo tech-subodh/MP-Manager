@@ -12,14 +12,15 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="10dp"
         android:orientation="horizontal">
 
         <ImageView
             android:id="@+id/apkIcon"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:layout_gravity="center_vertical"
-            android:layout_marginEnd="16dp"
+            android:layout_marginEnd="14dp"
             android:contentDescription="@string/app_icon"
             android:scaleType="fitCenter" />
 
@@ -38,13 +39,14 @@
                 android:fontFamily="sans-serif"
                 android:maxLines="1"
                 android:textColor="?attr/colorOnSurface"
-                android:textSize="21sp"
+                android:textSize="20sp"
                 android:textStyle="normal" />
 
             <TextView
                 android:id="@+id/apkVersionName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textColor="?attr/colorOnSurfaceVariant"
@@ -60,12 +62,12 @@
         android:clickable="true"
         android:focusable="true"
         android:gravity="center_vertical"
-        android:minHeight="48dp"
+        android:minHeight="32dp"
         android:orientation="horizontal"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp">
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp">
         <TextView
-            android:layout_width="136dp"
+            android:layout_width="124dp"
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
@@ -92,12 +94,12 @@
         android:clickable="true"
         android:focusable="true"
         android:gravity="center_vertical"
-        android:minHeight="48dp"
+        android:minHeight="32dp"
         android:orientation="horizontal"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp">
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp">
         <TextView
-            android:layout_width="136dp"
+            android:layout_width="124dp"
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
@@ -124,12 +126,12 @@
         android:clickable="true"
         android:focusable="true"
         android:gravity="center_vertical"
-        android:minHeight="48dp"
+        android:minHeight="32dp"
         android:orientation="horizontal"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp">
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp">
         <TextView
-            android:layout_width="136dp"
+            android:layout_width="124dp"
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
@@ -156,12 +158,12 @@
         android:clickable="true"
         android:focusable="true"
         android:gravity="center_vertical"
-        android:minHeight="48dp"
+        android:minHeight="32dp"
         android:orientation="horizontal"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp">
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp">
         <TextView
-            android:layout_width="136dp"
+            android:layout_width="124dp"
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
@@ -188,12 +190,12 @@
         android:clickable="true"
         android:focusable="true"
         android:gravity="center_vertical"
-        android:minHeight="48dp"
+        android:minHeight="32dp"
         android:orientation="horizontal"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp">
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp">
         <TextView
-            android:layout_width="136dp"
+            android:layout_width="124dp"
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
@@ -220,12 +222,12 @@
         android:clickable="true"
         android:focusable="true"
         android:gravity="center_vertical"
-        android:minHeight="48dp"
+        android:minHeight="32dp"
         android:orientation="horizontal"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp">
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp">
         <TextView
-            android:layout_width="136dp"
+            android:layout_width="124dp"
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
@@ -252,12 +254,12 @@
         android:clickable="true"
         android:focusable="true"
         android:gravity="center_vertical"
-        android:minHeight="48dp"
+        android:minHeight="32dp"
         android:orientation="horizontal"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp">
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp">
         <TextView
-            android:layout_width="136dp"
+            android:layout_width="124dp"
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
@@ -284,12 +286,12 @@
         android:clickable="true"
         android:focusable="true"
         android:gravity="center_vertical"
-        android:minHeight="48dp"
+        android:minHeight="32dp"
         android:orientation="horizontal"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp">
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp">
         <TextView
-            android:layout_width="136dp"
+            android:layout_width="124dp"
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
@@ -316,13 +318,13 @@
         android:clickable="true"
         android:focusable="true"
         android:gravity="center_vertical"
-        android:minHeight="48dp"
+        android:minHeight="32dp"
         android:orientation="horizontal"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
         android:visibility="gone">
         <TextView
-            android:layout_width="136dp"
+            android:layout_width="124dp"
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
@@ -349,13 +351,13 @@
         android:clickable="true"
         android:focusable="true"
         android:gravity="center_vertical"
-        android:minHeight="48dp"
+        android:minHeight="32dp"
         android:orientation="horizontal"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
         android:visibility="gone">
         <TextView
-            android:layout_width="136dp"
+            android:layout_width="124dp"
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
@@ -382,12 +384,12 @@
         android:clickable="true"
         android:focusable="true"
         android:gravity="center_vertical"
-        android:minHeight="48dp"
+        android:minHeight="32dp"
         android:orientation="horizontal"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp">
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp">
         <TextView
-            android:layout_width="136dp"
+            android:layout_width="124dp"
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
@@ -414,13 +416,13 @@
         android:clickable="true"
         android:focusable="true"
         android:gravity="center_vertical"
-        android:minHeight="48dp"
+        android:minHeight="32dp"
         android:orientation="horizontal"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
         android:visibility="gone">
         <TextView
-            android:layout_width="136dp"
+            android:layout_width="124dp"
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
@@ -447,13 +449,13 @@
         android:clickable="true"
         android:focusable="true"
         android:gravity="center_vertical"
-        android:minHeight="48dp"
+        android:minHeight="32dp"
         android:orientation="horizontal"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
         android:visibility="gone">
         <TextView
-            android:layout_width="136dp"
+            android:layout_width="124dp"
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
@@ -480,13 +482,13 @@
         android:clickable="true"
         android:focusable="true"
         android:gravity="center_vertical"
-        android:minHeight="48dp"
+        android:minHeight="32dp"
         android:orientation="horizontal"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
         android:visibility="gone">
         <TextView
-            android:layout_width="136dp"
+            android:layout_width="124dp"
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"

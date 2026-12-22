@@ -6,6 +6,8 @@
     <color name="mp_dark_main_surface">#FF303030</color>
     <color name="mp_dark_dialog_surface">#FF424242</color>
     <color name="mp_light_dialog_surface">#FFFFFFFF</color>
+    <color name="mp_apk_accent_blue">#FF2196F3</color>
+    <color name="mp_install_progress_track">#FFBBDEFB</color>
     <color name="mp_dark_bottom_bar">#FF303030</color>
     <color name="mp_dark_divider">#333333</color>
     <color name="mp_dark_popup_surface">#FF262D35</color>

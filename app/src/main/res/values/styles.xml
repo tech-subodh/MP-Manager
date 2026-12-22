@@ -208,6 +208,10 @@
         <item name="android:windowEnterAnimation">@anim/anim_text_action_popup_enter</item>
         <item name="android:windowExitAnimation">@anim/anim_text_action_popup_exit</item>
     </style>
+    <style name="Animation.MPManager.Dialog" parent="@android:style/Animation.Dialog">
+        <item name="android:windowEnterAnimation">@anim/mp_dialog_enter</item>
+        <item name="android:windowExitAnimation">@anim/mp_dialog_exit</item>
+    </style>
     <style name="TabTextAppearance" parent="TextAppearance.Material3.TitleSmall">
         <item name="android:textStyle">normal</item>
         <item name="textAllCaps">false</item>

@@ -4438,4 +4438,9 @@
     <string name="no_install_packages">未找到安装包</string>
     <string name="install_packages_scan_hint">扫描共享存储中的 APK、拆分 APK、APKS、XAPK、APKM 和 AAB 文件。较新的 Android 版本可能需要额外权限。</string>
 
+    <!-- MT 风格 Shizuku APK 安装对话框 -->
+    <string name="apk_preparing_install">准备中...</string>
+    <string name="apk_installing">正在安装...</string>
+    <string name="apk_successful_installation">安装成功</string>
+
     </resources>

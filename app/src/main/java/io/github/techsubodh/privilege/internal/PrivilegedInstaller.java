@@ -199,6 +199,29 @@ public final class PrivilegedInstaller {
     }
 
     /**
+     * Runs a silent Shizuku install directly once the caller has verified that
+     * Shizuku is running and permission is granted, bypassing off-by-default
+     * settings toggles. {@code onInstalling} runs right before the privileged
+     * session commit or {@code pm install-commit} phase begins.
+     */
+    public static String installViaShizukuDirect(Context context, List<File> apkFiles,
+                                                 Runnable onInstalling) throws Exception {
+        if (apkFiles == null || apkFiles.isEmpty()) {
+            throw new IllegalArgumentException("No APKs to install");
+        }
+        for (File f : apkFiles) {
+            if (f == null || !f.exists() || f.length() <= 0) {
+                throw new IllegalArgumentException("Unreadable APK: " + (f == null ? "null" : f.getPath()));
+            }
+        }
+        String installer = InstallerConfig.resolveInstallerPackageName(context);
+        lastTrace = "";
+        lastWarning = "";
+        shizukuInstallBlocking(context, apkFiles, installer, onInstalling);
+        return installer;
+    }
+
+    /**
      * Runs the install inside the Shizuku user service, which executes as the
      * shell uid but still owns a {@link Context}. That is the only place where
      * {@code SessionParams#setInstallerPackageName} can be used: the installer
@@ -342,6 +365,11 @@ public final class PrivilegedInstaller {
      * flag has to be passed.
      */
     private static void shizukuInstallBlocking(Context context, List<File> apkFiles, String installer) throws Exception {
+        shizukuInstallBlocking(context, apkFiles, installer, null);
+    }
+
+    private static void shizukuInstallBlocking(Context context, List<File> apkFiles, String installer,
+                                               Runnable onInstalling) throws Exception {
         // The shell uid cannot read our private cache, so stage through a
         // shell-readable spot first (app copies out, shell copies in).
         File stageDir = new File(context.getExternalCacheDir() != null
@@ -385,6 +413,7 @@ public final class PrivilegedInstaller {
                 }
                 ShizukuShell.Result pushRes = ShizukuShell.exec(push.toString(), 120);
                 if (!pushRes.success) throw new IllegalStateException("Shizuku stage failed: " + pushRes.stderr);
+                if (onInstalling != null) onInstalling.run();
 
                 String serviceResult = shizukuServiceInstall(context, tmpPaths, installer, collectFlags(context));
                 if (serviceResult != null && serviceResult.startsWith("ok")) {

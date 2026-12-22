@@ -7,6 +7,7 @@ import io.github.techsubodh.feature.apk.InstallUtil;
 import io.github.techsubodh.feature.apk.InstallerConfig;
 import io.github.techsubodh.privilege.api.PrivilegeManager;
 import io.github.techsubodh.privilege.internal.PrivilegedInstaller;
+import io.github.techsubodh.privilege.internal.ShizukuManager;
 import io.github.techsubodh.ui.common.base.BaseDialog;
 import io.github.techsubodh.ui.common.components.MpFeedback;
 import io.github.techsubodh.ui.common.util.AppFont;
@@ -34,22 +35,30 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.graphics.Typeface;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextPaint;
 import android.text.method.LinkMovementMethod;
 import android.text.style.ClickableSpan;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.faith.apkinstaller.APKInstallService;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.io.File;
@@ -69,6 +78,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import rikka.shizuku.Shizuku;
+
 public class ApkInstallDialogHelper {
 
     public static final String ACTION_INSTALL_RESULT = "io.github.techsubodh.APK_INSTALL_RESULT";
@@ -77,16 +88,396 @@ public class ApkInstallDialogHelper {
     public static final String EXTRA_INSTALL_MESSAGE = "extra_install_message";
     public static final String EXTRA_INSTALL_SESSION_ID = "extra_install_session_id";
 
+    private static final int SHIZUKU_INSTALL_PERMISSION_CODE = 5207;
+    private static final float MT_DIALOG_DIM_AMOUNT = 0.54f;
+
     private final Activity activity;
 
     public ApkInstallDialogHelper(Activity activity) {
         this.activity = activity;
     }
 
+    /**
+     * Applies MT Manager-style rounded card background, smooth center-zoom
+     * window animations, and layered dim scrim to a dialog before show().
+     */
+    public static void applyMtDialogWindow(@Nullable AlertDialog dialog) {
+        if (dialog == null) return;
+        Window window = dialog.getWindow();
+        if (window == null) return;
+        window.setBackgroundDrawableResource(R.drawable.bg_mt_dialog_inset);
+        window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+        window.setDimAmount(MT_DIALOG_DIM_AMOUNT);
+        window.setWindowAnimations(R.style.Animation_MPManager_Dialog);
+    }
+
     public void installSingleApk(File apkFile) {
         List<File> single = new ArrayList<>();
         single.add(apkFile);
         confirmThenInstall(single, getAppNameForApk(apkFile).toString(), apkFile);
+    }
+
+    /**
+     * Shizuku-aware single APK install flow triggered from the APK Info dialog.
+     * Keeps the caller's APK Info dialog open underneath so progressive dark
+     * dimming layers cleanly across Shizuku permission, progress, and result popups.
+     */
+    public void installSingleApkStacked(File apkFile, @Nullable Runnable onInstalledSuccess) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed() || apkFile == null) {
+            return;
+        }
+        if (!isShizukuRunning()) {
+            // Case C: Shizuku is not running -> open system installer chooser directly.
+            InstallUtil.openInstallerChooser(activity, apkFile);
+            return;
+        }
+        if (isShizukuGranted()) {
+            // Case B: Shizuku is running and already permitted -> silent install immediately.
+            runShizukuSilentInstall(apkFile, onInstalledSuccess);
+            return;
+        }
+        // Case A: Shizuku is running, permission not granted yet -> prompt on top of APK Info.
+        requestShizukuPermissionThenInstall(apkFile, onInstalledSuccess);
+    }
+
+    private static boolean isShizukuRunning() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return false;
+        try {
+            return !Shizuku.isPreV11() && Shizuku.pingBinder();
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static boolean isShizukuGranted() {
+        try {
+            return Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private void requestShizukuPermissionThenInstall(File apkFile, @Nullable Runnable onInstalledSuccess) {
+        final AtomicBoolean handled = new AtomicBoolean(false);
+        final Application app = activity.getApplication();
+        final Shizuku.OnRequestPermissionResultListener[] permHolder = new Shizuku.OnRequestPermissionResultListener[1];
+        final Application.ActivityLifecycleCallbacks[] lifeHolder = new Application.ActivityLifecycleCallbacks[1];
+
+        final Runnable cleanup = () -> {
+            if (permHolder[0] != null) {
+                try {
+                    Shizuku.removeRequestPermissionResultListener(permHolder[0]);
+                } catch (Throwable ignored) {
+                }
+            }
+            if (app != null && lifeHolder[0] != null) {
+                try {
+                    app.unregisterActivityLifecycleCallbacks(lifeHolder[0]);
+                } catch (Throwable ignored) {
+                }
+            }
+        };
+
+        permHolder[0] = (requestCode, grantResult) -> {
+            if (requestCode != SHIZUKU_INSTALL_PERMISSION_CODE) return;
+            if (!handled.compareAndSet(false, true)) return;
+            cleanup.run();
+            ShizukuManager.cachePermissionResult(grantResult);
+            AppExecutors.runOnUiIfAlive(activity, () -> {
+                if (grantResult == PackageManager.PERMISSION_GRANTED) {
+                    runShizukuSilentInstall(apkFile, onInstalledSuccess);
+                } else {
+                    InstallUtil.openInstallerChooser(activity, apkFile);
+                }
+            });
+        };
+
+        if (app != null) {
+            lifeHolder[0] = new Application.ActivityLifecycleCallbacks() {
+                @Override public void onActivityCreated(Activity a, Bundle savedInstanceState) {}
+                @Override public void onActivityStarted(Activity a) {}
+                @Override public void onActivityResumed(Activity a) {}
+                @Override public void onActivityPaused(Activity a) {}
+                @Override public void onActivityStopped(Activity a) {}
+                @Override public void onActivitySaveInstanceState(Activity a, Bundle outState) {}
+                @Override
+                public void onActivityDestroyed(Activity a) {
+                    if (a == activity && handled.compareAndSet(false, true)) {
+                        cleanup.run();
+                    }
+                }
+            };
+            app.registerActivityLifecycleCallbacks(lifeHolder[0]);
+        }
+
+        try {
+            Shizuku.addRequestPermissionResultListener(permHolder[0]);
+            Shizuku.requestPermission(SHIZUKU_INSTALL_PERMISSION_CODE);
+        } catch (Throwable ignored) {
+            if (handled.compareAndSet(false, true)) {
+                cleanup.run();
+            }
+            InstallUtil.openInstallerChooser(activity, apkFile);
+        }
+    }
+
+    private void runShizukuSilentInstall(File apkFile, @Nullable Runnable onInstalledSuccess) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+
+        final String fileName = apkFile.getName();
+        final String packageName = getPackageNameForApk(apkFile);
+        final AtomicBoolean hidden = new AtomicBoolean(false);
+        final AtomicBoolean finished = new AtomicBoolean(false);
+
+        MaterialAlertDialogBuilder builder = BaseDialog.builder(activity);
+        Context dlgCtx = builder.getContext();
+        View view = LayoutInflater.from(dlgCtx).inflate(R.layout.dialog_apk_install_progress, null, false);
+        TextView titleView = view.findViewById(R.id.apkInstallProgressTitle);
+        TextView msgView = view.findViewById(R.id.apkInstallProgressMessage);
+        MaterialButton hideBtn = view.findViewById(R.id.apkInstallHideButton);
+        titleView.setText(R.string.apk_preparing_install);
+        msgView.setText(fileName);
+        AppFont.applyTo(titleView);
+        AppFont.applyTo(msgView);
+        AppFont.applyTo(hideBtn);
+
+        AlertDialog progressDialog = builder.setView(view).setCancelable(false).create();
+        applyMtDialogWindow(progressDialog);
+
+        hideBtn.setOnClickListener(v -> {
+            hidden.set(true);
+            dismissDialogSafely(progressDialog);
+        });
+
+        final Application app = activity.getApplication();
+        final Application.ActivityLifecycleCallbacks[] destroyWatcher = new Application.ActivityLifecycleCallbacks[1];
+        if (app != null) {
+            destroyWatcher[0] = new Application.ActivityLifecycleCallbacks() {
+                @Override public void onActivityCreated(Activity a, Bundle savedInstanceState) {}
+                @Override public void onActivityStarted(Activity a) {}
+                @Override public void onActivityResumed(Activity a) {}
+                @Override public void onActivityPaused(Activity a) {}
+                @Override public void onActivityStopped(Activity a) {}
+                @Override public void onActivitySaveInstanceState(Activity a, Bundle outState) {}
+                @Override
+                public void onActivityDestroyed(Activity a) {
+                    if (a == activity) {
+                        dismissDialogSafely(progressDialog);
+                        try {
+                            app.unregisterActivityLifecycleCallbacks(this);
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                }
+            };
+            app.registerActivityLifecycleCallbacks(destroyWatcher[0]);
+        }
+        progressDialog.setOnDismissListener(d -> {
+            if (finished.get() && app != null && destroyWatcher[0] != null) {
+                try {
+                    app.unregisterActivityLifecycleCallbacks(destroyWatcher[0]);
+                } catch (Throwable ignored) {
+                }
+            }
+        });
+
+        if (!activity.isFinishing() && !activity.isDestroyed()) {
+            progressDialog.show();
+        }
+
+        final Runnable onInstalling = () -> AppExecutors.runOnUiIfAlive(activity, () -> {
+            if (!hidden.get() && progressDialog.isShowing()) {
+                titleView.setText(R.string.apk_installing);
+            }
+        });
+
+        AppExecutors.io().execute(() -> {
+            try {
+                PrivilegedInstaller.installViaShizukuDirect(
+                        activity.getApplicationContext(),
+                        Collections.singletonList(apkFile),
+                        onInstalling);
+                String warning = PrivilegedInstaller.lastWarning();
+                finished.set(true);
+                AppExecutors.runOnUiIfAlive(activity, () -> {
+                    if (app != null && destroyWatcher[0] != null) {
+                        try {
+                            app.unregisterActivityLifecycleCallbacks(destroyWatcher[0]);
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                    dismissDialogSafely(progressDialog);
+                    if (onInstalledSuccess != null) {
+                        try {
+                            onInstalledSuccess.run();
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                    if (hidden.get()) {
+                        feedback(activity.getString(R.string.installed_successfully, fileName));
+                    } else {
+                        showMtInstallSuccessDialog(apkFile, packageName, warning);
+                    }
+                });
+            } catch (Exception e) {
+                finished.set(true);
+                String msg = extractRealErrorMessage(e);
+                AppExecutors.runOnUiIfAlive(activity, () -> {
+                    if (app != null && destroyWatcher[0] != null) {
+                        try {
+                            app.unregisterActivityLifecycleCallbacks(destroyWatcher[0]);
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                    dismissDialogSafely(progressDialog);
+                    if (hidden.get()) {
+                        feedback(activity.getString(R.string.installation_failed) + ": " + msg);
+                    } else {
+                        showMtInstallErrorDialog(msg);
+                    }
+                });
+            }
+        });
+    }
+
+    private void showMtInstallSuccessDialog(File apkFile, @Nullable String packageName, @Nullable String warning) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+
+        MaterialAlertDialogBuilder builder = BaseDialog.builder(activity);
+        Context dlgCtx = builder.getContext();
+        View view = LayoutInflater.from(dlgCtx).inflate(R.layout.dialog_apk_install_success, null, false);
+        TextView titleView = view.findViewById(R.id.apkInstallSuccessTitle);
+        TextView msgView = view.findViewById(R.id.apkInstallSuccessMessage);
+        MaterialButton detailsBtn = view.findViewById(R.id.apkInstallDetailsButton);
+        MaterialButton closeBtn = view.findViewById(R.id.apkInstallCloseButton);
+        MaterialButton launchBtn = view.findViewById(R.id.apkInstallLaunchButton);
+
+        String fileName = apkFile != null ? apkFile.getName() : "APK";
+        boolean hasWarning = warning != null && !warning.trim().isEmpty();
+        if (hasWarning) {
+            String suffix = activity.getString(R.string.with_warning_suffix);
+            String word = activity.getString(R.string.warning_word);
+            SpannableStringBuilder ssb = new SpannableStringBuilder(fileName).append(suffix);
+            int wordOffset = suffix.indexOf(word);
+            if (wordOffset >= 0) {
+                int start = fileName.length() + wordOffset;
+                int end = start + word.length();
+                ssb.setSpan(new ClickableSpan() {
+                    @Override
+                    public void onClick(View widget) {
+                        showMtInstallErrorDialog(warning);
+                    }
+
+                    @Override
+                    public void updateDrawState(TextPaint ds) {
+                        ds.setColor(0xFFE53935);
+                        ds.setUnderlineText(true);
+                    }
+                }, start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
+            msgView.setText(ssb);
+            msgView.setMovementMethod(LinkMovementMethod.getInstance());
+        } else {
+            msgView.setText(fileName);
+        }
+
+        AppFont.applyTo(titleView);
+        AppFont.applyTo(msgView);
+        AppFont.applyTo(detailsBtn);
+        AppFont.applyTo(closeBtn);
+        AppFont.applyTo(launchBtn);
+
+        AlertDialog dialog = builder.setView(view).create();
+        applyMtDialogWindow(dialog);
+
+        if (packageName == null || packageName.trim().isEmpty()) {
+            detailsBtn.setEnabled(false);
+            detailsBtn.setAlpha(0.4f);
+            launchBtn.setEnabled(false);
+            launchBtn.setAlpha(0.4f);
+        } else {
+            detailsBtn.setOnClickListener(v -> {
+                try {
+                    Intent detailsIntent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.parse("package:" + packageName));
+                    activity.startActivity(detailsIntent);
+                } catch (Exception ignored) {
+                    feedback(activity.getString(R.string.install_cannot_launch));
+                }
+            });
+            launchBtn.setOnClickListener(v -> {
+                dismissDialogSafely(dialog);
+                try {
+                    Intent launchIntent = activity.getPackageManager().getLaunchIntentForPackage(packageName);
+                    if (launchIntent != null) {
+                        activity.startActivity(launchIntent);
+                    } else {
+                        feedback(activity.getString(R.string.install_cannot_launch));
+                    }
+                } catch (Exception ignored) {
+                    feedback(activity.getString(R.string.install_cannot_launch));
+                }
+            });
+        }
+        closeBtn.setOnClickListener(v -> dismissDialogSafely(dialog));
+
+        if (!activity.isFinishing() && !activity.isDestroyed()) {
+            dialog.show();
+        }
+    }
+
+    private void showMtInstallErrorDialog(String errorMessage) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+        String shown = (errorMessage == null || errorMessage.trim().isEmpty())
+                ? activity.getString(R.string.installation_failed)
+                : errorMessage.trim();
+
+        MaterialAlertDialogBuilder builder = BaseDialog.builder(activity);
+        Context dlgCtx = builder.getContext();
+        View view = LayoutInflater.from(dlgCtx).inflate(R.layout.dialog_apk_install_error, null, false);
+        TextView titleView = view.findViewById(R.id.apkInstallErrorTitle);
+        TextView msgView = view.findViewById(R.id.apkInstallErrorMessage);
+        MaterialButton copyBtn = view.findViewById(R.id.apkInstallErrorCopyButton);
+        MaterialButton closeBtn = view.findViewById(R.id.apkInstallErrorCloseButton);
+        msgView.setText(shown);
+        AppFont.applyTo(titleView);
+        AppFont.applyTo(msgView);
+        AppFont.applyTo(copyBtn);
+        AppFont.applyTo(closeBtn);
+
+        AlertDialog dialog = builder.setView(view).create();
+        applyMtDialogWindow(dialog);
+
+        copyBtn.setOnClickListener(v -> {
+            ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null) {
+                cm.setPrimaryClip(ClipData.newPlainText("install_error", shown));
+                feedback(activity.getString(R.string.copied));
+            }
+        });
+        closeBtn.setOnClickListener(v -> dismissDialogSafely(dialog));
+
+        if (!activity.isFinishing() && !activity.isDestroyed()) {
+            dialog.show();
+        }
+    }
+
+    private static String extractRealErrorMessage(Exception e) {
+        if (e == null) return "Installation failed";
+        String msg = e.getMessage();
+        if (msg != null && !msg.trim().isEmpty()) return msg.trim();
+        return e.getClass().getSimpleName();
+    }
+
+    private void dismissDialogSafely(@Nullable AlertDialog dialog) {
+        if (dialog == null) return;
+        try {
+            if (dialog.isShowing()) {
+                dialog.dismiss();
+            }
+        } catch (IllegalArgumentException | IllegalStateException ignored) {
+            // Activity window was already torn down.
+        }
     }
 
     public void installSplitApks(List<File> apkFiles, String archiveName) {

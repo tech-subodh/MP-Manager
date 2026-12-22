@@ -9,7 +9,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:clipToPadding="false"
-        android:paddingBottom="72dp">
+        android:paddingBottom="60dp">
 
         <include layout="@layout/apk_display" />
     </ScrollView>
@@ -22,8 +22,8 @@
         android:background="?attr/mpApkDialogSurface"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingTop="8dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="8dp" />
+        android:paddingStart="14dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="10dp" />
 </FrameLayout>

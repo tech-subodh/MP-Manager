@@ -4,6 +4,7 @@ import io.github.techsubodh.feature.apk.ApkInstallDialogHelper;
 
 
 import android.app.Activity;
+import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -35,6 +36,36 @@ public class InstallUtil {
                 return;
             }
             throw e;
+        }
+    }
+
+    /**
+     * Opens the system "Open with" installer chooser using a FileProvider URI so
+     * every compatible installer app appears without skipping to a default.
+     */
+    public static void openInstallerChooser(Context context, File file) {
+        if (context == null || file == null) return;
+        String authority = context.getPackageName() + ".provider";
+        Uri uri = Build.VERSION.SDK_INT < 24
+                ? Uri.fromFile(file)
+                : FileProvider.getUriForFile(context, authority, file);
+        int flags = Intent.FLAG_GRANT_READ_URI_PERMISSION;
+        if (!(context instanceof Activity)) {
+            flags |= Intent.FLAG_ACTIVITY_NEW_TASK;
+        }
+        Intent baseIntent = new Intent(Intent.ACTION_VIEW)
+                .setDataAndType(uri, "application/vnd.android.package-archive")
+                .addFlags(flags);
+        baseIntent.setClipData(ClipData.newRawUri("apk", uri));
+        Intent chooser = Intent.createChooser(baseIntent, null);
+        chooser.addFlags(flags);
+        try {
+            context.startActivity(chooser);
+        } catch (Exception ignored) {
+            try {
+                installApk(context, file);
+            } catch (Exception ignored2) {
+            }
         }
     }
 

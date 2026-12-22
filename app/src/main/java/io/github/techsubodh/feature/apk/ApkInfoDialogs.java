@@ -1772,14 +1772,28 @@ public class ApkInfoDialogs {
         bindApkDetailCopy(display.findViewById(R.id.rowDataDirectory1), apkDataDirectory1, ad);
         bindApkDetailCopy(display.findViewById(R.id.rowDataDirectory2), apkDataDirectory2, ad);
         final boolean[] sigClickable = {false};
+        final long[] candVerCodeRef = {0L};
+        final String[] resolvedPkgRef = {null};
         moreBtn.setOnClickListener(v -> {
             ad.dismiss();
             showApkMoreDialog(file, fileName, filePath, pane1);
         });
-        installBtn.setOnClickListener(v -> {
-            ad.dismiss();
-            InstallUtil.installApkWithDialog(context, file);
-        });
+        installBtn.setOnClickListener(v ->
+            new ApkInstallDialogHelper(context).installSingleApkStacked(file, () -> {
+                if (!ad.isShowing() || context.isFinishing() || context.isDestroyed()) return;
+                String targetPkg = resolvedPkgRef[0];
+                if (TextUtils.isEmpty(targetPkg)) {
+                    try {
+                        PackageInfo pi = context.getPackageManager().getPackageArchiveInfo(filePath, 0);
+                        if (pi != null) targetPkg = pi.packageName;
+                    } catch (Exception ignored) {
+                    }
+                }
+                if (TextUtils.isEmpty(targetPkg)) return;
+                refreshInstalledInfo(display, targetPkg, candVerCodeRef[0],
+                        apkInstalled, apkFirstInstall, apkLastUpdate, apkUid,
+                        apkDataDirectory1, apkDataDirectory2, apkFilePath);
+            }));
         viewBtn.setOnClickListener(v -> {
             ad.dismiss();
             openZipFile(file);
@@ -1791,7 +1805,7 @@ public class ApkInfoDialogs {
             }
         });
 
-        dialogUtil.styleAlertDialog(ad);
+        ApkInstallDialogHelper.applyMtDialogWindow(ad);
         LinearLayout rootInfoSection = display.findViewById(R.id.rootInfoSection);
         LinearLayout rootInfoHeader = display.findViewById(R.id.rootInfoHeader);
         ImageView rootInfoChevron = display.findViewById(R.id.rootInfoChevron);
@@ -1924,6 +1938,7 @@ public class ApkInfoDialogs {
             });
         }
 
+        if (context.isFinishing() || context.isDestroyed()) return;
         ad.show();
         if (isApksSplit) {
             installBtn.setEnabled(false);
@@ -1939,6 +1954,8 @@ public class ApkInfoDialogs {
             @Override
             public void onBasic(ApkInfoLoader.Basic basic) {
                 long candVerCode = basic.versionCode;
+                candVerCodeRef[0] = candVerCode;
+                resolvedPkgRef[0] = basic.packageName;
                 // Installed-package state is live and must be read on every open.
                 PackageInfo installed = null;
                 try {
@@ -2107,12 +2124,71 @@ public class ApkInfoDialogs {
         loader.start();
     }
 
+    private void refreshInstalledInfo(View display, String packageName, long candVerCode,
+                                      TextView apkInstalled, TextView apkFirstInstall,
+                                      TextView apkLastUpdate, TextView apkUid,
+                                      TextView apkDataDirectory1, TextView apkDataDirectory2,
+                                      TextView apkFilePath) {
+        PackageInfo installedPackage;
+        try {
+            installedPackage = context.getPackageManager().getPackageInfo(packageName, 0);
+        } catch (Exception ignored) {
+            return;
+        }
+        if (installedPackage == null) return;
+        SpannableStringBuilder comparison = new SpannableStringBuilder();
+        String instVerName = installedPackage.versionName == null ? "" : installedPackage.versionName;
+        long instVerCode = ApkInfoUtil.getVersionCode(installedPackage);
+        comparison.append(instVerName).append(" (").append(String.valueOf(instVerCode)).append(")");
+        if (instVerCode > candVerCode) {
+            int start = comparison.length();
+            comparison.append(" (").append(context.getString(R.string.downgrade)).append(")");
+            comparison.setSpan(new ForegroundColorSpan(0xFFFF4444), start,
+                    comparison.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        } else if (candVerCode > instVerCode) {
+            int start = comparison.length();
+            comparison.append(" (").append(context.getString(R.string.upgrade)).append(")");
+            comparison.setSpan(new ForegroundColorSpan(0xFF4CAF50), start,
+                    comparison.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        apkInstalled.setText(comparison);
+        DateFormat dateFormat = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT);
+        if (installedPackage.firstInstallTime > 0) {
+            apkFirstInstall.setText(dateFormat.format(new Date(installedPackage.firstInstallTime)));
+            display.findViewById(R.id.rowFirstInstall).setVisibility(View.VISIBLE);
+        }
+        if (installedPackage.lastUpdateTime > 0) {
+            apkLastUpdate.setText(dateFormat.format(new Date(installedPackage.lastUpdateTime)));
+            display.findViewById(R.id.rowLastUpdate).setVisibility(View.VISIBLE);
+        }
+        ApplicationInfo installedApp = installedPackage.applicationInfo;
+        if (installedApp != null) {
+            apkUid.setText(String.valueOf(installedApp.uid));
+            display.findViewById(R.id.rowUid).setVisibility(View.VISIBLE);
+            if (!TextUtils.isEmpty(installedApp.sourceDir)) {
+                apkFilePath.setText(installedApp.sourceDir);
+            }
+            if (!TextUtils.isEmpty(installedApp.dataDir)) {
+                apkDataDirectory1.setText(installedApp.dataDir);
+                display.findViewById(R.id.rowDataDirectory1).setVisibility(View.VISIBLE);
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
+                    && !TextUtils.isEmpty(installedApp.deviceProtectedDataDir)
+                    && !installedApp.deviceProtectedDataDir.equals(installedApp.dataDir)) {
+                apkDataDirectory2.setText(installedApp.deviceProtectedDataDir);
+                display.findViewById(R.id.rowDataDirectory2).setVisibility(View.VISIBLE);
+            }
+        }
+    }
+
     private static void configureApkActionButton(MaterialButton button) {
         AppFont.applyTo(button);
         button.setAllCaps(true);
         button.setTextSize(14);
-        button.setTextColor(MaterialColors.getColor(
-                button, com.google.android.material.R.attr.colorPrimary));
+        button.setLetterSpacing(0.03f);
+        button.setTextColor(androidx.core.content.ContextCompat.getColor(
+                button.getContext(), R.color.mp_apk_accent_blue));
+        button.setRippleColor(android.content.res.ColorStateList.valueOf(0x222196F3));
         button.setInsetTop(0);
         button.setInsetBottom(0);
         button.setPaddingRelative(UiButtons.dp(button.getContext(), 10), 0,
