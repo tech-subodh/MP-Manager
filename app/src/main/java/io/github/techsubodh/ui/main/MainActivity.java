@@ -309,7 +309,6 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
     private android.app.AppOpsManager.OnOpChangedListener manageStorageOpListener;
     private final java.util.concurrent.atomic.AtomicBoolean allFilesReturning =
             new java.util.concurrent.atomic.AtomicBoolean(false);
-    private ActivityResultLauncher<Intent> allFilesAccessLauncher;
     private View statusBarInsetBackdrop;
     public int theme;
     private boolean checkForUpdates;
@@ -758,19 +757,10 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         awaitingAllFilesSettings = true;
         allFilesReturning.set(false);
         try {
-            if (allFilesAccessLauncher != null) {
-                allFilesAccessLauncher.launch(intent);
-            } else {
-                startActivity(intent);
-            }
+            startActivity(intent);
         } catch (Exception ignored) {
             try {
-                Intent fallback = new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION);
-                if (allFilesAccessLauncher != null) {
-                    allFilesAccessLauncher.launch(fallback);
-                } else {
-                    startActivity(fallback);
-                }
+                startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
             } catch (Exception ignored2) {
                 awaitingAllFilesSettings = false;
                 return;
@@ -807,7 +797,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
                         && Environment.isExternalStorageManager()) {
                     handleAllFilesAccessGranted();
-                } else if (System.currentTimeMillis() - startTime < 90_000L) {
+                } else if (System.currentTimeMillis() - startTime < 120_000L) {
                     permHandler.postDelayed(this, 300L);
                 } else {
                     stopPermissionCheck();
@@ -822,10 +812,14 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         stopPermissionCheck();
         awaitingAllFilesSettings = false;
         if (isFinishing() || isDestroyed()) return;
+        // Restore FLAG_ACTIVITY_NEW_TASK (present in working commit 05dc7117a,
+        // dropped in 79c546b34) so Android brings MainActivity back over the
+        // system Settings screen on Android 11+ and OEM skins (e.g. ColorOS).
         Intent backIntent = new Intent(MainActivity.this, MainActivity.class);
-        backIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP
+        backIntent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
                 | Intent.FLAG_ACTIVITY_SINGLE_TOP
-                | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+                | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                | Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
             startActivity(backIntent);
         } catch (Exception ignored) {
@@ -1585,20 +1579,6 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         });
 
         requestPermissionLauncher = registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> { });
-        allFilesAccessLauncher = registerForActivityResult(
-                new ActivityResultContracts.StartActivityForResult(), result -> {
-                    stopPermissionCheck();
-                    allFilesReturning.set(false);
-                    if (awaitingAllFilesSettings) {
-                        awaitingAllFilesSettings = false;
-                        if (doesNotHaveStoragePerm(this)) {
-                            MpFeedback.show(this, getString(R.string.storage_perm_needed),
-                                    findViewById(R.id.bottomBar));
-                        } else {
-                            reloadHomeAfterStorageGranted();
-                        }
-                    }
-                });
 
         handler = new Handler(Looper.getMainLooper());
         registerShizukuStartupListeners();
@@ -6222,6 +6202,14 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         });
     }
 
+
+    @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
+            FileIconLoader.trimMemory();
+        }
+    }
 
     @Override
     protected void onDestroy() {

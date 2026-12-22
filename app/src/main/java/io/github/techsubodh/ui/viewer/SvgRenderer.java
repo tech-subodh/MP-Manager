@@ -92,9 +92,14 @@ public final class SvgRenderer {
 
     /** Renders a thumbnail bitmap from a local/SAF SVG path. */
     public static Bitmap decodeThumbnail(String path, int maxSize) {
+        return decodeThumbnail(path, maxSize, true);
+    }
+
+    /** Renders a thumbnail bitmap from a local/SAF SVG path with optional checkerboard. */
+    public static Bitmap decodeThumbnail(String path, int maxSize, boolean checkerboard) {
         if (!isSvgName(path)) return null;
         try (InputStream in = FileUtils.getInputStream(new File(path))) {
-            return decodeStream(in, maxSize, maxSize, true);
+            return decodeStream(in, maxSize, maxSize, checkerboard);
         } catch (Throwable ignored) {
             return null;
         }

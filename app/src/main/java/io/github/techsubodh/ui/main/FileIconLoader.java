@@ -87,6 +87,16 @@ public class FileIconLoader {
 
     private static final ExecutorService iconLoaderService = Executors.newFixedThreadPool(4);
     /**
+     * Bounded low-priority pool dedicated to 512-byte XML header sniffing and
+     * compact vector/SVG rasterization so large XML folders never stutter scroll.
+     */
+    private static final ExecutorService vectorThumbService = Executors.newFixedThreadPool(2, r -> {
+        Thread t = new Thread(r, "vector-thumb");
+        t.setDaemon(true);
+        t.setPriority(Thread.MIN_PRIORITY);
+        return t;
+    });
+    /**
      * Backend (root/Shizuku) stat lookups run here instead of on the icon pool.
      * Each one may spawn a shell process, and sharing the pool let a listing of
      * stat requests starve real icon work.
@@ -113,6 +123,13 @@ public class FileIconLoader {
     private static final SyncCache<Long> sizeCache = new SyncCache<>(400);
     private static final SyncCache<Boolean> elfStatusCache = new SyncCache<>(1000);
     private static final Set<String> pendingStats = new HashSet<>();
+
+    /** Releases cached icon and vector/SVG thumbnail bitmaps under memory pressure. */
+    public static void trimMemory() {
+        iconCache.clear();
+        zipThumbCache.clear();
+        io.github.techsubodh.ui.viewer.GraphicXmlThumbRenderer.trimCache();
+    }
 
     /** android.util.LruCache is not thread safe and rows bind on the UI thread
      *  while loaders fill it from background threads, so every access is guarded. */
@@ -1735,6 +1752,10 @@ public class FileIconLoader {
             Drawable codeDrawable = codeSpec != null ? cachedCodeIcons.get(codeSpec) : null;
             if (codeDrawable != null) {
                 resolved = codeDrawable;
+                if (loadContent && !isInZip && ".xml".equals(ext) && path != null) {
+                    Drawable vecHit = loadVectorXmlThumbnailAsync(path, fileIconView);
+                    if (vecHit != null) resolved = vecHit;
+                }
             } else if (FileIconSpec.isDatabaseExt(ext)) {
                 resolved = cachedDbIcon;
             } else if (FileIconSpec.isFontExt(ext)) {
@@ -2142,12 +2163,57 @@ public class FileIconLoader {
         }
     }
 
+    private Drawable loadVectorXmlThumbnailAsync(String path, ImageView fileIconView) {
+        String resolvedPath = resolveAccessiblePath(path);
+        File file = new File(resolvedPath);
+        long mtime = file.lastModified();
+        boolean isDark = cachedIconDark;
+        Bitmap cached = io.github.techsubodh.ui.viewer.GraphicXmlThumbRenderer
+                .getCachedThumbnail(resolvedPath, mtime, isDark);
+        if (cached != null) {
+            fileIconView.setTag(null);
+            return new BitmapDrawable(context.getResources(), cached);
+        }
+        String sniffed = io.github.techsubodh.ui.viewer.GraphicXmlThumbRenderer
+                .peekSniffedRoot(resolvedPath, mtime);
+        if ("".equals(sniffed)) {
+            fileIconView.setTag(null);
+            return null;
+        }
+        String tag = "vec:" + resolvedPath + ":" + mtime + ":" + (isDark ? "d" : "l");
+        fileIconView.setTag(tag);
+        int themeAtStart = iconThemeVersion;
+        vectorThumbService.execute(() -> {
+            if (cancelled || iconThemeVersion != themeAtStart || !tag.equals(fileIconView.getTag())) {
+                return;
+            }
+            Bitmap rendered = io.github.techsubodh.ui.viewer.GraphicXmlThumbRenderer
+                    .renderThumbnail(context.getApplicationContext(), file, THUMB_RENDER_PX, isDark);
+            if (rendered == null || rendered.isRecycled()) return;
+            if (cancelled || iconThemeVersion != themeAtStart || !tag.equals(fileIconView.getTag())) {
+                return;
+            }
+            Drawable drawable = new BitmapDrawable(context.getResources(), rendered);
+            AppExecutors.runOnUiIfAlive(context, () -> {
+                if (!cancelled && iconThemeVersion == themeAtStart && tag.equals(fileIconView.getTag())) {
+                    fileIconView.setImageDrawable(drawable);
+                }
+            });
+        });
+        return null;
+    }
+
     private static Bitmap decodeBitmapFromFile(String filePath) {
         try {
             File f = new File(filePath);
             if (!f.canRead()) return null;
             if (SvgRenderer.isSvgName(filePath)) {
-                return SvgRenderer.decodeThumbnail(filePath, 160);
+                Bitmap svg = SvgRenderer.decodeThumbnail(filePath, THUMB_RENDER_PX, false);
+                if (svg == null) return null;
+                Bitmap contrasted = io.github.techsubodh.ui.viewer.GraphicXmlThumbRenderer
+                        .applyContrastHaloIfNeeded(svg, cachedIconDark);
+                if (contrasted != svg) svg.recycle();
+                return contrasted;
             }
             BitmapFactory.Options options = new BitmapFactory.Options();
             options.inJustDecodeBounds = true;

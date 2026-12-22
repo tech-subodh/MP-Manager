@@ -2006,14 +2006,34 @@ public class FileOpener {
                 binary = FileUtils.isAxml(is);
             } catch (Exception ignored) {
             }
+            boolean graphicXml = !binary
+                    && io.github.techsubodh.ui.viewer.GraphicXmlThumbRenderer.isGraphicXmlFile(readable);
             String[] items = binary
                     ? new String[]{context.getString(R.string.open_as_text), context.getString(R.string.decode_open)}
+                    : graphicXml
+                    ? new String[]{
+                        context.getString(R.string.drawable_preview),
+                        context.getString(R.string.open_as_text),
+                        context.getString(R.string.format_xml)
+                    }
                     : new String[]{context.getString(R.string.open_as_text), context.getString(R.string.format_xml)};
             final boolean isBinary = binary;
+            final boolean isGraphicXml = graphicXml;
             dialogUtil.styleAlertDialog(dialogUtil.getDialogBuilder()
                     .setTitle(context.getString(R.string.xml_functions) + ": " + fileName)
                     .setSingleChoiceItems(items, -1, (dialog, which) -> {
                         dialog.dismiss();
+                        if (isGraphicXml) {
+                            if (which == 0) {
+                                DrawablePreviewDialog.showFile(context, readable);
+                            } else if (which == 1) {
+                                context.startActivity(rootAwareEditorIntent(readable, file)
+                                        .putExtra("path", readable.getPath()));
+                            } else {
+                                formatXmlFile(readable, file, fileName);
+                            }
+                            return;
+                        }
                         if (which == 0) {
                             context.startActivity(rootAwareEditorIntent(readable, file)
                                     .putExtra("path", readable.getPath()));

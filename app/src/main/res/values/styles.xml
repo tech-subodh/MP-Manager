@@ -194,8 +194,8 @@
         <item name="materialButtonOutlinedStyle">@style/Widget.MPManager.Button.Outlined</item>
     </style>
     <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.Material3">
-        <item name="android:colorBackground">?attr/colorSurfaceVariant</item>
-        <item name="colorSurface">?attr/colorSurfaceVariant</item>
+        <item name="android:colorBackground">?attr/mpApkDialogSurface</item>
+        <item name="colorSurface">?attr/mpApkDialogSurface</item>
         <item name="popupMenuStyle">@style/Widget.MPManager.PopupMenu</item>
         <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="tint">?attr/colorOnSurface</item>
