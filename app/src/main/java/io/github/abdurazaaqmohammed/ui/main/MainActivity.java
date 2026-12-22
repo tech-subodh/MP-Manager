@@ -301,6 +301,10 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
     };
 
     public Handler handler;
+    private final Handler permHandler = new Handler(Looper.getMainLooper());
+    private Runnable permCheckRunnable;
+    private boolean storagePermissionCheckStarted;
+    private boolean awaitingAllFilesSettings;
     private boolean systemTheme;
     public int theme;
     private boolean checkForUpdates;
@@ -748,9 +752,48 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
     private void checkStoragePerm() {
         if (doesNotHaveStoragePerm(this)) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                startActivityForResult(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
-                        Uri.parse("package:" + getPackageName())), 0);
+                openAllFilesSettings();
             } else if (Build.VERSION.SDK_INT > 22) requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 0);
+        }
+    }
+
+    private void openAllFilesSettings() {
+        Intent intent = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
+        intent.setData(Uri.parse("package:" + getPackageName()));
+        awaitingAllFilesSettings = true;
+        startActivity(intent);
+        startPermissionCheck();
+    }
+
+    private void startPermissionCheck() {
+        stopPermissionCheck();
+        final long startTime = System.currentTimeMillis();
+        permCheckRunnable = new Runnable() {
+            @Override
+            public void run() {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                        && Environment.isExternalStorageManager()) {
+                    stopPermissionCheck();
+                    Intent backIntent = new Intent(MainActivity.this, MainActivity.class);
+                    backIntent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+                            | Intent.FLAG_ACTIVITY_SINGLE_TOP
+                            | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                            | Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(backIntent);
+                } else if (System.currentTimeMillis() - startTime < 60_000L) {
+                    permHandler.postDelayed(this, 500L);
+                } else {
+                    stopPermissionCheck();
+                }
+            }
+        };
+        permHandler.postDelayed(permCheckRunnable, 500L);
+    }
+
+    private void stopPermissionCheck() {
+        if (permCheckRunnable != null) {
+            permHandler.removeCallbacks(permCheckRunnable);
+            permCheckRunnable = null;
         }
     }
 
@@ -1311,19 +1354,22 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         ThemeRegistry.applySystemBars(this);
         Window window = getWindow();
         String appliedTheme = ThemeRegistry.appliedBaseId(this);
+        boolean hasActiveThemePack = ThemePacks.active(this) != null;
         boolean builtInLightAppearance = BuiltInThemes.LIGHT_ID.equals(appliedTheme)
                 || (BuiltInThemes.SYSTEM_DEFAULT_ID.equals(appliedTheme)
                     && !ThemeRegistry.isDarkTheme(this)
-                    && ThemePacks.active(this) == null);
+                    && !hasActiveThemePack);
+        if (!hasActiveThemePack) {
+            WindowInsetsControllerCompat controller =
+                    WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+            controller.setAppearanceLightStatusBars(builtInLightAppearance);
+            controller.setAppearanceLightNavigationBars(builtInLightAppearance);
+        }
         if (builtInLightAppearance) {
             int statusBarColor = ContextCompat.getColor(this, R.color.mp_light_status_bar);
             window.setStatusBarColor(statusBarColor);
-            WindowInsetsControllerCompat controller =
-                    WindowCompat.getInsetsController(window, window.getDecorView());
-            controller.setAppearanceLightStatusBars(false);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
                 window.setNavigationBarColor(ContextCompat.getColor(this, R.color.mp_light_bottom_bar));
-                controller.setAppearanceLightNavigationBars(true);
             }
         }
         DrawerLayout rootDrawer = findViewById(R.id.drawer_layout);
@@ -1383,6 +1429,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
                 .apply();
         ThemeRegistry.setCurrentId(this,
                 lightTheme ? BuiltInThemes.LIGHT_ID : BuiltInThemes.DARK_ID);
+        setupSystemBars();
     }
 
     private void applyDrawerThemeToSystem() {
@@ -1393,6 +1440,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
                 .putBoolean("systemTheme", true)
                 .apply();
         ThemeRegistry.setCurrentId(this, BuiltInThemes.SYSTEM_DEFAULT_ID);
+        setupSystemBars();
     }
 
     /**
@@ -1464,7 +1512,6 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         prepareLaunchFileListFade(savedInstanceState == null);
         setupSystemBars();
         paneHighlight.attach();
-        checkStoragePerm();
         io.github.abdurazaaqmohammed.mcp.McpAutoStart.startIfEnabled(this);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) mediaProjectionManager = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
         // App language is applied by AppCompatDelegate per-app locales
@@ -5785,6 +5832,14 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
     @Override
     protected void onResume() {
         super.onResume();
+        stopPermissionCheck();
+        if (awaitingAllFilesSettings) {
+            awaitingAllFilesSettings = false;
+            if (doesNotHaveStoragePerm(this)) {
+                MpFeedback.show(this, getString(R.string.storage_perm_needed),
+                        findViewById(R.id.bottomBar));
+            }
+        }
         if (uiAnalysisFlow != null) uiAnalysisFlow.onResume();
         if (pendingBackgroundDrawerClose != 0) {
             int gravity = pendingBackgroundDrawerClose;
@@ -5948,6 +6003,10 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
             });
         }
         FirstRunSetupHelper.maybeRun(this);
+        if (!storagePermissionCheckStarted) {
+            storagePermissionCheckStarted = true;
+            checkStoragePerm();
+        }
     }
 
     private static boolean isDirectlyReadableFile(File f) {
@@ -6056,6 +6115,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
 
     @Override
     protected void onDestroy() {
+        stopPermissionCheck();
         unregisterShizukuStartupListeners();
         FirstRunSetupHelper.onHostDestroyed(this);
         if (legacyResetDialog != null && legacyResetDialog.isShowing()) {
