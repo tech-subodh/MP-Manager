@@ -98,7 +98,7 @@ public final class FileIconArt {
             Canvas canvas = new Canvas(bitmap);
             float scale = sizePx / ARTBOARD;
             canvas.scale(scale, scale);
-            renderSpec(canvas, spec, parentUp, dark, packFolder, packFile);
+            renderSpec(canvas, spec, parentUp, dark, null, null);
             BITMAP_CACHE.put(key, bitmap);
         }
         return new BitmapDrawable(res, bitmap);

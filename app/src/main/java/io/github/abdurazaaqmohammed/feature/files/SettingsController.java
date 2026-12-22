@@ -2379,7 +2379,7 @@ public class SettingsController {
                     AppExecutors.runOnUiIfAlive(activity, () -> {
                         MpFeedback.show(activity, activity.getString(R.string.settings_imported), null);
                         updateAutoBackupPathText();
-                        refreshTheme();
+                        io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry.reload(activity);
                         AppFont.invalidate();
                         refreshFileLists();
                         refreshSidebar();
@@ -2537,7 +2537,7 @@ public class SettingsController {
                         AppExecutors.runOnUiIfAlive(activity, () -> {
                             MpFeedback.show(activity, activity.getString(R.string.settings_imported), null);
                             updateAutoBackupPathText();
-                            refreshTheme();
+                            io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry.reload(activity);
                             AppFont.invalidate();
                             refreshFileLists();
                             refreshSidebar();
