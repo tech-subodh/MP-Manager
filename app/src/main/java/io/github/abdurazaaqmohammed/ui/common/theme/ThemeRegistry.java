@@ -980,7 +980,7 @@ public final class ThemeRegistry {
                     android.view.Menu menu = toolbar.getMenu();
                     if (menu != null) {
                         for (int m = 0; m < menu.size() && m < MAX_CHROME_VIEWS; m++) {
-                            tintIcon(menu.getItem(m).getIcon(), onSurface);
+                            tintIcon(menu.getItem(m).getIcon(), topBarContent);
                         }
                     }
                     any = true;
