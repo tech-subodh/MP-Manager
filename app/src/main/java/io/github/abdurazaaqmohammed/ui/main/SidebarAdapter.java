@@ -993,7 +993,7 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
 
     private void styleFlatDrawerRow(View view) {
         if (!(view instanceof MaterialCardView card)) return;
-        card.setCardCornerRadius(0f);
+        card.setRadius(0f);
         card.setStrokeWidth(0);
         card.setCardBackgroundColor(MaterialColors.getColor(
                 view, com.google.android.material.R.attr.colorSurface, Color.TRANSPARENT));
