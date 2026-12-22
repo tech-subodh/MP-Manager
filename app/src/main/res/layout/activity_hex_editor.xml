@@ -15,7 +15,7 @@
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         app:title="Hex Editor"
-        app:titleTextColor="?attr/colorOnSurface" />
+        app:titleTextColor="?attr/mpTopBarContentColor" />
 
     <include
         android:id="@+id/searchPanel"

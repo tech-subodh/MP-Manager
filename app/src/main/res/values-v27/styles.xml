@@ -2,7 +2,7 @@
 <resources>
     <!-- API 27+: windowLightNavigationBar works, so light themes can keep the
          surface-colored navigation bar with dark system icons. -->
-    <style name="Theme.MyApp.System" parent="Theme.Material3.DynamicColors.Light.NoActionBar">
+    <style name="Theme.MyApp.System" parent="@style/Theme.MPManager.LightPalette">
         <item name="mpTopBarSurface">@color/mp_light_status_bar</item>
         <item name="mpTopBarContentColor">@android:color/white</item>
         <item name="mpTopBarSubtitleColor">@color/mp_light_top_bar_subtitle</item>

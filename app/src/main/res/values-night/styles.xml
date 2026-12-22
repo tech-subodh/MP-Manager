@@ -9,11 +9,13 @@
         <item name="android:windowLightNavigationBar">false</item>
     </style>
     <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.Material3">
-        <item name="android:colorBackground">?attr/colorSurface</item>
-        <item name="colorSurface">?attr/colorSurface</item>
+        <item name="android:colorBackground">?attr/colorSurfaceVariant</item>
+        <item name="colorSurface">?attr/colorSurfaceVariant</item>
         <item name="popupMenuStyle">@style/Widget.MPManager.PopupMenu</item>
         <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="tint">?attr/colorOnSurface</item>
+        <item name="colorControlHighlight">@color/mp_dark_accent_highlight</item>
+        <item name="android:colorControlHighlight">@color/mp_dark_accent_highlight</item>
     </style>
     <style name="ThemeOverlay.MPManager.MaterialAlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.MPManager.Dialog</item>

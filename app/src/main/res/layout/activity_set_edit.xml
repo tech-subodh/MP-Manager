@@ -19,7 +19,7 @@
             android:layout_height="?attr/actionBarSize"
             app:title="@string/settings_editor_title"
             app:navigationIcon="@drawable/ic_left_arrow_mt"
-            app:navigationIconTint="?attr/colorOnSurface">
+            app:navigationIconTint="?attr/mpTopBarContentColor">
 
             <LinearLayout
                 android:id="@+id/btnToolbarFavorites"

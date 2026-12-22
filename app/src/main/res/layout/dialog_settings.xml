@@ -15,7 +15,7 @@
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             app:navigationIcon="@drawable/ic_left_arrow_mt"
-            app:navigationIconTint="?attr/colorOnSurface"
+            app:navigationIconTint="?attr/mpTopBarContentColor"
             app:title="@string/settings" />
 
     </com.google.android.material.appbar.AppBarLayout>

@@ -10,9 +10,9 @@
         android:id="@+id/classFileToolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="?attr/colorSurface"
-        app:titleTextColor="?attr/colorOnSurface"
-        app:subtitleTextColor="?attr/colorOnSurfaceVariant" />
+        android:background="?attr/mpTopBarSurface"
+        app:titleTextColor="?attr/mpTopBarContentColor"
+        app:subtitleTextColor="?attr/mpTopBarSubtitleColor" />
 
     <ScrollView
         android:layout_width="match_parent"

@@ -9,9 +9,9 @@
         android:id="@+id/classAnnotationToolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="?attr/colorSurface"
+        android:background="?attr/mpTopBarSurface"
         app:title="@string/jasm_annotations_title"
-        app:titleTextColor="?attr/colorOnSurface" />
+        app:titleTextColor="?attr/mpTopBarContentColor" />
 
     <ScrollView
         android:layout_width="match_parent"

@@ -10,7 +10,7 @@
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         app:title="@string/compare_dex"
-        app:titleTextColor="?attr/colorOnSurface" />
+        app:titleTextColor="?attr/mpTopBarContentColor" />
 
     <FrameLayout
         android:id="@+id/compare_dex_content"

@@ -971,14 +971,12 @@ public final class ThemeRegistry {
                             (androidx.appcompat.widget.Toolbar) child;
                     toolbar.setBackground(new ColorDrawable(attrColor(activity,
                             R.attr.mpTopBarSurface)));
-                    int onSurface = attrColor(activity,
-                            com.google.android.material.R.attr.colorOnSurface);
-                    int onSurfaceVariant = attrColor(activity,
-                            com.google.android.material.R.attr.colorOnSurfaceVariant);
-                    toolbar.setTitleTextColor(onSurface);
-                    toolbar.setSubtitleTextColor(onSurfaceVariant);
-                    tintIcon(toolbar.getNavigationIcon(), onSurface);
-                    tintIcon(toolbar.getOverflowIcon(), onSurface);
+                    int topBarContent = attrColor(activity, R.attr.mpTopBarContentColor);
+                    int topBarSubtitle = attrColor(activity, R.attr.mpTopBarSubtitleColor);
+                    toolbar.setTitleTextColor(topBarContent);
+                    toolbar.setSubtitleTextColor(topBarSubtitle);
+                    tintIcon(toolbar.getNavigationIcon(), topBarContent);
+                    tintIcon(toolbar.getOverflowIcon(), topBarContent);
                     android.view.Menu menu = toolbar.getMenu();
                     if (menu != null) {
                         for (int m = 0; m < menu.size() && m < MAX_CHROME_VIEWS; m++) {
@@ -994,9 +992,9 @@ public final class ThemeRegistry {
                     toolbar.setBackground(new ColorDrawable(attrColor(activity,
                             R.attr.mpTopBarSurface)));
                     toolbar.setTitleTextColor(attrColor(activity,
-                            com.google.android.material.R.attr.colorOnSurface));
+                            R.attr.mpTopBarContentColor));
                     toolbar.setSubtitleTextColor(attrColor(activity,
-                            com.google.android.material.R.attr.colorOnSurfaceVariant));
+                            R.attr.mpTopBarSubtitleColor));
                     any = true;
                 } catch (Throwable ignored) {
                 }

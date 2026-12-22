@@ -13,7 +13,7 @@
         android:layout_height="?attr/actionBarSize"
         app:title="@string/app_ops"
         app:navigationIcon="@drawable/ic_left_arrow_mt"
-        app:navigationIconTint="?attr/colorOnSurface" />
+        app:navigationIconTint="?attr/mpTopBarContentColor" />
 
     <!-- Filter Chips Scroll (All, User, System, Disabled, Hidden) -->
     <HorizontalScrollView

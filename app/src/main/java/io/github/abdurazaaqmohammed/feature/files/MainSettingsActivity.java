@@ -187,7 +187,8 @@ public class MainSettingsActivity extends BaseActivity {
         MaterialToolbar toolbar = scaffold.toolbar();
         toolbar.setId(R.id.settingsToolbar);
         toolbar.setNavigationIcon(R.drawable.ic_left_arrow_mt);
-        toolbar.setNavigationIconTint(scaffold.onSurfaceColor());
+        toolbar.setNavigationIconTint(MaterialColors.getColor(
+                this, R.attr.mpTopBarContentColor, scaffold.onSurfaceColor()));
         toolbar.setNavigationContentDescription(
                 androidx.appcompat.R.string.abc_action_bar_up_description);
         toolbar.setNavigationOnClickListener(v -> finish());

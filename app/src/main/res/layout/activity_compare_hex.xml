@@ -10,7 +10,7 @@
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         app:title="@string/compare_hex"
-        app:titleTextColor="?attr/colorOnSurface" />
+        app:titleTextColor="?attr/mpTopBarContentColor" />
 
     <TextView
         android:id="@+id/hex_diff_summary"
