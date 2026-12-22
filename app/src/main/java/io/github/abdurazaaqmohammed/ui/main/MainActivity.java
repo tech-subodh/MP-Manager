@@ -163,8 +163,10 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.GestureDetectorCompat;
+import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.core.widget.NestedScrollView;
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
@@ -305,6 +307,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
     private Runnable permCheckRunnable;
     private boolean storagePermissionCheckStarted;
     private boolean awaitingAllFilesSettings;
+    private View statusBarInsetBackdrop;
     private boolean systemTheme;
     public int theme;
     private boolean checkForUpdates;
@@ -1359,15 +1362,17 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
                 || (BuiltInThemes.SYSTEM_DEFAULT_ID.equals(appliedTheme)
                     && !ThemeRegistry.isDarkTheme(this)
                     && !hasActiveThemePack);
+        WindowInsetsControllerCompat controller =
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        controller.setAppearanceLightStatusBars(false);
         if (!hasActiveThemePack) {
-            WindowInsetsControllerCompat controller =
-                    WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
-            controller.setAppearanceLightStatusBars(false);
             controller.setAppearanceLightNavigationBars(builtInLightAppearance);
         }
+        int topBarColor = MaterialColors.getColor(this, R.attr.mpTopBarSurface,
+                window.getStatusBarColor());
+        window.setStatusBarColor(topBarColor);
+        updateStatusBarInsetBackdrop(topBarColor);
         if (builtInLightAppearance) {
-            int statusBarColor = ContextCompat.getColor(this, R.color.mp_light_status_bar);
-            window.setStatusBarColor(statusBarColor);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
                 window.setNavigationBarColor(ContextCompat.getColor(this, R.color.mp_light_bottom_bar));
             }
@@ -1389,6 +1394,30 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
                         ContextCompat.getColor(this, R.color.mp_popup_ambient_shadow));
             }
         }
+    }
+
+    private void updateStatusBarInsetBackdrop(int color) {
+        View decorView = getWindow().getDecorView();
+        if (!(decorView instanceof ViewGroup decorGroup)) return;
+        if (statusBarInsetBackdrop == null) {
+            // Draw the toolbar color behind transparent status bars on edge-to-edge devices.
+            View backdrop = new View(this);
+            backdrop.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            decorGroup.addView(backdrop,
+                    new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));
+            statusBarInsetBackdrop = backdrop;
+            ViewCompat.setOnApplyWindowInsetsListener(decorView, (view, insets) -> {
+                int insetHeight = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
+                ViewGroup.LayoutParams layoutParams = backdrop.getLayoutParams();
+                if (layoutParams.height != insetHeight) {
+                    layoutParams.height = insetHeight;
+                    backdrop.setLayoutParams(layoutParams);
+                }
+                return insets;
+            });
+        }
+        statusBarInsetBackdrop.setBackgroundColor(color);
+        ViewCompat.requestApplyInsets(decorView);
     }
 
     private void setupSidebarHeaderActions() {
