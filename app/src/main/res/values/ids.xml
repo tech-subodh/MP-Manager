@@ -36,4 +36,9 @@
     <item name="minimizedBubble" type="id" />
     <!-- Keep the player playlist button addressable when UiButtons creates it. -->
     <item name="btnPlaylist" type="id" />
+    <item name="apkDialogMore" type="id" />
+    <item name="apkDialogView" type="id" />
+    <item name="apkDialogInstall" type="id" />
+    <item name="apkMoreMenuEditButton" type="id" />
+    <item name="apkSignatureDetails" type="id" />
 </resources>

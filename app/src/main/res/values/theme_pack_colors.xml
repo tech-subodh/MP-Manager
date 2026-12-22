@@ -77,6 +77,7 @@
     <color name="theme_pack_surface_container_high">#ECE6F0</color>
     <style name="ThemePackSurfaceContainerHigh">
         <item name="colorSurfaceContainerHigh">@color/theme_pack_surface_container_high</item>
+        <item name="mpApkDialogSurface">@color/theme_pack_surface_container_high</item>
     </style>
     <color name="theme_pack_surface_container_highest">#E6E0E9</color>
     <style name="ThemePackSurfaceContainerHighest">

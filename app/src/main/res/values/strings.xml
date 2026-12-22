@@ -316,6 +316,17 @@
     
     <string name="media_player">Media player</string>
     <string name="apk_info">APK info</string>
+    <string name="apk_function">Function</string>
+    <string name="apk_detail_copied">Has been copied to the clipboard</string>
+    <string name="apk_signature_details">Signature details</string>
+    <string name="apk_open_path">Open path</string>
+    <string name="apk_data_directory_1">Data directory 1</string>
+    <string name="apk_data_directory_2">Data directory 2</string>
+    <string name="apk_path">APK path</string>
+    <string name="apk_first_install">First install</string>
+    <string name="apk_last_update">Last update</string>
+    <string name="apk_data_directory">Data directory %1$d</string>
+    <string name="apk_external_data_directory">External data directory %1$d</string>
     <string name="apk_cannot_share_with_plugin">Cannot share this APK with the plugin</string>
     <string name="apk_path_not_accessible">Path %1$s not accessible</string>
     <string name="pdf_viewer">PDF viewer</string>

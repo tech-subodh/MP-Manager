@@ -11,6 +11,7 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.ParcelFileDescriptor;
 import android.os.SystemClock;
+import android.text.ClipboardManager;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -152,6 +153,36 @@ public class ApkInfoDialogsInstrumentedTest {
         assertTrue("Activity still alive", !host.isDestroyed());
     }
 
+    @Test public void tappingApkDetailCopiesTheFullValue() throws Exception {
+        File apk = new File(context.getPackageCodePath());
+        instrumentation.runOnMainSync(() -> dialogs.showApkInfoDialog(apk, apk.getName()));
+
+        View dialog = pollById(R.id.apkDialogActionBar, 15_000);
+        assertNotNull("APK info dialog shown", dialog);
+        TextView packageValue = dialog.findViewById(R.id.pkgName);
+        long deadline = SystemClock.uptimeMillis() + 15_000;
+        String displayedPackage = "";
+        while (SystemClock.uptimeMillis() < deadline) {
+            String[] current = {""};
+            instrumentation.runOnMainSync(() ->
+                    current[0] = packageValue.getText().toString());
+            displayedPackage = current[0];
+            if (!displayedPackage.isEmpty()
+                    && !context.getString(R.string.loading).contentEquals(displayedPackage)) {
+                break;
+            }
+            Thread.sleep(100);
+        }
+        assertEquals("Package value loaded", context.getPackageName(), displayedPackage);
+
+        View packageRow = dialog.findViewById(R.id.rowPkgName);
+        instrumentation.runOnMainSync(packageRow::performClick);
+        ClipboardManager clipboard =
+                (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+        assertEquals("Tap copies the full package value",
+                context.getPackageName(), clipboard.getText().toString());
+    }
+
     private View pollByTitle(String title, long timeoutMs) throws InterruptedException {
         long deadline = SystemClock.uptimeMillis() + timeoutMs;
         while (SystemClock.uptimeMillis() < deadline) {
@@ -161,6 +192,20 @@ public class ApkInfoDialogsInstrumentedTest {
                 TextView candidate = root.findViewById(androidx.appcompat.R.id.alertTitle);
                 if (candidate == null || candidate.getText() == null) continue;
                 if (title.contentEquals(candidate.getText())) return root;
+            }
+            Thread.sleep(150);
+        }
+        return null;
+    }
+
+    private View pollById(int id, long timeoutMs) throws InterruptedException {
+        long deadline = SystemClock.uptimeMillis() + timeoutMs;
+        while (SystemClock.uptimeMillis() < deadline) {
+            for (View root : WindowInspector.getGlobalWindowViews()) {
+                if (ownerActivity(root) != host || !root.isShown() || !root.isLaidOut()
+                        || root == host.getWindow().peekDecorView()) continue;
+                View candidate = root.findViewById(id);
+                if (candidate != null) return root;
             }
             Thread.sleep(150);
         }

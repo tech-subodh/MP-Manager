@@ -39,6 +39,7 @@
     <attr name="mpTopBarContentColor" format="color|reference" />
     <attr name="mpTopBarSubtitleColor" format="color|reference" />
     <attr name="mpBottomBarSurface" format="color|reference" />
+    <attr name="mpApkDialogSurface" format="color|reference" />
     <attr name="mpBottomBarDivider" format="color|reference" />
     <attr name="mpBottomBarEnabledIconColor" format="color|reference" />
     <attr name="mpBottomBarDisabledIconColor" format="color|reference" />

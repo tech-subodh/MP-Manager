@@ -935,7 +935,7 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
         boolean hidden = isHidden(entry);
         boolean isPinFolder = entry.type == EntryType.PIN && (entry.file != null || entry.icon == R.drawable.folder_24px);
         boolean useFileArt = !hidden && ((entry.type == EntryType.BOOKMARK && entry.file != null) || isPinFolder);
-        styleFlatDrawerRow(view);
+        styleSidebarOptionRow(view, holder.optionText, holder.optionIcon);
         styleSidebarOptionIcon(holder.optionIcon, !useFileArt);
         if (useFileArt) {
             ImageViewCompat.setImageTintList(holder.optionIcon, null);
@@ -1005,6 +1005,25 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
             float density = context.getResources().getDisplayMetrics().density;
             row.setMinimumHeight(Math.round(48 * density));
             row.setPadding(Math.round(16 * density), 0, Math.round(12 * density), 0);
+        }
+    }
+
+    private void styleSidebarOptionRow(View view, TextView text, ImageView icon) {
+        styleFlatDrawerRow(view);
+        float density = context.getResources().getDisplayMetrics().density;
+        if (view instanceof MaterialCardView card && card.getChildAt(0) instanceof ViewGroup row) {
+            row.setPadding(Math.round(12 * density), 0, Math.round(8 * density), 0);
+        }
+        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        ViewGroup.LayoutParams iconParams = icon.getLayoutParams();
+        if (iconParams instanceof ViewGroup.MarginLayoutParams margins) {
+            margins.setMarginEnd(Math.round(8 * density));
+            icon.setLayoutParams(margins);
+        }
+        ViewGroup.LayoutParams textParams = text.getLayoutParams();
+        if (textParams instanceof ViewGroup.MarginLayoutParams margins) {
+            margins.setMarginEnd(Math.round(4 * density));
+            text.setLayoutParams(margins);
         }
     }
 

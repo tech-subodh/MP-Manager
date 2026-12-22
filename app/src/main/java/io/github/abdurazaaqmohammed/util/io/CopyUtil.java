@@ -5,6 +5,8 @@ import android.app.Dialog;
 import android.content.Context;
 import android.text.ClipboardManager;
 
+import androidx.annotation.StringRes;
+
 import com.honey.product.R;
 import io.github.abdurazaaqmohammed.ui.common.components.MpFeedback;
 import io.github.codehasan.colorpicker.extensions.Extensions;
@@ -25,8 +27,18 @@ public class CopyUtil {
     // dialog anchor, and ApkInfoDialogs copies while its dialog shows.
     public static void copyToClipboard(Dialog d, CharSequence text) {
         Context context = d.getContext();
+        copyToClipboard(d, text, context.getString(R.string.copied_to_clipboard, text));
+    }
+
+    public static void copyToClipboard(Dialog d, CharSequence text,
+                                       @StringRes int feedbackMessageRes) {
+        copyToClipboard(d, text, d.getContext().getString(feedbackMessageRes));
+    }
+
+    private static void copyToClipboard(Dialog d, CharSequence text, CharSequence feedback) {
+        Context context = d.getContext();
         ((ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE)).setText(text);
-        Extensions.showMessage(d, context.getString(R.string.copied_to_clipboard, text));
+        Extensions.showMessage(d, feedback);
     }
 
     public static void copyToClipboard(Context context, CharSequence text) {

@@ -38,7 +38,6 @@ import io.github.abdurazaaqmohammed.ui.UiFields;
 import io.github.abdurazaaqmohammed.feature.apk.ApkOptimizeDialog;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;
 import io.github.abdurazaaqmohammed.ui.common.components.MpFeedback;
-import io.github.abdurazaaqmohammed.ui.common.util.UiButtons;
 import io.github.abdurazaaqmohammed.ui.common.components.MpFields;
 import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
 import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
@@ -78,6 +77,7 @@ import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.text.Editable;
@@ -98,20 +98,15 @@ import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.CompoundButton;
 import android.widget.EditText;
-import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-
-import io.github.codehasan.colorpicker.extensions.Extensions;
 
 import androidx.activity.result.ActivityResult;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.FileProvider;
-import androidx.core.content.res.ResourcesCompat;
-import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -140,6 +135,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InterruptedIOException;
+import java.text.DateFormat;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -148,6 +144,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Date;
 import java.util.Enumeration;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -745,9 +742,16 @@ public class ApkInfoDialogs {
     }
 
     private void showApkMoreDialog(File file, String fileName, String filePath, boolean pane1) {
-        View dialogView = LayoutInflater.from(context).inflate(R.layout.dialog_apk_more_menu, null);
+        MaterialAlertDialogBuilder builder = BaseDialog.builder(context);
+        Context dialogContext = builder.getContext();
+        View dialogView = BaseDialog.inflate(dialogContext, R.layout.dialog_apk_more_menu);
         RecyclerView recyclerView = dialogView.findViewById(R.id.apkMoreMenuList);
-        ImageButton editButton = dialogView.findViewById(R.id.apkMoreMenuEditButton);
+        LinearLayout header = dialogView.findViewById(R.id.apkMoreMenuHeader);
+        MaterialButton editButton = UiButtons.createIcon(
+                dialogContext, R.drawable.edit_24px, R.string.edit);
+        editButton.setId(R.id.apkMoreMenuEditButton);
+        configureBorderlessIconButton(editButton);
+        header.addView(editButton);
 
         List<String> order = ApkMoreMenuOrder.load(context);
         Set<String> hidden = ApkMoreMenuOrder.getHiddenIds(context);
@@ -771,12 +775,13 @@ public class ApkInfoDialogs {
             });
         }
 
-        recyclerView.setLayoutManager(new LinearLayoutManager(context));
+        recyclerView.setLayoutManager(new LinearLayoutManager(dialogContext));
         final RecyclerView.Adapter<?> menuAdapter = new RecyclerView.Adapter<RecyclerView.ViewHolder>() {
             @NonNull
             @Override
             public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-                View v = LayoutInflater.from(context).inflate(R.layout.item_file_menu_action, parent, false);
+                View v = LayoutInflater.from(dialogContext)
+                        .inflate(R.layout.item_apk_function, parent, false);
                 return new RecyclerView.ViewHolder(v) {};
             }
 
@@ -785,18 +790,7 @@ public class ApkInfoDialogs {
                 String actionId = visibleActions.get(position);
                 TextView label = holder.itemView.findViewById(R.id.menuItemLabel);
                 label.setText(ApkMoreMenuOrder.labelFor(context, actionId));
-
-                int iconRes = ApkMoreMenuOrder.iconFor(actionId);
-                Drawable drawable = ResourcesCompat.getDrawable(
-                        context.getResources(), iconRes, context.getTheme());
-                if (drawable != null) {
-                    drawable = DrawableCompat.wrap(drawable).mutate();
-                    int size = Extensions.dp2px(context, 24);
-                    drawable.setBounds(0, 0, size, size);
-                    DrawableCompat.setTint(drawable, MaterialColors.getColor(label, android.R.attr.colorPrimary));
-                }
-                label.setCompoundDrawablesRelative(drawable, null, null, null);
-                label.setCompoundDrawablePadding(Extensions.dp2px(context, 8));
+                AppFont.applyTo(label);
 
                 boolean enabled = true;
                 if (ApkMoreMenuOrder.IL2CPP.equals(actionId)) enabled = nativeState[0];
@@ -817,10 +811,16 @@ public class ApkInfoDialogs {
             }
         };
         recyclerView.setAdapter(menuAdapter);
+        applyBodyChrome(dialogView);
+        int availableHeight = context.getResources().getDisplayMetrics().heightPixels;
+        int menuHeight = Math.min(
+                visibleActions.size() * UiButtons.dp(dialogContext, 52),
+                Math.round(availableHeight * 0.72f));
+        ViewGroup.LayoutParams listLayoutParams = recyclerView.getLayoutParams();
+        listLayoutParams.height = menuHeight;
+        recyclerView.setLayoutParams(listLayoutParams);
 
-        AlertDialog dialog = dialogUtil.getDialogBuilder()
-                .setView(dialogView)
-                .create();
+        AlertDialog dialog = builder.setView(dialogView).create();
         dialogHolder[0] = dialog;
         dialog.show();
         dialogUtil.styleAlertDialog(dialog);
@@ -1705,7 +1705,9 @@ public class ApkInfoDialogs {
     @SuppressLint("RequestInstallPackagesPolicy")
     public void showApkInfoDialog(File file, String fileName, boolean isApksSplit) {
         String filePath = file.getPath();
-        View display = LayoutInflater.from(context).inflate(R.layout.dialog_apk_info, null, false);
+        MaterialAlertDialogBuilder adBuilder = BaseDialog.builder(context);
+        Context dialogContext = adBuilder.getContext();
+        View display = BaseDialog.inflate(dialogContext, R.layout.dialog_apk_info);
         ImageView apkIcon = display.findViewById(R.id.apkIcon);
         TextView apkTitle = display.findViewById(R.id.apkTitle);
         TextView apkVersionName = display.findViewById(R.id.apkVersionName);
@@ -1717,6 +1719,18 @@ public class ApkInfoDialogs {
         TextView apkTargetSdk = display.findViewById(R.id.apkTargetSdk);
         TextView apkMinSdk = display.findViewById(R.id.apkMinSdk);
         TextView apkInstalled = display.findViewById(R.id.apkInstalled);
+        TextView apkFilePath = display.findViewById(R.id.apkFilePath);
+        TextView apkFirstInstall = display.findViewById(R.id.apkFirstInstall);
+        TextView apkLastUpdate = display.findViewById(R.id.apkLastUpdate);
+        TextView apkUid = display.findViewById(R.id.apkUid);
+        TextView apkDataDirectory1 = display.findViewById(R.id.apkDataDirectory1);
+        TextView apkDataDirectory2 = display.findViewById(R.id.apkDataDirectory2);
+        MaterialButton signatureDetails = UiButtons.createIcon(
+                dialogContext, R.drawable.baseline_info_24, R.string.apk_signature_details);
+        signatureDetails.setId(R.id.apkSignatureDetails);
+        signatureDetails.setVisibility(View.GONE);
+        configureBorderlessIconButton(signatureDetails);
+        ((LinearLayout) display.findViewById(R.id.rowSignatures)).addView(signatureDetails);
         apkIcon.setImageDrawable(FileIconLoader.getCachedApkIcon());
         apkTitle.setText(R.string.loading);
         apkVersionName.setText(R.string.loading);
@@ -1724,17 +1738,45 @@ public class ApkInfoDialogs {
         pkgName.setText(R.string.loading);
         signaturesInApk.setText(R.string.loading);
         protectedDisplay.setText(R.string.loading);
+        apkFilePath.setText(filePath);
 
-
-        MaterialAlertDialogBuilder adBuilder = dialogUtil.getDialogBuilder()
-                .setView(display);
-
+        LinearLayout actionBar = display.findViewById(R.id.apkDialogActionBar);
+        MaterialButton moreBtn = UiButtons.create(
+                dialogContext, R.string.apk_function, UiButtons.Variant.TEXT);
+        MaterialButton viewBtn = UiButtons.create(
+                dialogContext, context.getString(R.string.view), UiButtons.Variant.TEXT);
+        MaterialButton installBtn = UiButtons.create(
+                dialogContext, context.getString(R.string.install), UiButtons.Variant.TEXT);
+        moreBtn.setId(R.id.apkDialogMore);
+        viewBtn.setId(R.id.apkDialogView);
+        installBtn.setId(R.id.apkDialogInstall);
+        configureApkActionButton(moreBtn);
+        configureApkActionButton(viewBtn);
+        configureApkActionButton(installBtn);
+        actionBar.addView(moreBtn);
+        View actionSpacer = new View(dialogContext);
+        actionBar.addView(actionSpacer, new LinearLayout.LayoutParams(0, 1, 1f));
+        actionBar.addView(viewBtn);
+        actionBar.addView(installBtn);
+        applyBodyChrome(display);
+        adBuilder.setView(display);
         AlertDialog ad = adBuilder.create();
-        setupPermissionsSection(display, ad, filePath);
-
-        MaterialButton moreBtn = display.findViewById(R.id.apkDialogMore);
-        MaterialButton installBtn = display.findViewById(R.id.apkDialogInstall);
-        MaterialButton viewBtn = display.findViewById(R.id.apkDialogView);
+        setupPermissionsSection(display, ad, filePath, dialogContext);
+        bindApkDetailCopy(display.findViewById(R.id.rowPkgName), pkgName, ad);
+        bindApkDetailCopy(display.findViewById(R.id.rowVersionCode), verCode, ad);
+        bindApkDetailCopy(display.findViewById(R.id.rowFileSize), fileSize, ad);
+        bindApkDetailCopy(display.findViewById(R.id.rowSignatures), signaturesInApk, ad);
+        bindApkDetailCopy(display.findViewById(R.id.rowProtected), protectedDisplay, ad);
+        bindApkDetailCopy(display.findViewById(R.id.rowTargetSdk), apkTargetSdk, ad);
+        bindApkDetailCopy(display.findViewById(R.id.rowMinSdk), apkMinSdk, ad);
+        bindApkDetailCopy(display.findViewById(R.id.rowInstalled), apkInstalled, ad);
+        bindApkDetailCopy(display.findViewById(R.id.rowApkPath), apkFilePath, ad);
+        bindApkDetailCopy(display.findViewById(R.id.rowFirstInstall), apkFirstInstall, ad);
+        bindApkDetailCopy(display.findViewById(R.id.rowLastUpdate), apkLastUpdate, ad);
+        bindApkDetailCopy(display.findViewById(R.id.rowUid), apkUid, ad);
+        bindApkDetailCopy(display.findViewById(R.id.rowDataDirectory1), apkDataDirectory1, ad);
+        bindApkDetailCopy(display.findViewById(R.id.rowDataDirectory2), apkDataDirectory2, ad);
+        final boolean[] sigClickable = {false};
         moreBtn.setOnClickListener(v -> {
             ad.dismiss();
             showApkMoreDialog(file, fileName, filePath, pane1);
@@ -1746,6 +1788,12 @@ public class ApkInfoDialogs {
         viewBtn.setOnClickListener(v -> {
             ad.dismiss();
             openZipFile(file);
+        });
+        signatureDetails.setOnClickListener(v -> {
+            if (sigClickable[0]) {
+                ad.dismiss();
+                SignatureInfoDialog.show(context, dialogUtil, file);
+            }
         });
 
         dialogUtil.styleAlertDialog(ad);
@@ -1769,10 +1817,11 @@ public class ApkInfoDialogs {
                 if (rootInfoLoaded[0]) return;
                 rootInfoLoaded[0] = true;
                 rootInfoContent.removeAllViews();
-                TextView loading = new TextView(context);
+                TextView loading = new TextView(dialogContext);
                 loading.setText(R.string.loading);
                 loading.setTextSize(12);
                 loading.setPadding(0, dp(4), 0, dp(4));
+                AppFont.applyTo(loading);
                 rootInfoContent.addView(loading);
                 AppExecutors.io().execute(() -> {
                     // Capture the package name on the UI thread first — posting
@@ -1831,10 +1880,11 @@ public class ApkInfoDialogs {
                     if (TextUtils.isEmpty(pkgNameStr)) {
                         AppExecutors.runOnUiIfAlive(context, () -> {
                             rootInfoContent.removeAllViews();
-                            TextView empty = new TextView(context);
+                            TextView empty = new TextView(dialogContext);
                             empty.setText(R.string.no_root_info_available);
                             empty.setTextSize(12);
                             empty.setPadding(0, dp(4), 0, dp(4));
+                            AppFont.applyTo(empty);
                             rootInfoContent.addView(empty);
                         });
                         return;
@@ -1849,19 +1899,29 @@ public class ApkInfoDialogs {
                             ? apkPaths.get(0) : null;
                     AppExecutors.runOnUiIfAlive(context, () -> {
                         rootInfoContent.removeAllViews();
-                        if (!TextUtils.isEmpty(uid)) addRootInfoRow(rootInfoContent, "UID", uid, null, ad);
-                        if (!TextUtils.isEmpty(baseApkPath)) addRootInfoRow(rootInfoContent, "APK Path", baseApkPath, baseApkPath, ad);
-                        for (String dir : dataDirs) {
-                            String label = dir.contains("/data/data/")
-                                    || dir.contains("/data/user")
-                                    || dir.contains("/data/user_de/") ? "Data Dir" : "External Data Dir";
-                            addRootInfoRow(rootInfoContent, label, dir, dir, ad);
+                        if (!TextUtils.isEmpty(uid)) {
+                            addRootInfoRow(rootInfoContent, dialogContext.getString(R.string.app_ops_info_uid),
+                                    uid, null, dialogContext, ad);
+                        }
+                        if (!TextUtils.isEmpty(baseApkPath)) {
+                            addRootInfoRow(rootInfoContent, dialogContext.getString(R.string.apk_path),
+                                    baseApkPath, baseApkPath, dialogContext, ad);
+                        }
+                        int dataDirectoryIndex = 1;
+                        if (dataDirs != null) {
+                            for (String dir : dataDirs) {
+                                if (TextUtils.isEmpty(dir)) continue;
+                                String label = dialogContext.getString(
+                                        R.string.apk_data_directory, dataDirectoryIndex++);
+                                addRootInfoRow(rootInfoContent, label, dir, dir, dialogContext, ad);
+                            }
                         }
                         if (rootInfoContent.getChildCount() == 0) {
-                            TextView empty = new TextView(context);
+                            TextView empty = new TextView(dialogContext);
                             empty.setText(R.string.no_root_info_available);
                             empty.setTextSize(12);
                             empty.setPadding(0, dp(4), 0, dp(4));
+                            AppFont.applyTo(empty);
                             rootInfoContent.addView(empty);
                         }
                     });
@@ -1880,7 +1940,6 @@ public class ApkInfoDialogs {
         // Basic rows are published first; heavier extractors publish independently.
         // Identity changes (APK replaced while the dialog is open) cancel stale writes.
         final String[] appMeta = new String[]{"", ""}; // [0]: label, [1]: version+code
-        final boolean[] sigClickable = {false};
         final ApkInfoLoader loader = new ApkInfoLoader(context, file, new ApkInfoLoader.Listener() {
             @Override
             public void onBasic(ApkInfoLoader.Basic basic) {
@@ -1913,6 +1972,7 @@ public class ApkInfoDialogs {
                         ? context.getString(R.string.version_name_unset) : basic.versionName)
                         + (basic.versionCode > 0 ? " (" + basic.versionCode + ")" : "");
                 final CharSequence finalComparison = comparison;
+                final PackageInfo installedPackage = installed;
                 appMeta[0] = basic.label;
                 appMeta[1] = finalVerName;
                 AppExecutors.runOnUiIfAlive(context, () -> {
@@ -1922,7 +1982,6 @@ public class ApkInfoDialogs {
                     apkVersionName.setText(finalVerName);
                     verCode.setText(basic.versionCode > 0 ? String.valueOf(basic.versionCode) : "—");
                     pkgName.setText(basic.packageName);
-                    uiHelper.scrollTextView(pkgName);
                     // Entry count arrives separately; show only the size until
                     // onEntries supplies the real count (avoid a misleading 0).
                     fileSize.setText(Formatter.formatFileSize(context, file.length()));
@@ -1933,7 +1992,37 @@ public class ApkInfoDialogs {
                     apkMinSdk.setText(min < 0 ? context.getString(R.string.unknown_sdk)
                             : ApkInfoUtil.getAndroidVersionName(min));
                     apkInstalled.setText(finalComparison);
-                    uiHelper.scrollTextView(apkInstalled);
+                    if (installedPackage != null) {
+                        DateFormat dateFormat = DateFormat.getDateTimeInstance(
+                                DateFormat.MEDIUM, DateFormat.SHORT);
+                        if (installedPackage.firstInstallTime > 0) {
+                            apkFirstInstall.setText(dateFormat.format(
+                                    new Date(installedPackage.firstInstallTime)));
+                            display.findViewById(R.id.rowFirstInstall).setVisibility(View.VISIBLE);
+                        }
+                        if (installedPackage.lastUpdateTime > 0) {
+                            apkLastUpdate.setText(dateFormat.format(
+                                    new Date(installedPackage.lastUpdateTime)));
+                            display.findViewById(R.id.rowLastUpdate).setVisibility(View.VISIBLE);
+                        }
+                        ApplicationInfo installedApp = installedPackage.applicationInfo;
+                        if (installedApp != null) {
+                            apkUid.setText(String.valueOf(installedApp.uid));
+                            display.findViewById(R.id.rowUid).setVisibility(View.VISIBLE);
+                            if (!TextUtils.isEmpty(installedApp.dataDir)) {
+                                apkDataDirectory1.setText(installedApp.dataDir);
+                                display.findViewById(R.id.rowDataDirectory1)
+                                        .setVisibility(View.VISIBLE);
+                            }
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
+                                    && !TextUtils.isEmpty(installedApp.deviceProtectedDataDir)
+                                    && !installedApp.deviceProtectedDataDir.equals(installedApp.dataDir)) {
+                                apkDataDirectory2.setText(installedApp.deviceProtectedDataDir);
+                                display.findViewById(R.id.rowDataDirectory2)
+                                        .setVisibility(View.VISIBLE);
+                            }
+                        }
+                    }
                 });
             }
 
@@ -1953,6 +2042,7 @@ public class ApkInfoDialogs {
                 AppExecutors.runOnUiIfAlive(context, () -> {
                     if (!ad.isShowing()) return;
                     signaturesInApk.setText(analyzed ? label : context.rss.getString(android.R.string.unknownName));
+                    signatureDetails.setVisibility(sigClickable[0] ? View.VISIBLE : View.GONE);
                 });
             }
 
@@ -1995,12 +2085,6 @@ public class ApkInfoDialogs {
         });
         ad.setOnDismissListener(d -> loader.cancel());
 
-        signaturesInApk.setOnClickListener(v -> {
-            if (sigClickable[0]) {
-                ad.dismiss();
-                SignatureInfoDialog.show(context, dialogUtil, file);
-            }
-        });
         View.OnLongClickListener lcl = v -> {
             if (v instanceof TextView tv) CopyUtil.copyToClipboard(ad, tv.getText());
             return true;
@@ -2019,66 +2103,128 @@ public class ApkInfoDialogs {
         apkTargetSdk.setOnLongClickListener(lcl);
         apkMinSdk.setOnLongClickListener(lcl);
         apkInstalled.setOnLongClickListener(lcl);
+        apkFilePath.setOnLongClickListener(lcl);
+        apkFirstInstall.setOnLongClickListener(lcl);
+        apkLastUpdate.setOnLongClickListener(lcl);
+        apkUid.setOnLongClickListener(lcl);
+        apkDataDirectory1.setOnLongClickListener(lcl);
+        apkDataDirectory2.setOnLongClickListener(lcl);
         loader.start();
+    }
+
+    private static void configureApkActionButton(MaterialButton button) {
+        AppFont.applyTo(button);
+        button.setAllCaps(true);
+        button.setTextSize(14);
+        button.setTextColor(MaterialColors.getColor(
+                button, com.google.android.material.R.attr.colorPrimary));
+        button.setInsetTop(0);
+        button.setInsetBottom(0);
+        button.setPaddingRelative(UiButtons.dp(button.getContext(), 10), 0,
+                UiButtons.dp(button.getContext(), 10), 0);
+    }
+
+    private static void configureBorderlessIconButton(MaterialButton button) {
+        button.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                android.graphics.Color.TRANSPARENT));
+        button.setIconTint(android.content.res.ColorStateList.valueOf(
+                MaterialColors.getColor(button,
+                        com.google.android.material.R.attr.colorOnSurfaceVariant)));
+    }
+
+    private void bindApkDetailCopy(View row, TextView value, AlertDialog dialog) {
+        row.setOnClickListener(v -> {
+            CharSequence text = value.getText();
+            if (TextUtils.isEmpty(text) || text.equals(context.getString(R.string.loading))) return;
+            CopyUtil.copyToClipboard(dialog, text, R.string.apk_detail_copied);
+        });
     }
 
     private void openZipFile(File file) {
         context.loadZipFolderInPane(file, "", pane1, true);
     }
 
-    private void addRootInfoRow(LinearLayout parent, String label, String value, String tapPath, AlertDialog ad) {
-        LinearLayout row = new LinearLayout(context);
+    private void addRootInfoRow(LinearLayout parent, String label, String value, String tapPath,
+                                Context dialogContext, AlertDialog ad) {
+        LinearLayout row = new LinearLayout(dialogContext);
+        row.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         row.setOrientation(LinearLayout.VERTICAL);
         row.setPadding(0, dp(4), 0, dp(4));
+        row.setMinimumHeight(dp(48));
+        android.util.TypedValue rowBackground = new android.util.TypedValue();
+        if (dialogContext.getTheme().resolveAttribute(
+                android.R.attr.selectableItemBackground, rowBackground, true)) {
+            row.setBackgroundResource(rowBackground.resourceId);
+        }
+        row.setClickable(true);
+        row.setFocusable(true);
 
-        TextView labelView = new TextView(context);
+        TextView labelView = new TextView(dialogContext);
         labelView.setText(label);
-        labelView.setTextSize(11);
+        labelView.setTextSize(14);
         labelView.setTextColor(MaterialColors.getColor(labelView, com.google.android.material.R.attr.colorOnSurfaceVariant));
+        AppFont.applyTo(labelView);
         row.addView(labelView);
 
-        TextView valueView = new TextView(context);
+        LinearLayout valueRow = new LinearLayout(dialogContext);
+        valueRow.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        valueRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        valueRow.setOrientation(LinearLayout.HORIZONTAL);
+        TextView valueView = new TextView(dialogContext);
         valueView.setText(value);
-        valueView.setTextSize(12);
+        valueView.setTextSize(14);
         valueView.setTypeface(Typeface.MONOSPACE);
-        valueView.setMaxLines(2);
+        valueView.setSingleLine(true);
         valueView.setEllipsize(TextUtils.TruncateAt.END);
-        row.addView(valueView);
+        valueView.setTextColor(MaterialColors.getColor(
+                valueView, com.google.android.material.R.attr.colorOnSurface));
+        AppFont.applyTo(valueView);
+        valueRow.addView(valueView, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         if (tapPath != null) {
-            row.setClickable(true);
-            row.setFocusable(true);
-            row.setOnClickListener(v -> {
-                ad.dismiss();
-                // Mirror root folder navigation from the main file manager:
-                // plain File.exists() is false for /data/data on Android even
-                // with root, so check via AccessManager (root/Shizuku) first.
-                boolean exists = false;
-                boolean isFile = false;
-                try {
-                    exists = PrivilegeManager.Files.exists(context, tapPath)
-                            || new File(tapPath).exists();
-                } catch (Exception ignored) {}
-                if (!exists) {
-                    feedback(context.getString(R.string.apk_path_not_accessible, tapPath));
-                    return;
-                }
-                try {
-                    // PrivilegeManager.Files routes through the active backend
-                    // (Shizuku or root) and falls back to plain File checks.
-                    isFile = PrivilegeManager.Files.isFile(context, tapPath);
-                } catch (Exception ignored) {
-                    isFile = new File(tapPath).isFile();
-                }
-                File target = isFile ? new File(tapPath).getParentFile() : new File(tapPath);
-                if (target != null) {
-                    context.loadFolderInPane(target, pane1);
-
-                }
-            });
+            MaterialButton openPathButton = UiButtons.createIcon(
+                    dialogContext, R.drawable.folder_24px, R.string.apk_open_path);
+            configureBorderlessIconButton(openPathButton);
+            openPathButton.setOnClickListener(v -> openRootPath(tapPath, ad));
+            valueRow.addView(openPathButton, new LinearLayout.LayoutParams(
+                    dp(48), dp(48)));
         }
+        row.addView(valueRow);
+        row.setOnClickListener(v -> {
+            if (!TextUtils.isEmpty(value)) {
+                CopyUtil.copyToClipboard(ad, value, R.string.apk_detail_copied);
+            }
+        });
 
         parent.addView(row);
+    }
+
+    private void openRootPath(String tapPath, AlertDialog dialog) {
+        dialog.dismiss();
+        // Mirror root folder navigation from the main file manager:
+        // plain File.exists() is false for /data/data on Android even with root.
+        boolean exists = false;
+        boolean isFile = false;
+        try {
+            exists = PrivilegeManager.Files.exists(context, tapPath)
+                    || new File(tapPath).exists();
+        } catch (Exception ignored) {}
+        if (!exists) {
+            feedback(context.getString(R.string.apk_path_not_accessible, tapPath));
+            return;
+        }
+        try {
+            isFile = PrivilegeManager.Files.isFile(context, tapPath);
+        } catch (Exception ignored) {
+            isFile = new File(tapPath).isFile();
+        }
+        File target = isFile ? new File(tapPath).getParentFile() : new File(tapPath);
+        if (target != null) {
+            context.loadFolderInPane(target, pane1);
+        }
     }
 
     private int dp(int dp) {
@@ -2162,7 +2308,8 @@ public class ApkInfoDialogs {
         });
     }
 
-    private void setupPermissionsSection(View display, AlertDialog ad, String filePath) {
+    private void setupPermissionsSection(View display, AlertDialog ad, String filePath,
+                                         Context dialogContext) {
         LinearLayout header = display.findViewById(R.id.permissionsHeader);
         TextView summaryView = display.findViewById(R.id.apkPermissionsSummary);
         ImageView chevron = display.findViewById(R.id.apkPermissionsChevron);
@@ -2196,7 +2343,7 @@ public class ApkInfoDialogs {
         final boolean[] loading = {false};
         final ApkPermissionAnalyzer.Risk[] activeRisk = {null};
         final String[] queryHolder = {""};
-        final LayoutInflater inflater = LayoutInflater.from(context);
+        final LayoutInflater inflater = LayoutInflater.from(dialogContext);
 
         Runnable renderList = () -> {
             listContainer.removeAllViews();

@@ -5,6 +5,7 @@
     <color name="mp_dark_status_bar">#FF212121</color>
     <color name="mp_dark_main_surface">#FF303030</color>
     <color name="mp_dark_dialog_surface">#FF424242</color>
+    <color name="mp_light_dialog_surface">#FFFFFFFF</color>
     <color name="mp_dark_bottom_bar">#1E1E1E</color>
     <color name="mp_dark_divider">#333333</color>
     <color name="mp_dark_popup_surface">#FF262D35</color>
