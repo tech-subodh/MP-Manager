@@ -1165,7 +1165,6 @@ Layout Inspector
     <string name="include_bookmark_groups_sidebar">Include bookmark groups in sidebar</string>
     <string name="sidebar_collapse">Collapse section</string>
     <string name="sidebar_expand">Expand section</string>
-    <string name="organize_sidebar">Organize sidebar</string>
     <string name="sidebar_add_tool">Add to sidebar</string>
     <string name="sidebar_remove_tool">Remove from sidebar</string>
     <string name="sidebar_tool_added">Added to sidebar</string>
@@ -2062,6 +2061,7 @@ Strings are sent to the external service you configured.</string>
     <string name="no_mounted_storage_found">No mounted storage found.</string>
     <string name="manage_storage">Manage storage</string>
     <string name="open_location">Open location</string>
+    <string name="root_directory">Root Directory</string>
     <string name="internal_storage">Internal storage</string>
     <string name="fast_environment">Fast Environment</string>
     <string name="fast_environment_explanation">Fast Environment is the app\'s private cache folder. Work with many files is faster in this folder. Android can clear this folder at any time. Do not keep important files here.</string>

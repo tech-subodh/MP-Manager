@@ -53,6 +53,18 @@ public class StorageUtil {
     public static List<StorageInfo> getStorageInfos(@NonNull Context ctx) {
         List<StorageInfo> list = new ArrayList<>();
 
+        StorageInfo rootEntry = new StorageInfo();
+        rootEntry.name = ctx.getString(R.string.root_directory);
+        rootEntry.path = "/";
+        fillStorageBytes(ctx, rootEntry);
+        if (rootEntry.totalBytes <= 0) {
+            rootEntry.totalBytes = -1;
+            rootEntry.freeBytes = -1;
+            rootEntry.usedBytes = -1;
+            rootEntry.description = "/";
+        }
+        list.add(rootEntry);
+
         if (Build.VERSION.SDK_INT >= 30) {
             StorageManager sm = (StorageManager) ctx.getSystemService(Context.STORAGE_SERVICE);
             if (sm != null) {
@@ -173,12 +185,6 @@ public class StorageUtil {
                         }
                     }
                 }
-
-                StorageInfo root = new StorageInfo();
-                root.name = "Root (/)";
-                root.path = "/";
-                fillStorageBytes(ctx, root);
-                list.add(root);
             }
         } catch (Exception ignored) {
         }
@@ -255,6 +261,11 @@ public class StorageUtil {
                 });
                 return true;
             });
+            android.widget.ImageView ivIcon = row.findViewById(R.id.storageIcon);
+            if (ivIcon != null) {
+                ivIcon.setImageResource(
+                        "/".equals(si.path) ? R.drawable.ic_phone_root_24 : R.drawable.ic_disk_drive_24px);
+            }
             TextView tvName = row.findViewById(R.id.tvStorageName);
             ProgressBar pb = row.findViewById(R.id.pbUsed);
             TextView tvUsedFree = row.findViewById(R.id.tvUsedFree);
@@ -262,15 +273,29 @@ public class StorageUtil {
             AppFont.applyTo(tvUsedFree);
 
             tvName.setText(si.name);
-            pb.setProgress(si.usedPercent());
-
-            tvUsedFree.setText(ctx.rss.getString(R.string.used, FileSize.getHumanReadableFileSize(si.usedBytes), FileSize.getHumanReadableFileSize(si.freeBytes)));
             TextView tvPercent = row.findViewById(R.id.tvUsedPercent);
             AppFont.applyTo(tvPercent);
-
-            int usedPct = si.usedPercent();
-            pb.setProgress(usedPct);
-            tvPercent.setText(ctx.rss.getString(R.string.usedpt, usedPct));
+            boolean known = si.totalBytes >= 0 && si.usedBytes >= 0 && si.freeBytes >= 0;
+            if (known) {
+                int usedPct = si.usedPercent();
+                ((View) pb.getParent()).setVisibility(View.VISIBLE);
+                pb.setProgress(usedPct);
+                tvPercent.setVisibility(View.VISIBLE);
+                tvPercent.setText(ctx.rss.getString(R.string.usedpt, usedPct));
+                tvUsedFree.setVisibility(View.VISIBLE);
+                tvUsedFree.setText(ctx.rss.getString(R.string.used,
+                        FileSize.getHumanReadableFileSize(si.usedBytes),
+                        FileSize.getHumanReadableFileSize(si.freeBytes)));
+            } else {
+                ((View) pb.getParent()).setVisibility(View.GONE);
+                tvPercent.setVisibility(View.GONE);
+                if (!TextUtils.isEmpty(si.description)) {
+                    tvUsedFree.setVisibility(View.VISIBLE);
+                    tvUsedFree.setText(si.description);
+                } else {
+                    tvUsedFree.setVisibility(View.GONE);
+                }
+            }
             storageContainer.addView(row);
         }
     }

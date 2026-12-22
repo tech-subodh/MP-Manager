@@ -157,26 +157,6 @@ public class SidebarControllerDialogInstrumentedTest {
         pollUntil(() -> !doomed.exists(), "Delete removes the bin file");
     }
 
-    @Test public void organizeLongPressHintAndToggle() throws Exception {
-        DrawerLayout drawer = host.findViewById(R.id.drawer_layout);
-        assertNotNull("Drawer present", drawer);
-        View organize = host.findViewById(R.id.sidebarOrganizeButton);
-        assertNotNull("Organize button present", organize);
-        instrumentation.runOnMainSync(() -> drawer.openDrawer(GravityCompat.START));
-        instrumentation.waitForIdleSync();
-        boolean[] consumed = {true};
-        instrumentation.runOnMainSync(() -> consumed[0] = organize.performLongClick());
-        instrumentation.waitForIdleSync();
-        Thread.sleep(400);
-        assertFalse("Long-press not consumed (click still toggles)",
-                consumed[0]);
-        instrumentation.runOnMainSync(() -> assertEquals(
-                "Organize mode toggled on",
-                host.getString(R.string.organize_sidebar),
-                String.valueOf(organize.getContentDescription())));
-        assertTrue("Activity still alive after hint feedback", !host.isDestroyed());
-    }
-
     private RecycleBin.Entry entry(File file) {
         return new RecycleBin.Entry(file, "/sdcard/Download/" + file.getName(),
                 System.currentTimeMillis(), "delete", System.currentTimeMillis() - 1000);

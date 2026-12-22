@@ -708,7 +708,6 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
                 isSidebarDrawerOpen = false;
                 if (sidebar != null) {
                     sidebar.setDrawerVisible(false);
-                    sidebar.exitOrganizeModeIfActive();
                 }
             }
             if ((gravity & GravityCompat.END) == GravityCompat.END) {
@@ -1613,7 +1612,6 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
                     isSidebarDrawerOpen = false;
                     if (sidebar != null) {
                         sidebar.setDrawerVisible(false);
-                        sidebar.exitOrganizeModeIfActive();
                     }
                 }
             }

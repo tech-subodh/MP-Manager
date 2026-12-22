@@ -661,13 +661,13 @@
                 android:text="@string/app_name"
                 android:textColor="?attr/mpTopBarContentColor"
                 android:fontFamily="sans-serif-medium"
-                android:textSize="17sp"
+                android:textSize="17.5sp"
                 android:maxLines="1"
                 android:singleLine="true"
                 android:ellipsize="end"
                 app:autoSizeTextType="uniform"
                 app:autoSizeMinTextSize="14sp"
-                app:autoSizeMaxTextSize="17sp"
+                app:autoSizeMaxTextSize="17.5sp"
                 app:autoSizeStepGranularity="0.5sp" />
 
             <ImageButton
@@ -690,17 +690,6 @@
                 android:padding="10dp"
                 android:contentDescription="@string/more"
                 android:src="@drawable/baseline_more_vert_24"
-                app:tint="?attr/mpTopBarContentColor" />
-
-            <ImageButton
-                android:id="@+id/sidebarOrganizeButton"
-                style="@style/Widget.MPManager.IconButton"
-                android:layout_width="40dp"
-                android:layout_height="48dp"
-                android:minWidth="40dp"
-                android:padding="10dp"
-                android:contentDescription="@string/organize_sidebar"
-                android:src="@drawable/edit_24px"
                 app:tint="?attr/mpTopBarContentColor" />
 
         </LinearLayout>
@@ -815,17 +804,6 @@
                     android:text="@string/settings"
                     android:textColor="?attr/colorOnSurface"
                     android:textSize="15sp" />
-
-                <ImageButton
-                    android:id="@+id/sidebarSettingsHideButton"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/hide"
-                    android:padding="2dp"
-                    android:visibility="gone"
-                    android:src="@drawable/visibility_off_24px"
-                    app:tint="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

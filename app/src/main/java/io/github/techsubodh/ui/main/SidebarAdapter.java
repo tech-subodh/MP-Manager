@@ -888,6 +888,10 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
         if (type == 1) {
             styleFlatDrawerRow(view);
             StorageUtil.StorageInfo info = entry.storage;
+            if (holder.storageIcon != null) {
+                holder.storageIcon.setImageResource(
+                        "/".equals(info.path) ? R.drawable.ic_phone_root_24 : R.drawable.ic_disk_drive_24px);
+            }
             MarqueeTextHelper.setTextPreservingMarquee(holder.storageName, info.name, marqueeActive);
             Drawable glyph = null;
             if (entry.type == EntryType.PIN) {
@@ -910,6 +914,7 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
             holder.storageName.setCompoundDrawablePadding((int) (8 * context.getResources().getDisplayMetrics().density));
             boolean known = info.totalBytes >= 0 && info.usedBytes >= 0 && info.freeBytes >= 0;
             ((View) holder.storageProgress.getParent()).setVisibility(known ? View.VISIBLE : View.GONE);
+            holder.storageUsedPercent.setVisibility(known ? View.VISIBLE : View.GONE);
             holder.storageUsedPercent.setText(context.getString(R.string.usedpt, info.usedPercent()));
             if (known) {
                 holder.storageFreeSpace.setVisibility(View.VISIBLE);
@@ -1068,6 +1073,7 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
         final TextView headerTitle;
         final ImageView headerDragHandle;
         final ImageView headerToggle;
+        final ImageView storageIcon;
         final TextView storageName;
         final TextView storageUsedPercent;
         final TextView storageFreeSpace;
@@ -1086,6 +1092,7 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
                 MarqueeTextHelper.configure(headerTitle);
                 headerDragHandle = itemView.findViewById(R.id.sidebarSectionDragHandle);
                 headerToggle = itemView.findViewById(R.id.sidebarSectionToggle);
+                storageIcon = null;
                 storageName = null;
                 storageUsedPercent = null;
                 storageFreeSpace = null;
@@ -1099,6 +1106,7 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
                 headerTitle = null;
                 headerDragHandle = null;
                 headerToggle = null;
+                storageIcon = itemView.findViewById(R.id.storageIcon);
                 storageName = itemView.findViewById(R.id.tvStorageName);
                 MarqueeTextHelper.configure(storageName);
                 storageUsedPercent = itemView.findViewById(R.id.tvUsedPercent);
@@ -1113,6 +1121,7 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
                 headerTitle = null;
                 headerDragHandle = null;
                 headerToggle = null;
+                storageIcon = null;
                 storageName = null;
                 storageUsedPercent = null;
                 storageFreeSpace = null;
