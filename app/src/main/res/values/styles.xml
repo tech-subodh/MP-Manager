@@ -158,9 +158,9 @@
         <item name="mpTopBarSubtitleColor">@color/mp_light_top_bar_subtitle</item>
         <item name="mpDrawerIconBadgeColor">@color/mp_light_drawer_icon_badge</item>
         <item name="mpDrawerIconGlyphColor">@color/mp_light_drawer_icon_glyph</item>
-        <item name="android:statusBarColor">?attr/colorSurface</item>
+        <item name="android:statusBarColor">@color/mp_light_status_bar</item>
         <item name="android:navigationBarColor">@color/mp_nav_bar_legacy</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">true</item>
         <item name="android:windowActivityTransitions">true</item>
         <item name="android:windowContentTransitions">true</item>

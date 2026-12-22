@@ -810,7 +810,6 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
     private static void applyMarquee(@NonNull ViewHolder holder, boolean active) {
         MarqueeTextHelper.setActive(holder.headerTitle, active);
         MarqueeTextHelper.setActive(holder.storageName, active);
-        MarqueeTextHelper.setActive(holder.optionText, active);
     }
 
     @Override
@@ -949,7 +948,7 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
         }
         holder.optionIcon.setEnabled(!hidden);
         holder.optionIcon.setAlpha(hidden ? 0.55f : 1f);
-        MarqueeTextHelper.setTextPreservingMarquee(holder.optionText, entry.label, marqueeActive);
+        MarqueeTextHelper.setTextPreservingMarquee(holder.optionText, entry.label, false);
         holder.optionText.setEnabled(!hidden);
         holder.optionText.setAlpha(hidden ? 0.55f : 1f);
         view.setAlpha(hidden ? 0.7f : 1f);
