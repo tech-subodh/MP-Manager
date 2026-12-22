@@ -1,6 +1,6 @@
 package io.github.techsubodh.feature.lan;
 
-/** Wire constants for the MP Manager LAN transfer protocol, revision 1. */
+/** Wire constants for the SB Manager LAN transfer protocol, revision 1. */
 public final class LanTransferProtocol {
 
     /** Bumped only when the request/response shapes change incompatibly. */

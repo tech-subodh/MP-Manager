@@ -1,6 +1,6 @@
 # Native Reverse Engineering — licensing
 
-The module is distributed inside MP Manager. No GPL/LGPL component is linked.
+The module is distributed inside SB Manager. No GPL/LGPL component is linked.
 
 ## Ghidra decompiler 11.3.2
 

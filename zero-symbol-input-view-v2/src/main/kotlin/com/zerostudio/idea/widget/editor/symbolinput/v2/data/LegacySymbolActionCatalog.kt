@@ -53,7 +53,7 @@ object LegacySymbolActionCatalog {
     val values = intArrayOf(
         0, 3, 4, 7, 8, 9, 11, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25,
         28, 29, 30, 32, 33, 34, 35, 36, 37, 38, 39, 52, 53, 54, 55, 56,
-        // MP Manager custom actions executed by the host app (SoraSymbolActionHost).
+        // SB Manager custom actions executed by the host app (SoraSymbolActionHost).
         // 100 opens the editor search panel, 101 runs find/replace with the
         // {mpManager:true,text,secondText,options} typed envelope payload and
         // 102 replaces the current line from the clipboard.
@@ -66,7 +66,7 @@ object LegacySymbolActionCatalog {
 
     /**
      * V1 text payloads are used by insertion, replace-current-line and the
-     * MP Manager find/replace actions. For 101 the text payload is the find
+     * SB Manager find/replace actions. For 101 the text payload is the find
      * text (V1 field c/e); the replacement (f/g) and options (h/i) travel
      * inside the typed extension envelope.
      */

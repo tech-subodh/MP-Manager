@@ -136,10 +136,10 @@ class LegacySymbolActionAdapterTest {
             LegacySymbolActionCatalog.labels.takeLast(8).take(3))
         assertEquals(listOf("Search (editor)", "Find and replace", "Replace line from clipboard"),
             LegacySymbolActionCatalog.labels.takeLast(3))
-        // MP Manager custom actions are offered as new choices and stay importable.
+        // SB Manager custom actions are offered as new choices and stay importable.
         assertTrue(LegacySymbolActionCatalog.values.toSet().containsAll(setOf(100, 101, 102)))
         listOf(100, 101, 102).forEach { id ->
-            assertTrue("MP Manager action $id must remain readable for existing V1 data",
+            assertTrue("SB Manager action $id must remain readable for existing V1 data",
                 id in LegacySymbolActionCatalog.importableValues)
         }
         assertTrue(LegacySymbolActionCatalog.hasTextPayload(101))

@@ -128,7 +128,7 @@ The library tries the following directories **in order**. If one fails (e.g., pe
 | 4    | `/sdcard/il2cpp_dump/`                     | `/sdcard/il2cpp_dump/`                                         |
 
 Steps 3‑4 only run when the app's private directory cannot be written. The
-private directory is the intended home: MP-Manager's injected
+private directory is the intended home: SB-Manager's injected
 `DocumentsProvider` exposes it as the `data` root, so the dump is readable
 from a file manager without root.
 

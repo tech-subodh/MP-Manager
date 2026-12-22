@@ -1,7 +1,7 @@
-# Engineering Specification: MP-Manager App Sanitizer Suite
+# Engineering Specification: SB-Manager App Sanitizer Suite
 
 ## 1. Overview & Objectives
-The App Sanitizer Suite is a native Dalvik bytecode hardening and privacy suite embedded within MP-Manager. It provides batch processing of installed or storage-staged APKs to:
+The App Sanitizer Suite is a native Dalvik bytecode hardening and privacy suite embedded within SB-Manager. It provides batch processing of installed or storage-staged APKs to:
 1. **Nullify Telemetry Elements:** Strip `android.util.Log`, blank telephony & advertising identifiers, neutralize background `ListenableWorker` jobs, and sinkhole tracker domains at the bytecode level.
 2. **Nullify AI & Assistant Elements:** Detect and neutralize conversational AI assistants (Amazon Rufus, Xfinity Assistant, Sparky, Copilot, etc.) across feature gates, eligibility managers, and UI tab ingress controllers.
 3. **Auditable Metrics:** Provide concrete counts of instructions modified and endpoints sinkholed; explicitly flag and warn when zero targets were modified (eliminating "placebo patching").

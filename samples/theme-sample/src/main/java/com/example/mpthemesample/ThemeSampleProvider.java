@@ -17,7 +17,7 @@ import java.io.FileNotFoundException;
 import java.util.Locale;
 
 /**
- * MP-Manager v2 theme provider sample.
+ * SB-Manager v2 theme provider sample.
  *
  * Permission-free: exported with no read permission, so the host queries it
  * directly. Fixed endpoints under {@link #AUTHORITY}:

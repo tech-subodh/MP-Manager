@@ -4,13 +4,13 @@
 **Primary Target Analyzed**: Xfinity Digital Home (`com.xfinity.digitalhome`, v6.14.0-2, 308 MB stock APK, 21 DEX files)  
 **Cross-App Baseline**: Amazon Shopping (`com.amazon.mShop.android.shopping`, v32.19.0.100, 183 MB stock APK, 14 DEX files)  
 **Host Environment**: Steam Deck Linux (x86_64, Linux 6.16), OpenJDK 24 (`/usr/lib/jvm/java-24-openjdk`), Android SDK Build-Tools 36.0.0 (`dexdump`), JADX v1.5.1  
-**Engine Under Test**: MP-Manager Dual-Mode Privacy Sanitizer Engine (`PrivacyBytecodeEngine`, `AiBytecodeRules`, `DexReachabilityIndex`, `SanitizationMode`)
+**Engine Under Test**: SB-Manager Dual-Mode Privacy Sanitizer Engine (`PrivacyBytecodeEngine`, `AiBytecodeRules`, `DexReachabilityIndex`, `SanitizationMode`)
 
 ---
 
 ## 1. Executive Summary & Verification Outcomes
 
-Task 11 marks the empirical validation of MP-Manager's **Dual-Mode Privacy Sanitizer Engine** against one of the largest and most complex production Android binaries in the wild: **Xfinity Digital Home** (308 MB, 21 DEX files, 168.8 MB uncompressed Dalvik bytecode, 100,000+ classes).
+Task 11 marks the empirical validation of SB-Manager's **Dual-Mode Privacy Sanitizer Engine** against one of the largest and most complex production Android binaries in the wild: **Xfinity Digital Home** (308 MB, 21 DEX files, 168.8 MB uncompressed Dalvik bytecode, 100,000+ classes).
 
 While prior research (Document `05_amazon_sterilization_lessons_and_debugging.md`) revealed critical Dalvik invariants in retail e-commerce applications, Xfinity represents an entirely different class of enterprise target: an IoT / Smart-Home / ISP orchestrator integrating hardware-level device telemetry (CUJO AI), experience analytics (Medallia Digital), persistent attribution (Branch Metrics), biometric and device fingerprinting (FingerprintJS, Plaid, Speedify), and deeply entangled AI assistant architectures (Comcast AIQ / XA).
 
@@ -57,7 +57,7 @@ The table below contrasts the audit metrics produced by `PrivacyBytecodeEngine.s
 | **Sanitization Duration** | 163.7s | 152.8s | -10.9s | Multi-DEX parse, reachability scan, and reassembly |
 
 ### Why Did Module B (AI Mutations) Remain Constant at 99?
-In MP-Manager's architecture, Generative AI nullification rules are intentionally deterministic. Both Standard and Aggressive modes enable `nullifyAiAssistants`, `forceAiExperimentControl`, and `stubAiEligibilityManagers`. The 99 mutations represent the true structural attack surface of Comcast Assistant / AIQ across the 21 DEXes:
+In SB-Manager's architecture, Generative AI nullification rules are intentionally deterministic. Both Standard and Aggressive modes enable `nullifyAiAssistants`, `forceAiExperimentControl`, and `stubAiEligibilityManagers`. The 99 mutations represent the true structural attack surface of Comcast Assistant / AIQ across the 21 DEXes:
 - **92 AI Feature Gates**: `Experiment` evaluation methods, LaunchDarkly toggles, and feature gate flags forced to Control / disabled.
 - **7 AI Eligibility Managers**: Active eligibility evaluation routines in `UserFeatureManager` and `FeatureManager` stubbed to return `false`.
 - **10 Dead Code Skipped**: 10 unreferenced candidate methods in assistant modules safely bypassed to avoid placebo patching.
@@ -100,7 +100,7 @@ Comparing the sanitization of Amazon Shopping against Xfinity Digital Home revea
        // abort
    }
    ```
-   Because `getCoamActivationEnabled()` was `true`, the abort branch was never taken. MP-Manager's multi-layered nullification successfully neutralizes `getSupportsAssistant()`, the underlying feature gate, and the telemetry transport simultaneously.
+   Because `getCoamActivationEnabled()` was `true`, the abort branch was never taken. SB-Manager's multi-layered nullification successfully neutralizes `getSupportsAssistant()`, the underlying feature gate, and the telemetry transport simultaneously.
 
 ---
 
@@ -244,7 +244,7 @@ Xfinity dynamically loads multiple classes via reflection and dependency injecti
 
 ## 6. Zero-Placebo Verification & Cross-DEX Reachability
 
-A foundational objective of MP-Manager is **Zero Placebo Patching**: never reporting a security or privacy victory on dead, unreachable code.
+A foundational objective of SB-Manager is **Zero Placebo Patching**: never reporting a security or privacy victory on dead, unreachable code.
 
 ### The 10 Dead Code Candidates in Xfinity:
 During Pass 1, `DexReachabilityIndex` constructed an in-memory invocation index across all 21 DEX files. During Pass 2, when `AiBytecodeRules.nullifyEligibilityMethod` evaluated candidate methods matching the AI controller criteria, it queried `reachabilityIndex.isMethodReferenced(method)`.
@@ -255,9 +255,9 @@ Exactly **10 candidate methods** returned `false` (0 incoming `invoke-*` calls a
 
 ---
 
-## 7. Architectural Recommendations for MP-Manager v2.0
+## 7. Architectural Recommendations for SB-Manager v2.0
 
-Based on the empirical findings from both Amazon Shopping (183 MB) and Xfinity Digital Home (308 MB), the following architectural guidelines should govern MP-Manager:
+Based on the empirical findings from both Amazon Shopping (183 MB) and Xfinity Digital Home (308 MB), the following architectural guidelines should govern SB-Manager:
 
 1. **Default Mode Recommendations in UI**:
    - **Standard Mode (Default)**: Recommended for all general users. It provides 96.4% of total achievable telemetry reduction, 100% of GenAI assistant nullification, and guarantees complete compatibility with complex dependency injection (Hilt/Dagger) frameworks.

@@ -1110,7 +1110,7 @@
     <string name="installer_source_custom">بسته سفارشی…</string>
     <string name="installer_source_initiator">برنامه‌ای که این پرونده را هم‌رسانی کرد</string>
     <string name="installer_source_play">فروشگاه Google Play (جعل، نیازمند root/Shizuku)</string>
-    <string name="installer_source_self">خود برنامه (MP Manager)</string>
+    <string name="installer_source_self">خود برنامه (SB Manager)</string>
     <string name="installer_source_shell">شل (نیازمند root/Shizuku، برای HyperOS/MIUI)</string>
     <string name="instructions_query">پرس و جوی دستورالعمل</string>
     <string name="integer">عدد صحیح</string>
@@ -2377,7 +2377,7 @@
     <string name="wifi_current_connection">اتصال فعلی</string>
     <string name="wifi_data_usage">مصرف شبکه</string>
     <string name="wifi_export_failed">صادرات انجام نشد</string>
-    <string name="wifi_exported">به Download/MP Manager صادر شد</string>
+    <string name="wifi_exported">به Download/SB Manager صادر شد</string>
     <string name="wifi_grant_failed">مجوز اعطا نشد</string>
     <string name="wifi_grant_msg">دسترسی ریشه/روت پیدا شد. به این برنامه مجوز WRITE_SECURE_SETTINGS را اعطا کنید تا دفعه بعد DNS بتواند با یک ضربه تغییر کند؟</string>
     <string name="wifi_grant_title">اعطای مجوز WRITE_SECURE_SETTINGS</string>
@@ -2599,7 +2599,7 @@
     <string name="shortcut_mode_launcher">پرتاب کننده</string>
     <string name="shortcut_mode_app_icon">نماد برنامه</string>
     <string name="shortcut_launcher_description">یک میانبر جداگانه در صفحه اصلی لانچر خود ایجاد کنید.</string>
-    <string name="shortcut_app_icon_description">برای مشاهده این میانبر (Android 7.1+) نماد MP Manager را در لانچر خود فشار طولانی دهید.</string>
+    <string name="shortcut_app_icon_description">برای مشاهده این میانبر (Android 7.1+) نماد SB Manager را در لانچر خود فشار طولانی دهید.</string>
     <string name="shortcut_choose_icon">نماد نوع فایل را انتخاب کنید</string>
     <string name="shortcut_choose_image">انتخاب تصویر</string>
     <string name="shortcut_icon_color">رنگ آیکون</string>
@@ -2609,7 +2609,7 @@
     <string name="shortcut_name_required">یک نام میانبر وارد کنید</string>
     <string name="shortcut_limit_reached">به حد مجاز میانبر راه‌انداز رسیده است یا میانبرها موقتاً با نرخ محدود هستند. میانبرهای موجود حذف نشدند.</string>
     <string name="shortcut_app_icon_added">به میانبرهای آیکون برنامه اضافه شد</string>
-    <string name="shortcut_image_file_picker">انتخاب کننده فایل MP Manager</string>
+    <string name="shortcut_image_file_picker">انتخاب کننده فایل SB Manager</string>
     <string name="shortcut_image_system_picker">انتخابگر تصویر سیستم</string>
     <string name="shortcut_image_failed">این تصویر بارگیری نشد</string>
     <string name="shortcut_icon_apk">APK</string>
@@ -2745,7 +2745,7 @@
     <string name="native_re_decompile_note">کامپایلر بومی Ghidra %1$s · AArch64 · در این دستگاه اجرا می شود.</string>
     <string name="native_re_decompile_failed">دیکامپایل انجام نشد: %1$s</string>
     <string name="re_native_download_title">دانلود کتابخانه های بومی</string>
-    <string name="re_native_download_message">جداسازی و کامپایل کردن با سرعت کامل به کتابخانه های اصلی Capstone و Ghidra (~%1$s مگابایت دانلود) نیاز دارد که یک بار از نسخه MP-Manager GitHub واکشی شده است. بدون آنها، تجزیه و تحلیل از رمزگشاهای داخلی جاوا استفاده می کند.</string>
+    <string name="re_native_download_message">جداسازی و کامپایل کردن با سرعت کامل به کتابخانه های اصلی Capstone و Ghidra (~%1$s مگابایت دانلود) نیاز دارد که یک بار از نسخه SB-Manager GitHub واکشی شده است. بدون آنها، تجزیه و تحلیل از رمزگشاهای داخلی جاوا استفاده می کند.</string>
     <string name="re_native_continue_without">با بازگشت به عقب ادامه دهید</string>
     <string name="re_native_download_failed">دانلود کتابخانه بومی انجام نشد. ادامه با رمزگشاهای داخلی؛ فایل را دوباره باز کنید تا دوباره امتحان کنید.</string>
     <string name="native_re_compare">مقایسه با ELF دیگر…</string>
@@ -2965,7 +2965,7 @@
     <string name="network_s3_help">نقطه پایانی S3 به سبک مسیر: مبدا، سطل و پیشوند اختیاری. نام کاربری کلید دسترسی و رمز عبور کلید مخفی است. پیش‌فرض منطقه us-east-1 است. از منطقه سطل AWS یا خودکار برای Cloudflare R2 استفاده کنید. درخواست ها به صورت محلی امضا می شوند. راز هرگز دستگاه را ترک نمی کند.</string>
     <string name="hex_diff_cancelled">مقایسه لغو شد</string>
     <string name="xposed_patcher_lite_title">وصله‌کنندهٔ Xposed</string>
-    <string name="xposed_patcher_lite_message">موتور پچر Xposed (LSPatch) در ساخت لایت همراه نیست. نسخه کامل MP Manager را برای وصله APK با ماژول‌های جاسازی شده نصب کنید.</string>
+    <string name="xposed_patcher_lite_message">موتور پچر Xposed (LSPatch) در ساخت لایت همراه نیست. نسخه کامل SB Manager را برای وصله APK با ماژول‌های جاسازی شده نصب کنید.</string>
     <string name="arsc_applying">در حال اعمال…</string>
     <string name="arsc_text_entries">%1$d مورد</string>
     <string name="arsc_updated_invalid">%1$d به‌روزرسانی شد، %2$d نامعتبر است</string>
@@ -3524,7 +3524,7 @@
     <string name="restore_failed">بازیابی انجام نشد</string>
     <string name="log_inject_title">تزریق چوب</string>
     <string name="log_inject_scanning">اسکن %1$s برای روش‌های تزریقی…</string>
-    <string name="log_inject_summary">%1$d کلاس کاندید و %2$d روش کاندید در %3$d فایل DEX یافت شد. روش‌هایی که نمی‌توانند به طور ایمن ابزارسازی شوند نادیده گرفته می‌شوند.\n\nهر روش دو ثابت و یک تماس دریافت می‌کند: برچسب MP/ClassName، message -&gt;method(params)، سپس android.util.Log در سطح انتخاب‌شده. فیلد، آرگومان و مقادیر بازگشتی از کمک‌کننده‌های تایپ‌شده با پیشوندی استفاده می‌کنند که سایت را نام‌گذاری می‌کند. کلاس کمکی در APK همراه است، بنابراین نتیجه هیچ وابستگی زمان اجرا به MP Manager ندارد.</string>
+    <string name="log_inject_summary">%1$d کلاس کاندید و %2$d روش کاندید در %3$d فایل DEX یافت شد. روش‌هایی که نمی‌توانند به طور ایمن ابزارسازی شوند نادیده گرفته می‌شوند.\n\nهر روش دو ثابت و یک تماس دریافت می‌کند: برچسب MP/ClassName، message -&gt;method(params)، سپس android.util.Log در سطح انتخاب‌شده. فیلد، آرگومان و مقادیر بازگشتی از کمک‌کننده‌های تایپ‌شده با پیشوندی استفاده می‌کنند که سایت را نام‌گذاری می‌کند. کلاس کمکی در APK همراه است، بنابراین نتیجه هیچ وابستگی زمان اجرا به SB Manager ندارد.</string>
     <string name="log_inject_nothing">هیچ روشی با فیلترهای فعلی مطابقت نداشت. کتابخانه یا روش‌های مصنوعی را فعال کنید یا APK دیگری انتخاب کنید.</string>
     <string name="log_inject_constructors">سازندگان لاگ</string>
     <string name="log_inject_static_init">ورود به سیستم اولیه استاتیک</string>
@@ -3568,7 +3568,7 @@
     <string name="task_status_running">در حال اجرا</string>
     <string name="task_status_background">در حال اجرا در پس زمینه</string>
     <string name="auto_backup_settings">تنظیمات برگزیده پشتیبان گیری خودکار</string>
-    <string name="auto_backup_settings_summary">به طور خودکار تنظیمات برگزیده را در هر تغییر در داخل پوشه MP Manager ذخیره کنید</string>
+    <string name="auto_backup_settings_summary">به طور خودکار تنظیمات برگزیده را در هر تغییر در داخل پوشه SB Manager ذخیره کنید</string>
     <string name="auto_backup_path_label">فایل پشتیبان خودکار: %1$s</string>
     <string name="cloud_backup_now">اکنون پشتیبان‌گیری ابری را به‌روزرسانی کنید</string>
     <string name="cloud_backup_now_summary">پشتیبان‌گیری روزانه ابری اندروید به صورت خودکار باقی می‌ماند. برای درخواست نسخه پشتیبان فوری ضربه بزنید (از Root یا Shizuku استفاده می کند، یا تنظیمات Backup سیستم را باز می کند).</string>
@@ -4437,7 +4437,7 @@
     <string name="quick_transfer_title">انتقال سریع</string>
     <string name="quick_transfer_items">%1$d مورد انتخاب شد</string>
     <string name="quick_transfer_waiting">در انتظار دستگاه های نزدیک</string>
-    <string name="quick_transfer_allow_receiving">دریافت را در دستگاه گیرنده مجاز کنید و MP Manager را روی صفحه نگه دارید یا دریافت پس‌زمینه را فعال کنید</string>
+    <string name="quick_transfer_allow_receiving">دریافت را در دستگاه گیرنده مجاز کنید و SB Manager را روی صفحه نگه دارید یا دریافت پس‌زمینه را فعال کنید</string>
     <string name="quick_transfer_same_network">هر دو دستگاه باید به یک شبکه محلی متصل باشند</string>
     <string name="quick_transfer_connect_manually">به صورت دستی وصل شوید</string>
     <string name="quick_transfer_cancel">لغو</string>
@@ -4447,7 +4447,7 @@
     <string name="quick_transfer_no_files">پوشه ها قابل ارسال نیستند. به جای آن فایل ها را انتخاب کنید.</string>
     <string name="quick_transfer_no_peers">هنوز دستگاه نزدیکی وجود ندارد. از Connect به صورت دستی استفاده کنید یا صفحه انتقال LAN را باز کنید.</string>
     <string name="quick_transfer_connecting">در حال اتصال…</string>
-    <string name="file_tools_more">ابزارهای بیشتر MP Manager</string>
+    <string name="file_tools_more">ابزارهای بیشتر SB Manager</string>
     <string name="file_tools_no_files">حداقل یک فایل را انتخاب کنید</string>
     <string name="encrypt_done_count">%1$d فایل(های) رمزگذاری شده</string>
     <string name="decrypt_done_count">%1$d فایل(های) رمزگشایی شد</string>
@@ -4672,7 +4672,7 @@
     <string name="ocr_import">یک تصویر را بخوانید</string>
     <string name="ocr_capture_help">ضبط را شروع کنید، برنامه دیگری را باز کنید، سپس برای خواندن متن روی دکمه شناور ضربه بزنید. روی کلمات ضربه بزنید تا آنها را کپی کنید یا منطقه جدیدی را انتخاب کنید. دکمه را برای توقف طولانی فشار دهید. اندروید ضبط صفحه های محافظت شده را مسدود می کند.</string>
     <string name="ocr_overlay_title">مجوز دکمه شناور</string>
-    <string name="ocr_overlay_explanation">به MP Manager برای نمایش دکمه عکس بر روی سایر برنامه ها اجازه دهید. فقط زمانی ظاهر می شود که شما یک جلسه ضبط در حال اجرا دارید.</string>
+    <string name="ocr_overlay_explanation">به SB Manager برای نمایش دکمه عکس بر روی سایر برنامه ها اجازه دهید. فقط زمانی ظاهر می شود که شما یک جلسه ضبط در حال اجرا دارید.</string>
     <string name="ocr_projection_title">مجوز تصویربرداری از صفحه نمایش</string>
     <string name="ocr_projection_explanation">Android از شما می‌پرسد که کدام صفحه را به اشتراک بگذارد. کل صفحه را برای کپی کردن متن در برنامه ها انتخاب کنید. فقط عکس هایی که درخواست می کنید شناسایی می شوند. جلسه را از دکمه شناور یا اعلان متوقف کنید.</string>
     <string name="ocr_continue">ادامه</string>
@@ -4719,7 +4719,7 @@
     <string name="process_filter_all">قابل مشاهده است</string>
     <string name="process_filter_user">کاربر</string>
     <string name="process_filter_system">دستگاه</string>
-    <string name="process_visibility_notice">حالت استاندارد فقط MP Manager را نشان می دهد. Root یا Shizuku لیست کامل فرآیند در حال اجرا را گسترش می دهد و فورس استاپ را فعال می کند.</string>
+    <string name="process_visibility_notice">حالت استاندارد فقط SB Manager را نشان می دهد. Root یا Shizuku لیست کامل فرآیند در حال اجرا را گسترش می دهد و فورس استاپ را فعال می کند.</string>
     <string name="process_priv_root">Root Ready</string>
     <string name="process_priv_shizuku">شیزوکو آماده است</string>
     <string name="process_priv_standard">حالت استاندارد</string>
@@ -4731,7 +4731,7 @@
     <string name="process_app_info_unavailable">اطلاعات برنامه در این دستگاه در دسترس نیست.</string>
     <string name="process_stopped_ok">%1$s متوقف شد</string>
     <string name="process_stopped_fail">%1$s متوقف نشد</string>
-    <string name="process_cannot_stop_self">نمی تواند به زور MP Manager را از خود متوقف کند</string>
+    <string name="process_cannot_stop_self">نمی تواند به زور SB Manager را از خود متوقف کند</string>
     <string name="refactor_mode_repair">نام منابع تولید شده را تعمیر کنید</string>
     <string name="refactor_mode_obfuscate">مبهم کردن نام منابع (برگشت پذیر)</string>
     <string name="refactor_mode_restore">بازیابی نام ها از mapping.txt</string>
@@ -4894,7 +4894,7 @@
     <string name="wp_import_archive">افزودن آرشیو فشرده (ZIP)</string>
     <string name="wp_import_archive_desc">محتویات ZIP را بررسی کنید، پروژه ها را شناسایی کنید و با خیال راحت پیش نمایش کنید</string>
     <string name="wp_import_folder_saf">سیستم انتخاب پوشه (SAF)</string>
-    <string name="wp_import_folder_local">MP Manager مرورگر پوشه</string>
+    <string name="wp_import_folder_local">SB Manager مرورگر پوشه</string>
     <string name="wp_recent_previews">پیش نمایش های اخیر</string>
     <string name="wp_library_title">کتابخانه پیش نمایش وب</string>
     <string name="wp_library_search_hint">کتابخانه را بر اساس نام، ورودی یا مسیر جستجو کنید</string>

@@ -1469,7 +1469,7 @@ androidx/
     <string name="rec_capturing_sub">แตะตัวบันทึกเพื่อหยุด</string>
     <string name="locate_failed">ระบุตำแหน่งไฟล์นี้ไม่ได้</string>
     <string name="locate_resolving">กำลังระบุไฟล์…</string>
-    <string name="shared_entry_title">MP Manager</string>
+    <string name="shared_entry_title">SB Manager</string>
     <string name="shared_entry_subtitle">เลือกว่าจะทำอะไรกับไฟล์นี้</string>
     <string name="shared_entry_file_icon">ไอคอนไฟล์</string>
     <string name="shared_entry_unknown">ไฟล์ที่แชร์</string>
@@ -1540,7 +1540,7 @@ androidx/
 
 วิธีสร้าง: คัดลอกโมดูล samples/plugin-sample ประกาศ hook ที่ใช้ใน manifest และทำตาม contract string ใน PluginContracts จากนั้น build APK โฮสต์ไว้ที่ใดก็ได้ และแชร์ลายนิ้วมือกับผู้ใช้</string>
     <string name="installer">ตัวติดตั้ง</string>
-    <string name="ai_warning">คำเตือน: คำตอบที่ AI สร้างให้เพื่อข้อมูลเท่านั้น อาจไม่ถูกต้อง ไม่ครบ ล้าสมัย หรือไม่ปลอดภัย คุณรับผิดชอบตรวจสอบ ยืนยัน และใช้เอาต์พุต AI แต่เพียงผู้เดียว ในขอบเขตสูงสุดที่กฎหมายอนุญาต นักพัฒนา MP Manager ไม่รับผิดชอบความสูญเสีย ความเสียหาย หรือผลใดๆ จากการใช้ฟีเจอร์ AI นี้ การใช้ API อยู่ภายใต้ข้อกำหนดบริการ Gemini ของ Google และคุณรับผิดชอบค่าใช้จ่ายใดๆ ผ่าน API key ของคุณ</string>
+    <string name="ai_warning">คำเตือน: คำตอบที่ AI สร้างให้เพื่อข้อมูลเท่านั้น อาจไม่ถูกต้อง ไม่ครบ ล้าสมัย หรือไม่ปลอดภัย คุณรับผิดชอบตรวจสอบ ยืนยัน และใช้เอาต์พุต AI แต่เพียงผู้เดียว ในขอบเขตสูงสุดที่กฎหมายอนุญาต นักพัฒนา SB Manager ไม่รับผิดชอบความสูญเสีย ความเสียหาย หรือผลใดๆ จากการใช้ฟีเจอร์ AI นี้ การใช้ API อยู่ภายใต้ข้อกำหนดบริการ Gemini ของ Google และคุณรับผิดชอบค่าใช้จ่ายใดๆ ผ่าน API key ของคุณ</string>
     <string name="agree">ยอมรับ</string>
     <string name="ai_usage_disclaimer">ข้อปฏิเสธการใช้ AI</string>
     <string name="edpref_display">ตั้งค่าการแสดงผล</string>
@@ -1588,7 +1588,7 @@ androidx/
     <string name="mtime_failed">อัปเดตเวลาแก้ไขล่าสุดไม่สำเร็จ</string>
     <string name="shizuku_silent_install">ติดตั้งเงียบด้วย Shizuku</string>
     <string name="installer_source">แหล่งตัวติดตั้ง (การระบุที่มาติดตั้ง)</string>
-    <string name="installer_source_self">ตัวเอง (MP Manager)</string>
+    <string name="installer_source_self">ตัวเอง (SB Manager)</string>
     <string name="installer_source_play">Google Play Store (ปลอม ต้องใช้ root/Shizuku)</string>
     <string name="installer_source_shell">Shell (ต้องใช้ root/Shizuku สำหรับ HyperOS/MIUI)</string>
     <string name="installer_source_custom">แพ็กเกจกำหนดเอง…</string>
@@ -1860,7 +1860,7 @@ androidx/
 <string name="deep_optimize_safe_mode">โหมดปลอดภัย (เมื่อแอปค้นหาทรัพยากรด้วยชื่อ จะเก็บรายการที่ตรงกับข้อความใดก็ได้)</string>
     <string name="out_of_memory_operation">หน่วยความจำว่างไม่เพียงพอสำหรับการดำเนินการนี้ ลองใช้ไฟล์ที่เล็กลง หรือปิดแอปอื่นแล้วลองอีกครั้ง</string>
 <string name="upgrade">อัปเกรด</string>
-    <string name="storage_provider_label">MP Manager</string>
+    <string name="storage_provider_label">SB Manager</string>
 
 <string name="storage_provider_root">ระบบไฟล์ root</string>
 <string name="sidebar_logcat">Logcat</string>
@@ -1897,7 +1897,7 @@ androidx/
 <string name="logcat_stop">หยุด</string>
 <string name="logcat_settings">การตั้งค่า</string>
 <string name="logcat_keep_running">บันทึก log ต่อในเบื้องหลัง (แสดงการแจ้งเตือน)</string>
-<string name="logcat_auto_start">เริ่มบันทึก log เมื่อเปิด MP Manager</string>
+<string name="logcat_auto_start">เริ่มบันทึก log เมื่อเปิด SB Manager</string>
 <string name="logcat_add_shortcut">เพิ่มไปยังหน้าจอหลัก</string>
 <string name="logcat_shortcut_old_android">ทางลัดต้องใช้ Android 8.0 ขึ้นไป</string>
 <string name="logcat_shortcut_unsupported">Launcher ไม่อนุญาตให้สร้างทางลัด</string>
@@ -2216,7 +2216,7 @@ androidx/
     <string name="install_backup_failed">ไม่สามารถสำรองข้อมูลของแอปนี้ได้ จึงไม่ได้ถอนการติดตั้ง\n\nเหตุผล: %1$s</string>
     <string name="install_restore_failed">ติดตั้งแอปแล้ว แต่กู้คืนข้อมูลไม่สำเร็จ\n\nเหตุผล: %1$s</string>
     <string name="install_enable_root_mode_title">เปิดใช้งานโหมด Root?</string>
-    <string name="install_enable_root_mode_msg">ตรวจพบการเข้าถึง root บนอุปกรณ์นี้ แต่โหมด Root ยังไม่ได้เปิดใช้งานใน MP Manager การสำรองและกู้คืนข้อมูลแอปต้องเปิดใช้งานโหมด Root ก่อน ต้องการเปิดใช้งานโหมด Root ตอนนี้และดำเนินการต่อหรือไม่?</string>
+    <string name="install_enable_root_mode_msg">ตรวจพบการเข้าถึง root บนอุปกรณ์นี้ แต่โหมด Root ยังไม่ได้เปิดใช้งานใน SB Manager การสำรองและกู้คืนข้อมูลแอปต้องเปิดใช้งานโหมด Root ก่อน ต้องการเปิดใช้งานโหมด Root ตอนนี้และดำเนินการต่อหรือไม่?</string>
     <string name="minimize">ย่อ</string>
     <string name="minimized_processes">กระบวนการที่ย่อแล้ว</string>
     <string name="minimized_close_all">ปิดทั้งหมด</string>
@@ -2642,7 +2642,7 @@ androidx/
     <string name="native_re_decompile_note">ตัวถอดรหัสดั้งเดิมของ Ghidra %1$s · AArch64 · ทำงานบนอุปกรณ์นี้</string>
     <string name="native_re_decompile_failed">การแยกส่วนล้มเหลว: %1$s</string>
     <string name="re_native_download_title">ดาวน์โหลดไลบรารีเนทิฟ</string>
-    <string name="re_native_download_message">การถอดแยกชิ้นส่วนและการคอมไพล์ด้วยความเร็วสูงสุดจำเป็นต้องมีไลบรารีเนทิฟ Capstone และ Ghidra (ดาวน์โหลด ~%1$s MB) ซึ่งดึงมาจาก MP-Manager GitHub หนึ่งครั้ง หากไม่มีสิ่งเหล่านี้ การวิเคราะห์จะใช้ตัวถอดรหัส Java ในตัว</string>
+    <string name="re_native_download_message">การถอดแยกชิ้นส่วนและการคอมไพล์ด้วยความเร็วสูงสุดจำเป็นต้องมีไลบรารีเนทิฟ Capstone และ Ghidra (ดาวน์โหลด ~%1$s MB) ซึ่งดึงมาจาก SB-Manager GitHub หนึ่งครั้ง หากไม่มีสิ่งเหล่านี้ การวิเคราะห์จะใช้ตัวถอดรหัส Java ในตัว</string>
     <string name="re_native_continue_without">ดำเนินการต่อด้วยทางเลือกสำรอง</string>
     <string name="re_native_download_failed">การดาวน์โหลดไลบรารีดั้งเดิมล้มเหลว ต่อด้วยตัวถอดรหัสในตัว เปิดไฟล์อีกครั้งเพื่อลองอีกครั้ง</string>
     <string name="native_re_compare">เปรียบเทียบกับเอลฟ์อื่น...</string>
@@ -2826,7 +2826,7 @@ androidx/
     <string name="network_s3_help">ตำแหน่งข้อมูล S3 แบบพาธ: ต้นทาง บัคเก็ต และคำนำหน้าที่ไม่บังคับ ชื่อผู้ใช้คือรหัสการเข้าถึงและรหัสผ่านคือรหัสลับ ภูมิภาคมีค่าเริ่มต้นเป็น us-east-1; ใช้ภูมิภาคบัคเก็ต AWS ของคุณ หรืออัตโนมัติสำหรับ Cloudflare R2 คำขอได้รับการลงนามในเครื่อง ความลับไม่เคยออกจากเครื่อง</string>
     <string name="hex_diff_cancelled">ยกเลิกการเปรียบเทียบแล้ว</string>
     <string name="xposed_patcher_lite_title">ตัวแพตช์ Xposed</string>
-    <string name="xposed_patcher_lite_message">เอ็นจิ้น Xposed patcher (LSPatch) ไม่ได้รวมอยู่ในบิลด์ไลต์ ติดตั้ง MP Manager เวอร์ชันเต็มเพื่อแพตช์ APK ด้วยโมดูลแบบฝัง</string>
+    <string name="xposed_patcher_lite_message">เอ็นจิ้น Xposed patcher (LSPatch) ไม่ได้รวมอยู่ในบิลด์ไลต์ ติดตั้ง SB Manager เวอร์ชันเต็มเพื่อแพตช์ APK ด้วยโมดูลแบบฝัง</string>
     <string name="arsc_applying">กำลังสมัคร...</string>
     <string name="arsc_text_entries">%1$d รายการ</string>
     <string name="arsc_updated_invalid">อัปเดต %1$d %2$d ไม่ถูกต้อง</string>
@@ -3353,7 +3353,7 @@ androidx/
     <string name="edpref_completion_on_enter_summary">เลือกและแทรกผู้สมัครที่เสร็จสมบูรณ์เมื่อกดปุ่ม Enter</string>
     <string name="log_inject_title">ล็อกฉีด</string>
     <string name="log_inject_scanning">กำลังสแกน %1$s เพื่อหาวิธีการฉีด...</string>
-    <string name="log_inject_summary">พบคลาสผู้สมัคร %1$d และวิธีการผู้สมัคร %2$d ในไฟล์ DEX %3$d วิธีการที่ไม่สามารถใช้เครื่องมือได้อย่างปลอดภัยจะถูกข้ามไป\n\nแต่ละวิธีจะได้รับค่าคงที่สองตัวและการเรียกหนึ่งครั้ง: แท็ก MP/ClassName, ข้อความ -&gt;method(params) จากนั้น android.util.Log ในระดับที่เลือก ฟิลด์ อาร์กิวเมนต์ และค่าที่ส่งคืนใช้ตัวช่วยที่พิมพ์พร้อมคำนำหน้าชื่อไซต์ คลาสตัวช่วยรวมอยู่ใน APK ดังนั้นผลลัพธ์จึงไม่มีการพึ่งพารันไทม์กับ MP Manager</string>
+    <string name="log_inject_summary">พบคลาสผู้สมัคร %1$d และวิธีการผู้สมัคร %2$d ในไฟล์ DEX %3$d วิธีการที่ไม่สามารถใช้เครื่องมือได้อย่างปลอดภัยจะถูกข้ามไป\n\nแต่ละวิธีจะได้รับค่าคงที่สองตัวและการเรียกหนึ่งครั้ง: แท็ก MP/ClassName, ข้อความ -&gt;method(params) จากนั้น android.util.Log ในระดับที่เลือก ฟิลด์ อาร์กิวเมนต์ และค่าที่ส่งคืนใช้ตัวช่วยที่พิมพ์พร้อมคำนำหน้าชื่อไซต์ คลาสตัวช่วยรวมอยู่ใน APK ดังนั้นผลลัพธ์จึงไม่มีการพึ่งพารันไทม์กับ SB Manager</string>
     <string name="log_inject_nothing">ไม่มีวิธีการที่ตรงกับตัวกรองปัจจุบัน เปิดใช้งานไลบรารี่หรือวิธีการสังเคราะห์ หรือเลือก APK อื่น</string>
     <string name="log_inject_constructors">ตัวสร้างบันทึก</string>
     <string name="log_inject_static_init">บันทึกตัวเริ่มต้นแบบคงที่</string>
@@ -3384,7 +3384,7 @@ androidx/
     <string name="task_status_running">กำลังทำงาน</string>
     <string name="task_status_background">ทำงานในพื้นหลัง</string>
     <string name="auto_backup_settings">การตั้งค่าการสำรองข้อมูลอัตโนมัติ</string>
-    <string name="auto_backup_settings_summary">บันทึกการตั้งค่าโดยอัตโนมัติทุกครั้งที่มีการเปลี่ยนแปลงภายในโฟลเดอร์ MP Manager</string>
+    <string name="auto_backup_settings_summary">บันทึกการตั้งค่าโดยอัตโนมัติทุกครั้งที่มีการเปลี่ยนแปลงภายในโฟลเดอร์ SB Manager</string>
     <string name="auto_backup_path_label">ไฟล์สำรองข้อมูลอัตโนมัติ: %1$s</string>
     <string name="cloud_backup_now">อัปเดตการสำรองข้อมูลบนคลาวด์ทันที</string>
     <string name="cloud_backup_now_summary">การสำรองข้อมูลบนคลาวด์ Android รายวันจะเป็นไปโดยอัตโนมัติ แตะเพื่อขอการสำรองข้อมูลทันที (ใช้ Root หรือ Shizuku หรือเปิดการตั้งค่าการสำรองข้อมูลระบบ)</string>
@@ -4206,7 +4206,7 @@ androidx/
     <string name="quick_transfer_title">โอนด่วน</string>
     <string name="quick_transfer_items">เลือก %1$d รายการแล้ว</string>
     <string name="quick_transfer_waiting">กำลังรออุปกรณ์ใกล้เคียง</string>
-    <string name="quick_transfer_allow_receiving">อนุญาตให้รับบนอุปกรณ์รับและเก็บ MP Manager ไว้บนหน้าจอหรือเปิดใช้งานการรับในพื้นหลัง</string>
+    <string name="quick_transfer_allow_receiving">อนุญาตให้รับบนอุปกรณ์รับและเก็บ SB Manager ไว้บนหน้าจอหรือเปิดใช้งานการรับในพื้นหลัง</string>
     <string name="quick_transfer_same_network">อุปกรณ์ทั้งสองจะต้องเชื่อมต่อกับเครือข่ายท้องถิ่นเดียวกัน</string>
     <string name="quick_transfer_connect_manually">เชื่อมต่อด้วยตนเอง</string>
     <string name="quick_transfer_cancel">ยกเลิก</string>
@@ -4216,7 +4216,7 @@ androidx/
     <string name="quick_transfer_no_files">ไม่สามารถส่งโฟลเดอร์ได้ เลือกไฟล์แทน</string>
     <string name="quick_transfer_no_peers">ยังไม่มีอุปกรณ์ใกล้เคียง ใช้การเชื่อมต่อด้วยตนเองหรือเปิดหน้าจอการถ่ายโอน LAN</string>
     <string name="quick_transfer_connecting">กำลังเชื่อมต่อ...</string>
-    <string name="file_tools_more">เครื่องมือ MP Manager เพิ่มเติม</string>
+    <string name="file_tools_more">เครื่องมือ SB Manager เพิ่มเติม</string>
     <string name="file_tools_no_files">เลือกอย่างน้อยหนึ่งไฟล์</string>
     <string name="encrypt_done_count">เข้ารหัส %1$d ไฟล์แล้ว</string>
     <string name="decrypt_done_count">ถอดรหัสแล้ว %1$d ไฟล์</string>
@@ -4424,7 +4424,7 @@ androidx/
     <string name="process_filter_all">มองเห็นได้</string>
     <string name="process_filter_user">ผู้ใช้</string>
     <string name="process_filter_system">ระบบ</string>
-    <string name="process_visibility_notice">โหมดมาตรฐานจะแสดงเฉพาะ MP Manager Root หรือ Shizuku จะขยายรายการกระบวนการที่ทำงานอยู่ทั้งหมดและเปิดใช้งานการบังคับหยุด</string>
+    <string name="process_visibility_notice">โหมดมาตรฐานจะแสดงเฉพาะ SB Manager Root หรือ Shizuku จะขยายรายการกระบวนการที่ทำงานอยู่ทั้งหมดและเปิดใช้งานการบังคับหยุด</string>
     <string name="process_priv_root">รากพร้อม</string>
     <string name="process_priv_shizuku">ชิซึกุพร้อมแล้ว</string>
     <string name="process_priv_standard">โหมดมาตรฐาน</string>
@@ -4436,7 +4436,7 @@ androidx/
     <string name="process_app_info_unavailable">ข้อมูลแอปไม่พร้อมใช้งานบนอุปกรณ์นี้</string>
     <string name="process_stopped_ok">หยุด %1$s แล้ว</string>
     <string name="process_stopped_fail">ไม่สามารถหยุด %1$s</string>
-    <string name="process_cannot_stop_self">ไม่สามารถบังคับหยุด MP Manager จากตัวมันเองได้</string>
+    <string name="process_cannot_stop_self">ไม่สามารถบังคับหยุด SB Manager จากตัวมันเองได้</string>
     <string name="refactor_mode_repair">ซ่อมแซมชื่อทรัพยากรที่สร้างขึ้น</string>
     <string name="refactor_mode_obfuscate">สร้างความสับสนให้กับชื่อทรัพยากร (ย้อนกลับได้)</string>
     <string name="refactor_mode_restore">กู้คืนชื่อจาก mapping.txt</string>
@@ -4584,7 +4584,7 @@ androidx/
     <string name="wp_import_archive">เพิ่มไฟล์บีบอัด (ZIP)</string>
     <string name="wp_import_archive_desc">ตรวจสอบเนื้อหา ZIP ตรวจจับโครงการ และดูตัวอย่างอย่างปลอดภัย</string>
     <string name="wp_import_folder_saf">ตัวเลือกโฟลเดอร์ระบบ (SAF)</string>
-    <string name="wp_import_folder_local">MP Manager เบราว์เซอร์โฟลเดอร์</string>
+    <string name="wp_import_folder_local">SB Manager เบราว์เซอร์โฟลเดอร์</string>
     <string name="wp_recent_previews">ตัวอย่างล่าสุด</string>
     <string name="wp_library_title">ไลบรารีตัวอย่างเว็บ</string>
     <string name="wp_library_search_hint">ค้นหาห้องสมุดตามชื่อ รายการ หรือเส้นทาง</string>

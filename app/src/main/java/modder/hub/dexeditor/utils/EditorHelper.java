@@ -126,7 +126,7 @@ public class EditorHelper {
     }
 
     /**
-     * Applies unified editor preferences across all CodeEditor instances in MP-Manager
+     * Applies unified editor preferences across all CodeEditor instances in SB-Manager
      * (Smali EditorFragment, TextEditor UnifiedEditorFragment, etc.).
      */
     public static void applyCommonEditorPreferences(CodeEditor editor, SharedPreferences prefs) {

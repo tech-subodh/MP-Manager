@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">MP Manager</string>
+    <string name="app_name" translatable="false">SB Manager</string>
     <string name="success_saved">Berhasil menyimpan berkas ke %s</string>
     <string name="enable_logs">Simpan log</string>
     <string name="sign_apk_after_merge">Tandatangani APK setelah penggabungan</string>
@@ -416,7 +416,7 @@
     <string name="warning_dangerous_directory">Peringatan: Direktori Berbahaya</string>
     <string name="warn_delete_s">Anda akan menghapus berkas di direktori sistem sensitif. Ini dapat merusak aplikasi atau menyebabkan ketidakstabilan sistem.\n\nApakah Anda benar-benar yakin?</string>
     <string name="no_apk_files_found">Tidak ada berkas APK ditemukan di arsip</string>
-    <string name="termux_perm"><![CDATA[Catatan: Anda perlu memberikan izin agar MP Manager dapat mengirim perintah ke Termux\n(Izin > Izin Tambahan > Jalankan perintah di lingkungan Termux)]]></string>
+    <string name="termux_perm"><![CDATA[Catatan: Anda perlu memberikan izin agar SB Manager dapat mengirim perintah ke Termux\n(Izin > Izin Tambahan > Jalankan perintah di lingkungan Termux)]]></string>
     <string name="editor_settings">Pengaturan Editor</string>
     <string name="icon_changed">Ikon diubah</string>
     <string name="icon_not_found">Tidak dapat menemukan resource ikon peluncur di APK ini</string>
@@ -673,7 +673,7 @@
     <string name="root_install">Instal root</string>
     <string name="shizuku_silent_install">Instal diam-diam Shizuku</string>
     <string name="installer_source">Paket penginstal (atribusi instalasi)</string>
-    <string name="installer_source_self">Sendiri (MP Manager)</string>
+    <string name="installer_source_self">Sendiri (SB Manager)</string>
     <string name="installer_source_initiator">Aplikasi yang membagikan berkas ini</string>
     <string name="installer_source_play">Google Play Store (penyamaran, perlu root/Shizuku)</string>
     <string name="installer_source_shell">Shell (perlu root/Shizuku, untuk HyperOS/MIUI)</string>
@@ -1024,7 +1024,7 @@
     <string name="rec_capturing_sub">Ketuk perekam untuk berhenti</string>
     <string name="locate_failed">Tidak dapat menemukan berkas ini</string>
     <string name="locate_resolving">Menguraikan berkas…</string>
-    <string name="shared_entry_title">MP Manager</string>
+    <string name="shared_entry_title">SB Manager</string>
     <string name="shared_entry_subtitle">Pilih apa yang akan dilakukan dengan berkas ini</string>
     <string name="shared_entry_file_icon">Ikon berkas</string>
     <string name="shared_entry_unknown">Berkas bersama</string>
@@ -1066,8 +1066,8 @@
     <string name="storage_roundtrip_done">Siklus bolak-balik selesai</string>
     <string name="storage_nothing_selected">Tidak ada yang dipilih, muat terlebih dahulu</string>
     <string name="storage_enable_autoclear">Aktifkan layanan bersihkan otomatis</string>
-    <string name="storage_autoclear_need">Bersihkan otomatis memerlukan layanan aksesibilitas MP Manager Cache Cleaner. Aktifkan di pengaturan sistem, lalu mulai lagi.</string>
-    <string name="storage_autoclear_need_elevated">Bersihkan otomatis memerlukan layanan aksesibilitas MP Manager Cache Cleaner. Root/Shizuku ditemukan, dapat diaktifkan secara otomatis.</string>
+    <string name="storage_autoclear_need">Bersihkan otomatis memerlukan layanan aksesibilitas SB Manager Cache Cleaner. Aktifkan di pengaturan sistem, lalu mulai lagi.</string>
+    <string name="storage_autoclear_need_elevated">Bersihkan otomatis memerlukan layanan aksesibilitas SB Manager Cache Cleaner. Root/Shizuku ditemukan, dapat diaktifkan secara otomatis.</string>
     <string name="storage_enable_auto">Aktifkan secara otomatis</string>
     <string name="storage_open_settings">Buka pengaturan</string>
     <string name="storage_service_enabled_again">Layanan diaktifkan, ketuk bersihkan otomatis lagi</string>
@@ -1181,7 +1181,7 @@
     <string name="wifi_save_failed">Penyimpanan gagal</string>
     <string name="wifi_qr_failed">QR gagal</string>
     <string name="wifi_nothing_to_export">Tidak ada yang diekspor</string>
-    <string name="wifi_exported">Diekspor ke Download/MP Manager</string>
+    <string name="wifi_exported">Diekspor ke Download/SB Manager</string>
     <string name="wifi_export_failed">Ekspor gagal</string>
     <string name="wifi_networks_n">%1$d jaringan</string>
     <string name="wifi_root_needed_passwords">Root diperlukan untuk kata sandi tersimpan</string>
@@ -1305,7 +1305,7 @@
     <string name="toggle_hex_keypad">Alihkan keypad hex</string>
     <string name="height_15_90">Tinggi %% (15–90)</string>
     <string name="toast_message">Pesan toast</string>
-    <string name="def_msg">Halo dari MP Manager</string>
+    <string name="def_msg">Halo dari SB Manager</string>
     <string name="duration">Durasi</string>
     <string name="position">Posisi</string>
     <string name="def">Default</string>
@@ -1633,7 +1633,7 @@
     <string name="dex_export_jar">Jar (sumber Java)</string>
     <string name="dex_export_choose_folder">Pilih folder ekspor</string>
     <string name="dex_export_none">Tidak ada kelas dipilih</string>
-    <string name="ai_warning">Peringatan: Respons yang dihasilkan AI disediakan semata-mata untuk tujuan informasi dan dapat tidak akurat, tidak lengkap, usang, atau tidak aman. Anda sepenuhnya bertanggung jawab atas peninjauan, verifikasi, dan penggunaan keluaran AI. Sepanjang yang diizinkan oleh hukum, pengembang MP Manager tidak bertanggung jawab atas kerugian, kerusakan, atau konsekuensi yang timbul dari penggunaan fitur AI ini atau dari kebergantungan pada keluarannya. Pemakaian API tunduk pada ketentuan layanan Gemini Google, dan Anda bertanggung jawab atas biaya yang timbul melalui kunci API Anda.</string>
+    <string name="ai_warning">Peringatan: Respons yang dihasilkan AI disediakan semata-mata untuk tujuan informasi dan dapat tidak akurat, tidak lengkap, usang, atau tidak aman. Anda sepenuhnya bertanggung jawab atas peninjauan, verifikasi, dan penggunaan keluaran AI. Sepanjang yang diizinkan oleh hukum, pengembang SB Manager tidak bertanggung jawab atas kerugian, kerusakan, atau konsekuensi yang timbul dari penggunaan fitur AI ini atau dari kebergantungan pada keluarannya. Pemakaian API tunduk pada ketentuan layanan Gemini Google, dan Anda bertanggung jawab atas biaya yang timbul melalui kunci API Anda.</string>
     <string name="agree">Setuju</string>
     <string name="ai_usage_disclaimer">Sangkalan Penggunaan AI</string>
     <string name="edpref_display">Pengaturan Tampilan</string>
@@ -1827,7 +1827,7 @@
     <string name="deep_optimize_safe_mode">Mode aman (saat aplikasi me-resolve resource berdasarkan nama, pertahankan entri yang cocok dengan string apa pun)</string>
     <string name="out_of_memory_operation">Memori kosong tidak cukup untuk operasi ini. Coba berkas yang lebih kecil, atau tutup aplikasi lain dan coba lagi.</string>
     <string name="upgrade">Tingkatkan</string>
-    <string name="storage_provider_label">MP Manager</string>
+    <string name="storage_provider_label">SB Manager</string>
     
     <string name="storage_provider_root">Sistem berkas root</string>
     <string name="sidebar_logcat">Logcat</string>
@@ -1864,7 +1864,7 @@
     <string name="logcat_stop">Hentikan</string>
     <string name="logcat_settings">Pengaturan</string>
     <string name="logcat_keep_running">Lanjutkan perekaman di latar belakang (notifikasi ditampilkan)</string>
-    <string name="logcat_auto_start">Mulai merekam saat MP Manager dibuka</string>
+    <string name="logcat_auto_start">Mulai merekam saat SB Manager dibuka</string>
     <string name="logcat_add_shortcut">Tambahkan ke layar utama</string>
     <string name="logcat_shortcut_old_android">Pintasan memerlukan Android 8.0 atau lebih baru</string>
     <string name="logcat_shortcut_unsupported">Launcher tidak mengizinkan pintasan</string>
@@ -2309,7 +2309,7 @@
     <string name="folder_sizes_cache_reset">Cache ukuran folder telah direset. Menghitung ulang…</string>
     <string name="global_settings">Global</string>
     <string name="install_backup_failed">Tidak dapat mencadangkan data aplikasi ini, sehingga tidak di-uninstall.\n\nAlasan: %1$s</string>
-    <string name="install_enable_root_mode_msg">Akses root terdeteksi di perangkat ini, tetapi Mode Root saat ini belum diaktifkan di MP Manager. Mencadangkan dan memulihkan data aplikasi memerlukan Mode Root diaktifkan. Apakah Anda ingin mengaktifkan Mode Root sekarang dan melanjutkan?</string>
+    <string name="install_enable_root_mode_msg">Akses root terdeteksi di perangkat ini, tetapi Mode Root saat ini belum diaktifkan di SB Manager. Mencadangkan dan memulihkan data aplikasi memerlukan Mode Root diaktifkan. Apakah Anda ingin mengaktifkan Mode Root sekarang dan melanjutkan?</string>
     <string name="install_enable_root_mode_title">Aktifkan Mode Root?</string>
     <string name="install_restore_failed">Aplikasi terpasang, tetapi pemulihan datanya gagal.\n\nAlasan: %1$s</string>
     <string name="keep_exported_copy_only">Hanya pertahankan salinan yang diekspor</string>
@@ -2603,7 +2603,7 @@
     <string name="native_re_decompile_note">Dekompiler asli Ghidra %1$s · AArch64 · berjalan di perangkat ini.</string>
     <string name="native_re_decompile_failed">Dekompilasi gagal: %1$s</string>
     <string name="re_native_download_title">Unduh perpustakaan asli</string>
-    <string name="re_native_download_message">Pembongkaran dan dekompilasi kecepatan penuh memerlukan perpustakaan asli Capstone dan Ghidra (~%1$s unduhan MB), diambil satu kali dari rilis MP-Manager GitHub. Tanpa mereka, analisis menggunakan decoder Java bawaan.</string>
+    <string name="re_native_download_message">Pembongkaran dan dekompilasi kecepatan penuh memerlukan perpustakaan asli Capstone dan Ghidra (~%1$s unduhan MB), diambil satu kali dari rilis SB-Manager GitHub. Tanpa mereka, analisis menggunakan decoder Java bawaan.</string>
     <string name="re_native_continue_without">Lanjutkan dengan mundur</string>
     <string name="re_native_download_failed">Gagal mengunduh perpustakaan asli. Melanjutkan dengan dekoder bawaan; buka kembali file untuk mencoba lagi.</string>
     <string name="native_re_compare">Bandingkan dengan ELF lain…</string>
@@ -2787,7 +2787,7 @@
     <string name="network_s3_help">Titik akhir S3 gaya jalur: asal, bucket, dan awalan opsional. Nama pengguna adalah kunci akses dan kata sandi adalah kunci rahasia. Wilayah defaultnya adalah us-east-1; gunakan wilayah bucket AWS Anda, atau otomatis untuk Cloudflare R2. Permintaan ditandatangani secara lokal; rahasianya tidak pernah meninggalkan perangkat.</string>
     <string name="hex_diff_cancelled">Perbandingan dibatalkan</string>
     <string name="xposed_patcher_lite_title">Patcher Xposed</string>
-    <string name="xposed_patcher_lite_message">Mesin patcher Xpose (LSPatch) tidak dibundel dalam versi ringan. Instal versi lengkap MP Manager untuk menambal APK dengan modul tertanam.</string>
+    <string name="xposed_patcher_lite_message">Mesin patcher Xpose (LSPatch) tidak dibundel dalam versi ringan. Instal versi lengkap SB Manager untuk menambal APK dengan modul tertanam.</string>
     <string name="arsc_applying">Melamar…</string>
     <string name="arsc_text_entries">%1$d entri</string>
     <string name="arsc_updated_invalid">Diperbarui %1$d, tidak valid %2$d</string>
@@ -3081,7 +3081,7 @@
     <string name="dhizuku_not_installed">Aplikasi Dhizuku belum terpasang</string>
     <string name="channel_checking">Memeriksa…</string>
     <string name="channel_unavailable">Tidak tersedia</string>
-    <string name="pick_file_activity_label">MP Manager</string>
+    <string name="pick_file_activity_label">SB Manager</string>
     <string name="logs_dir">Direktori log</string>
     <string name="opened_with_shizuku">Dibuka melalui Shizuku</string>
     <string name="dex_to_java">DEX ke Jawa (JADX)</string>
@@ -3314,7 +3314,7 @@
     <string name="edpref_completion_on_enter_summary">Pilih dan masukkan kandidat penyelesaian saat menekan tombol Enter</string>
     <string name="log_inject_title">Injeksi log</string>
     <string name="log_inject_scanning">Memindai %1$s untuk metode suntikan…</string>
-    <string name="log_inject_summary">Ditemukan %1$d kelas kandidat dan %2$d metode kandidat di %3$d file DEX. Metode yang tidak dapat diinstrumentasikan dengan aman akan dilewati.\n\nSetiap metode mendapat dua konstanta dan satu panggilan: tag MP/ClassName, message -&gt;method(params), lalu android.util.Log pada level yang dipilih. Bidang, argumen, dan nilai kembalian menggunakan pembantu yang diketik dengan awalan yang memberi nama situs. Kelas helper digabungkan ke dalam APK, sehingga hasilnya tidak memiliki ketergantungan runtime pada MP Manager.</string>
+    <string name="log_inject_summary">Ditemukan %1$d kelas kandidat dan %2$d metode kandidat di %3$d file DEX. Metode yang tidak dapat diinstrumentasikan dengan aman akan dilewati.\n\nSetiap metode mendapat dua konstanta dan satu panggilan: tag MP/ClassName, message -&gt;method(params), lalu android.util.Log pada level yang dipilih. Bidang, argumen, dan nilai kembalian menggunakan pembantu yang diketik dengan awalan yang memberi nama situs. Kelas helper digabungkan ke dalam APK, sehingga hasilnya tidak memiliki ketergantungan runtime pada SB Manager.</string>
     <string name="log_inject_nothing">Tidak ada metode yang cocok dengan filter saat ini. Aktifkan perpustakaan atau metode sintetis, atau pilih APK lain.</string>
     <string name="log_inject_constructors">Konstruktor log</string>
     <string name="log_inject_static_init">Catat inisialisasi statis</string>
@@ -3345,7 +3345,7 @@
     <string name="task_status_running">Berjalan</string>
     <string name="task_status_background">Berjalan di latar belakang</string>
     <string name="auto_backup_settings">Preferensi pencadangan otomatis</string>
-    <string name="auto_backup_settings_summary">Secara otomatis menyimpan preferensi pada setiap perubahan di dalam folder MP Manager.</string>
+    <string name="auto_backup_settings_summary">Secara otomatis menyimpan preferensi pada setiap perubahan di dalam folder SB Manager.</string>
     <string name="auto_backup_path_label">File cadangan otomatis: %1$s</string>
     <string name="cloud_backup_now">Perbarui cadangan cloud sekarang</string>
     <string name="cloud_backup_now_summary">Pencadangan cloud Android harian tetap otomatis. Ketuk untuk meminta pencadangan segera (menggunakan Root atau Shizuku, atau membuka pengaturan Pencadangan sistem).</string>
@@ -4167,7 +4167,7 @@
     <string name="quick_transfer_title">Transfer cepat</string>
     <string name="quick_transfer_items">%1$d item dipilih</string>
     <string name="quick_transfer_waiting">Menunggu perangkat terdekat</string>
-    <string name="quick_transfer_allow_receiving">Izinkan penerimaan di perangkat penerima dan pertahankan MP Manager di layar atau aktifkan penerimaan di latar belakang</string>
+    <string name="quick_transfer_allow_receiving">Izinkan penerimaan di perangkat penerima dan pertahankan SB Manager di layar atau aktifkan penerimaan di latar belakang</string>
     <string name="quick_transfer_same_network">Kedua perangkat harus terhubung ke jaringan lokal yang sama</string>
     <string name="quick_transfer_connect_manually">HUBUNGKAN SECARA MANUAL</string>
     <string name="quick_transfer_cancel">MEMBATALKAN</string>
@@ -4177,7 +4177,7 @@
     <string name="quick_transfer_no_files">Folder tidak dapat dikirim. Pilih file saja.</string>
     <string name="quick_transfer_no_peers">Belum ada perangkat di sekitar. Gunakan Hubungkan secara manual atau buka layar transfer LAN.</string>
     <string name="quick_transfer_connecting">Menghubungkan…</string>
-    <string name="file_tools_more">Alat MP Manager lainnya</string>
+    <string name="file_tools_more">Alat SB Manager lainnya</string>
     <string name="file_tools_no_files">Pilih setidaknya satu file</string>
     <string name="encrypt_done_count">%1$d file terenkripsi</string>
     <string name="decrypt_done_count">%1$d file didekripsi</string>
@@ -4385,7 +4385,7 @@
     <string name="process_filter_all">Bisa dilihat</string>
     <string name="process_filter_user">Pengguna</string>
     <string name="process_filter_system">Sistem</string>
-    <string name="process_visibility_notice">Mode standar hanya menampilkan MP Manager. Root atau Shizuku memperluas daftar proses yang berjalan secara penuh dan mengaktifkan penghentian paksa.</string>
+    <string name="process_visibility_notice">Mode standar hanya menampilkan SB Manager. Root atau Shizuku memperluas daftar proses yang berjalan secara penuh dan mengaktifkan penghentian paksa.</string>
     <string name="process_priv_root">Akar Siap</string>
     <string name="process_priv_shizuku">Shizuku Siap</string>
     <string name="process_priv_standard">Modus Standar</string>
@@ -4397,7 +4397,7 @@
     <string name="process_app_info_unavailable">Info Aplikasi tidak tersedia di perangkat ini.</string>
     <string name="process_stopped_ok">Menghentikan %1$s</string>
     <string name="process_stopped_fail">Gagal menghentikan %1$s</string>
-    <string name="process_cannot_stop_self">Tidak dapat menghentikan paksa MP Manager dari dirinya sendiri</string>
+    <string name="process_cannot_stop_self">Tidak dapat menghentikan paksa SB Manager dari dirinya sendiri</string>
     <string name="refactor_mode_repair">Perbaiki nama sumber daya yang dihasilkan</string>
     <string name="refactor_mode_obfuscate">Mengaburkan nama sumber daya (dapat dibalik)</string>
     <string name="refactor_mode_restore">Pulihkan nama dari pemetaan.txt</string>
@@ -4545,7 +4545,7 @@
     <string name="wp_import_archive">Tambahkan Arsip Terkompresi (ZIP)</string>
     <string name="wp_import_archive_desc">Periksa konten ZIP, deteksi proyek, dan pratinjau dengan aman</string>
     <string name="wp_import_folder_saf">Pemilih Folder Sistem (SAF)</string>
-    <string name="wp_import_folder_local">MP Manager Peramban Folder</string>
+    <string name="wp_import_folder_local">SB Manager Peramban Folder</string>
     <string name="wp_recent_previews">Pratinjau Terbaru</string>
     <string name="wp_library_title">Perpustakaan Pratinjau Web</string>
     <string name="wp_library_search_hint">Cari perpustakaan berdasarkan nama, entri atau jalur</string>

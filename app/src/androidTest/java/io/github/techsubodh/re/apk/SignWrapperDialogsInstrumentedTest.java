@@ -138,7 +138,7 @@ public class SignWrapperDialogsInstrumentedTest {
         instrumentation.runOnMainSync(() -> {
             try {
                 request.invoke(null, new Object[]{host, new File("/probe/custom.keystore"),
-                        true, true, true, false, "MP Manager", true, null,
+                        true, true, true, false, "SB Manager", true, null,
                         callback, (Runnable) () -> abandoned.set(true)});
             } catch (Exception e) {
                 throw new RuntimeException(e);

@@ -1,7 +1,7 @@
 # Module split plan
 
 Status: **plan, not an active change.** This records the agreed target
-boundaries for splitting MP Manager into standalone Gradle modules and plugin
+boundaries for splitting SB Manager into standalone Gradle modules and plugin
 packs. No extraction starts under this file alone; each slice lands as its own
 feature PR with its own tests, like every other change (see `agent.md` §0).
 

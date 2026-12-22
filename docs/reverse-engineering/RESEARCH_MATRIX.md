@@ -1,6 +1,6 @@
 # Native Reverse Engineering — OSS Research Matrix
 
-Companion to `docs/PROJECT_MEMORY.md` (T6). Purpose: decide which open-source engines can actually run inside an offline Android app, with what obligations, and what each one contributes to the MP Manager Native Reverse Engineering module.
+Companion to `docs/PROJECT_MEMORY.md` (T6). Purpose: decide which open-source engines can actually run inside an offline Android app, with what obligations, and what each one contributes to the SB Manager Native Reverse Engineering module.
 
 Research date: 2026-12-09.
 
@@ -19,7 +19,7 @@ Research date: 2026-12-09.
 - Embedding: yes. Static link into a JNI wrapper (`.so`), expose a small JNI surface (disasm buffer → instruction list). No JVM/desktop runtime needed.
 - Performance: tens of MB/s decode; small per-instruction allocation cost can be amortized with a reusable `cs_insn` buffer.
 - Limitations: decoder only. No symbols, no ELF parsing, no CFG, no decompiler. x86 is variable-length but Capstone handles it natively.
-- Role in MP Manager: **primary disassembler** for ARM32, ARM64, x86, x86-64 through JNI. Keep the existing pure-Java decoder as a fallback and for unit tests.
+- Role in SB Manager: **primary disassembler** for ARM32, ARM64, x86, x86-64 through JNI. Keep the existing pure-Java decoder as a fallback and for unit tests.
 
 ### 1.2 Rizin
 
@@ -31,7 +31,7 @@ Research date: 2026-12-09.
 - Performance/memory: fine for desktop-scale use; for a mobile app, the full library set adds several MB per ABI and some startup cost if loaded eagerly. Load lazily only for the analysis screen.
 - Licensing: LGPL-3.0 means dynamic linking is the practical route (ship `.so`, allow relinking). Static linking triggers object-file/source obligations. This is manageable but must be documented in `THIRD_PARTY_NOTICES` + `LICENSING.md`.
 - Known limitations on mobile: no official Android artifacts; no production ARM decompiler in the same class as Ghidra.
-- Role in MP Manager: **candidate analysis engine** for function discovery/xrefs if Capstone + pure-Java analysis proves insufficient. Decision gate in Stage 2.
+- Role in SB Manager: **candidate analysis engine** for function discovery/xrefs if Capstone + pure-Java analysis proves insufficient. Decision gate in Stage 2.
 
 ### 1.3 radare2
 
@@ -41,7 +41,7 @@ Research date: 2026-12-09.
 - Android: documented build (`doc/android.md` in repo; Radare2 Book “Compiling for Android”). Termux path and NDK cross-compile path both documented. Community builds exist but are not maintained as installable Android libraries.
 - Embedding: heavier than Rizin in practice due to legacy build system history and plugin sprawl; feasible but not attractive for a first stage.
 - Features: ELF parsing, symbols, imports/exports, relocations, disassembly, function analysis, xrefs, ESIL, graph output, binary diffing (`radiff2`).
-- Role in MP Manager: **not selected initially**. Rizin is the cleaner modern fork of the same engine; adding both would duplicate.
+- Role in SB Manager: **not selected initially**. Rizin is the cleaner modern fork of the same engine; adding both would duplicate.
 
 ### 1.4 Ghidra
 
@@ -58,7 +58,7 @@ Research date: 2026-12-09.
 - License: Apache-2.0.
 - What it is: Python tooling for DEX/ODEX/APK/AXML/ARSC analysis, DEX disassembly and a basic DEX decompiler, Frida helpers, SQLite session DB. Since 4.0, parts moved to a Rust core with Python bindings.
 - Android feasibility: Python runtime + CPython extensions are not embeddable in a Java/Kotlin Android app without shipping a Python distribution (Chaquopy etc. — heavy, licensing/ABI overhead). Not selected.
-- Role: reference for APK/DEX analysis feature coverage. MP Manager already has its own AXML/DEX tooling (PRs #162/#163), so duplication is also a rule violation.
+- Role: reference for APK/DEX analysis feature coverage. SB Manager already has its own AXML/DEX tooling (PRs #162/#163), so duplication is also a rule violation.
 
 ### 1.6 Cutter
 
@@ -86,7 +86,7 @@ Research date: 2026-12-09.
 
 Legend: **Y** = native support, **P** = partial, **—** = not provided.
 
-| Capability | Capstone | Rizin | radare2 | Ghidra | Androguard | LIEF | MP Manager own stack |
+| Capability | Capstone | Rizin | radare2 | Ghidra | Androguard | LIEF | SB Manager own stack |
 |---|---|---|---|---|---|---|---|
 | ELF32/ELF64 parse | — | Y | Y | Y | — | Y | **Y (ElfParser)** |
 | Sections/segments/program headers | — | Y | Y | Y | — | Y | **Y** |
@@ -143,7 +143,7 @@ Legend: **Y** = native support, **P** = partial, **—** = not provided.
 
 5. **Desktop GUIs (Ghidra, Cutter) — feature/UX reference only.** No code, no dependency.
 
-6. **Androguard — reference only.** MP Manager already owns APK/AXML/DEX tooling.
+6. **Androguard — reference only.** SB Manager already owns APK/AXML/DEX tooling.
 
 ---
 
@@ -155,7 +155,7 @@ Legend: **Y** = native support, **P** = partial, **—** = not provided.
 | “Rizin has a decompiler” | Rizin has analysis + ESIL and optional decompiler plugins (e.g. rz-ghidra) that are **desktop** builds; not packaged for Android. |
 | “radare2 has a decompiler” | Same as Rizin: plugins/desktop; pdc/r2dec are limited and not production ARM decompilers. |
 | “Androguard decompiles” | DEX/ODEX only (basic); not native ARM code. |
-| What MP Manager ships | Disassembly (Capstone), CFG rendering, xrefs, JNI decoding, AArch64 decompilation via the Ghidra core on 64-bit ABIs, structural pseudocode fallback, and structural ELF comparison. |
+| What SB Manager ships | Disassembly (Capstone), CFG rendering, xrefs, JNI decoding, AArch64 decompilation via the Ghidra core on 64-bit ABIs, structural pseudocode fallback, and structural ELF comparison. |
 
 ---
 

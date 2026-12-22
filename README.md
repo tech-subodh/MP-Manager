@@ -1,18 +1,18 @@
-# <img src="./app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="48"> MP Manager
+# <img src="./app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="48"> SB Manager
 
 A free dual pane, Material Design file manager for Android with focus on APKs and the goal to be an open source alternative to MT Manager
 
 <p align="center">
-  <img src="./images/Ss1.png" width="200" alt="MP Manager screenshot"> <img src="./images/Ss2.png" width="200" alt="MP Manager screenshot">
+  <img src="./images/Ss1.png" width="200" alt="SB Manager screenshot"> <img src="./images/Ss2.png" width="200" alt="SB Manager screenshot">
 </p>
 
-[![GitHub Release](https://img.shields.io/github/v/release/tech-subodh/MP-Manager?style=for-the-badge&logo=github&label=Download&color=purple)](https://github.com/tech-subodh/MP-Manager/releases)
+[![GitHub Release](https://img.shields.io/github/v/release/tech-subodh/SB-Manager?style=for-the-badge&logo=github&label=Download&color=purple)](https://github.com/tech-subodh/SB-Manager/releases)
 
 [![Telegram Discussion](https://img.shields.io/badge/Telegram%20Discussion-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/MP_Manager_Discussion)
 
 [![Donate](https://img.shields.io/badge/Donate-0079C1?style=for-the-badge&logo=paypal)](https://paypal.me/AbdurazaaqMohammed)
 
-MP Manager can browse and manage local, root and network storage in two panes and supports a variety of APK functions; signing, decompiling, DEX, resource editing, patching and dumping. Full documentation with screenshots is available on the [website](https://abdurazaaqmohammed.github.io/mpmanager.html).
+SB Manager can browse and manage local, root and network storage in two panes and supports a variety of APK functions; signing, decompiling, DEX, resource editing, patching and dumping. Full documentation with screenshots is available on the [website](https://abdurazaaqmohammed.github.io/mpmanager.html).
 
 ## Features
 
@@ -28,23 +28,23 @@ MP Manager can browse and manage local, root and network storage in two panes an
 
 ## Download
 
-Grab the latest APK from [Releases](https://github.com/tech-subodh/MP-Manager/releases). Minimum Android version is 6.0.
+Grab the latest APK from [Releases](https://github.com/tech-subodh/SB-Manager/releases). Minimum Android version is 6.0.
 
 ## Contributing
 
-Pull requests are welcome. To extend MP Manager, start with the [third-party plugin guide](docs/THIRD_PARTY_PLUGINS.md) and the [standalone plugin template](samples/plugin-template/). Plugins can be built in their own repositories using the small [plugin SDK](plugin-sdk/); no host signing key or in-process code loading is required.
+Pull requests are welcome. To extend SB Manager, start with the [third-party plugin guide](docs/THIRD_PARTY_PLUGINS.md) and the [standalone plugin template](samples/plugin-template/). Plugins can be built in their own repositories using the small [plugin SDK](plugin-sdk/); no host signing key or in-process code loading is required.
 
 ## Translations
 
 The app supports English and 16 translated languages: Russian, Simplified Chinese, Spanish, Indonesian, Arabic, Persian, Thai, Turkish, Vietnamese, German, French, Hindi, Italian, Japanese, Korean and Portuguese. The APK ships English resources only. The app downloads the selected language pack on demand. New translations are welcome via pull request. See [Downloadable Language Packs](docs/LANGUAGE_PACKS.md) for the pack format and build steps.
 
-## Why is AI used to develop MP Manager?
+## Why is AI used to develop SB Manager?
 
-I had the idea for MP Manager almost 10 years ago and I planned and developed it for years with little progress. I did not even post it on GitHub for a long time because the app barely worked at all. With AI, I was able to advance the app massively in a short time.
+I had the idea for SB Manager almost 10 years ago and I planned and developed it for years with little progress. I did not even post it on GitHub for a long time because the app barely worked at all. With AI, I was able to advance the app massively in a short time.
 
-While some people use arguments like "AI only helps unskilled people" as insults, I believe MP Manager is an example of how AI can be used by regular people to create working alternatives to paid/closed source software. Big corporations love AI because they can save huge money from it, but they **want you and me** to hate AI because it allows regular people to not only save money, but create our own alternatives catered to our needs.
+While some people use arguments like "AI only helps unskilled people" as insults, I believe SB Manager is an example of how AI can be used by regular people to create working alternatives to paid/closed source software. Big corporations love AI because they can save huge money from it, but they **want you and me** to hate AI because it allows regular people to not only save money, but create our own alternatives catered to our needs.
 
-So far I didn't spend any money on AI in development of MP Manager. You can use AI to directly contribute to the development of MP Manager yourself.
+So far I didn't spend any money on AI in development of SB Manager. You can use AI to directly contribute to the development of SB Manager yourself.
 Some free AI services have referral program that can give me more free usage, you can help me by sign up for these programs with my referral code/link:
   * [WorkBuddy](https://workbuddy.ai/invite?code=KGGFX6GZ) gives free monthly credits and limited free promotions with models like DeepSeek 4.1 Flash, GLM5.3 Flash, MiniMax M3.1 Flash and more available.
     * You have to download the program and send at least one message (no charge) for me to get credits.
@@ -54,4 +54,4 @@ Some free AI services have referral program that can give me more free usage, yo
 
 ## License
 
-MP Manager is licensed under the [GNU GPL v3](LICENSE).
+SB Manager is licensed under the [GNU GPL v3](LICENSE).

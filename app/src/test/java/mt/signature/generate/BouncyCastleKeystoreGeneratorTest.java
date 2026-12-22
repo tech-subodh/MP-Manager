@@ -38,7 +38,7 @@ public class BouncyCastleKeystoreGeneratorTest {
         req.storePass = "storepass123";
         req.keyPass = "keypass123";
         req.validityDays = 3650L;
-        req.commonName = "MP Manager Test";
+        req.commonName = "SB Manager Test";
         req.organizationName = "OpenSource";
         req.country = "US";
         req.jksFile = new File(dir, "test.jks");

@@ -210,7 +210,7 @@ public class ErrorUtilDialogsInstrumentedTest {
             assertTrue("Message carries the stack trace header",
                     message.getText().toString().startsWith(failure.toString()));
             assertTrue("Message carries the version line",
-                    message.getText().toString().contains("MP Manager v" + versionName));
+                    message.getText().toString().contains("SB Manager v" + versionName));
             TextView copy = dialog.findViewById(android.R.id.button3);
             assertEquals("Copy action text", host.getString(android.R.string.copy),
                     copy.getText().toString());

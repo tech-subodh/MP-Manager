@@ -1,6 +1,6 @@
-# MP-Manager plugin template
+# SB-Manager plugin template
 
-A standalone, copy-and-go Android app that registers as an MP-Manager
+A standalone, copy-and-go Android app that registers as an SB-Manager
 external plugin. It demonstrates every action area plus the hook and event
 protocol using only framework UI (no Material, no ZXing) in the plugin's own
 process.
@@ -19,9 +19,9 @@ Areas demonstrated:
 
 ## Getting started
 
-1. Copy this whole directory anywhere (inside or outside the MP-Manager
+1. Copy this whole directory anywhere (inside or outside the SB-Manager
    tree). It carries its own Gradle wrapper and settings and is never
-   auto-included by the MP-Manager root build.
+   auto-included by the SB-Manager root build.
 2. Rename `namespace` / `applicationId` in `build.gradle` and the
    `package` of the Java sources (Android Studio refactor works fine).
 3. Point the SDK dependency at the slim plugin SDK
@@ -30,7 +30,7 @@ Areas demonstrated:
    Option A — published artifact:
 
    ```sh
-   # From the MP-Manager repo root (publishes release + sources jars):
+   # From the SB-Manager repo root (publishes release + sources jars):
    ./gradlew -p plugin-sdk publishToMavenLocal
    # In the template:
    ./gradlew assembleDebug
@@ -43,10 +43,10 @@ Areas demonstrated:
    Option B — local SDK sources via composite substitution:
 
    ```sh
-   ./gradlew assembleDebug -PmpPluginSdk=/abs/path/to/MP-Manager/plugin-sdk
+   ./gradlew assembleDebug -PmpPluginSdk=/abs/path/to/SB-Manager/plugin-sdk
    ```
 
-4. Install the APK on the device, open MP-Manager, and pin the plugin's
+4. Install the APK on the device, open SB-Manager, and pin the plugin's
    signing certificate when the host asks. The host discovers the activities
    by their intent actions and invokes them with explicit intents.
 

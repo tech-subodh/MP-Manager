@@ -68,7 +68,7 @@ import org.lsposed.patch.util.Logger;
  * vendored JingMatrix LSPatch fork (org.lsposed.patch). See
  * docs/XPOSED_PATCHER.md.
  *
- * The output is always re-signed with the user's MP-Manager signing key
+ * The output is always re-signed with the user's SB-Manager signing key
  * (Sign Settings); the engine's built-in signature only carries the
  * intermediate APK until that happens.
  */

@@ -297,7 +297,7 @@ def fmtMiB = { long bytes -> String.format('%.2f MiB', bytes / 1024.0 / 1024.0) 
 
 def writeVariantReport = { File dir, String reportBase, String variantName, Map analysis, Map mappingFiles, File resMap ->
     def lines = []
-    lines << "MP-Manager release optimization report"
+    lines << "SB-Manager release optimization report"
     lines << "Variant      : ${variantName}"
     lines << "Version      : ${versionName} (${versionCode})"
     lines << "Git          : ${gitSha ?: 'unknown'} ${gitBranch ? '(' + gitBranch + ')' : ''}${gitDirty ? ' [tracked changes]' : ''}"
@@ -382,7 +382,7 @@ tasks.register('archiveReleaseOptimization') {
         archiveDir.mkdirs()
         def variants = []
         def lines = []
-        lines << "MP-Manager release optimization archive"
+        lines << "SB-Manager release optimization archive"
         lines << "Version: ${versionName} (${versionCode})"
         lines << "Git: ${gitSha ?: 'unknown'} ${gitBranch ? '(' + gitBranch + ')' : ''}${gitDirty ? ' [tracked changes]' : ''}"
         lines << "Generated: ${new Date().format("yyyy-MM-dd'T'HH:mm:ssXXX")}"

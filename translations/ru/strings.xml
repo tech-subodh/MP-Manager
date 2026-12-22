@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">MP Manager</string>
+    <string name="app_name" translatable="false">SB Manager</string>
     <string name="success_saved">Файл успешно сохранён: %s</string>
     <string name="enable_logs">Сохранять журналы</string>
     <string name="sign_apk_after_merge">Подписывать APK после объединения</string>
@@ -338,7 +338,7 @@
     <string name="warning_dangerous_directory">Внимание: опасный каталог</string>
     <string name="warn_delete_s">Вы собираетесь удалить файлы в чувствительном системном каталоге. Это может нарушить работу приложений или вызвать нестабильность системы.\n\nВы абсолютно уверены?</string>
     <string name="no_apk_files_found">APK-файлы в архиве не найдены</string>
-    <string name="termux_perm"><![CDATA[Примечание: необходимо разрешить MP Manager отправлять команды в Termux\n(Разрешения > Дополнительные разрешения > Выполнение команд в среде Termux)]]></string>
+    <string name="termux_perm"><![CDATA[Примечание: необходимо разрешить SB Manager отправлять команды в Termux\n(Разрешения > Дополнительные разрешения > Выполнение команд в среде Termux)]]></string>
     <string name="editor_settings">Настройки редактора</string>
     <string name="icon_changed">Значок изменён</string>
     <string name="could_not_decode_am">Не удалось декодировать AndroidManifest.xml</string>
@@ -794,8 +794,8 @@
     <string name="storage_roundtrip_done">Проверка завершена</string>
     <string name="storage_nothing_selected">Ничего не выбрано, сначала нажмите «Загрузить»</string>
     <string name="storage_enable_autoclear">Включить службу автоочистки</string>
-    <string name="storage_autoclear_need">Для автоочистки нужна служба специальных возможностей «MP Manager Cache Cleaner». Включите её в системных настройках, затем начните снова.</string>
-    <string name="storage_autoclear_need_elevated">Для автоочистки нужна служба специальных возможностей «MP Manager Cache Cleaner». Найден Root/Shizuku, её можно включить автоматически.</string>
+    <string name="storage_autoclear_need">Для автоочистки нужна служба специальных возможностей «SB Manager Cache Cleaner». Включите её в системных настройках, затем начните снова.</string>
+    <string name="storage_autoclear_need_elevated">Для автоочистки нужна служба специальных возможностей «SB Manager Cache Cleaner». Найден Root/Shizuku, её можно включить автоматически.</string>
     <string name="storage_enable_auto">Включить автоматически</string>
     <string name="storage_open_settings">Открыть настройки</string>
     <string name="storage_service_enabled_again">Служба включена, снова нажмите автоочистку</string>
@@ -909,7 +909,7 @@
     <string name="wifi_save_failed">Не удалось сохранить</string>
     <string name="wifi_qr_failed">Не удалось создать QR</string>
     <string name="wifi_nothing_to_export">Нечего экспортировать</string>
-    <string name="wifi_exported">Экспортировано в Download/MP Manager</string>
+    <string name="wifi_exported">Экспортировано в Download/SB Manager</string>
     <string name="wifi_export_failed">Не удалось экспортировать</string>
     <string name="wifi_networks_n">Сетей: %1$d</string>
     <string name="wifi_root_needed_passwords">Для сохранённых паролей нужен root</string>
@@ -1033,7 +1033,7 @@
     <string name="toggle_hex_keypad">Переключить hex-клавиатуру</string>
     <string name="height_15_90">Высота %% (15–90)</string>
     <string name="toast_message">Сообщение Toast</string>
-    <string name="def_msg">Привет от MP Manager</string>
+    <string name="def_msg">Привет от SB Manager</string>
     <string name="duration">Длительность</string>
     <string name="position">Позиция</string>
     <string name="def">По умолчанию</string>
@@ -1484,7 +1484,7 @@
     <string name="folder_anim_slide_up">Слайд вверх</string>
     <string name="folder_anim_fade">Затухание</string>
     <string name="folder_anim_slide_fade">Слайд + затухание</string>
-    <string name="shared_entry_title">MP Manager</string>
+    <string name="shared_entry_title">SB Manager</string>
     <string name="shared_entry_subtitle">Выберите, что сделать с этим файлом</string>
     <string name="shared_entry_file_icon">Значок файла</string>
     <string name="shared_entry_unknown">Общий файл</string>
@@ -1509,7 +1509,7 @@
     <string name="x_strings_found">Найдено строк: %1$d</string>
     <string name="x_more_strings">…и ещё %1$d</string>
     <string name="installer">Установщик</string>
-    <string name="ai_warning">Внимание: ответы, созданные ИИ, предоставляются исключительно в информационных целях и могут быть неточными, неполными, устаревшими или небезопасными. Вы несёте полную ответственность за проверку и использование любых результатов ИИ. В максимальной степени, разрешённой законом, разработчик MP Manager не несёт ответственности за убытки, ущерб или последствия использования этой функции ИИ. Использование API регулируется условиями сервиса Google Gemini, и вы отвечаете за любые расходы по вашему API-ключу.</string>
+    <string name="ai_warning">Внимание: ответы, созданные ИИ, предоставляются исключительно в информационных целях и могут быть неточными, неполными, устаревшими или небезопасными. Вы несёте полную ответственность за проверку и использование любых результатов ИИ. В максимальной степени, разрешённой законом, разработчик SB Manager не несёт ответственности за убытки, ущерб или последствия использования этой функции ИИ. Использование API регулируется условиями сервиса Google Gemini, и вы отвечаете за любые расходы по вашему API-ключу.</string>
     <string name="agree">Согласен</string>
     <string name="ai_usage_disclaimer">Предупреждение об использовании ИИ</string>
     <string name="edpref_display">Настройки отображения</string>
@@ -1557,7 +1557,7 @@
     <string name="mtime_failed">Не удалось обновить дату изменения</string>
     <string name="shizuku_silent_install">Тихая установка через Shizuku</string>
     <string name="installer_source">Источник установщика (атрибуция установки)</string>
-    <string name="installer_source_self">Само приложение (MP Manager)</string>
+    <string name="installer_source_self">Само приложение (SB Manager)</string>
     <string name="installer_source_play">Google Play Store (подмена, нужен root/Shizuku)</string>
     <string name="installer_source_shell">Shell (нужен root/Shizuku, для HyperOS/MIUI)</string>
     <string name="installer_source_custom">Свой пакет…</string>
@@ -1828,7 +1828,7 @@
     <string name="deep_optimize_safe_mode">Безопасный режим (когда приложение находит ресурсы по имени, сохранять записи, совпадающие с любой строкой)</string>
     <string name="out_of_memory_operation">Недостаточно свободной памяти для этой операции. Попробуйте файл меньшего размера, закройте другие приложения и повторите попытку.</string>
     <string name="upgrade">Обновить</string>
-    <string name="storage_provider_label">MP Manager</string>
+    <string name="storage_provider_label">SB Manager</string>
     
     <string name="storage_provider_root">Корневая файловая система</string>
     <string name="sidebar_logcat">Logcat</string>
@@ -1865,7 +1865,7 @@
     <string name="logcat_stop">Остановить</string>
     <string name="logcat_settings">Настройки</string>
     <string name="logcat_keep_running">Продолжать захват в фоне (показано уведомление)</string>
-    <string name="logcat_auto_start">Начинать захват при открытии MP Manager</string>
+    <string name="logcat_auto_start">Начинать захват при открытии SB Manager</string>
     <string name="logcat_add_shortcut">Добавить на главный экран</string>
     <string name="logcat_shortcut_old_android">Для ярлыков нужен Android 8.0 или новее</string>
     <string name="logcat_shortcut_unsupported">Лаунчер не разрешает ярлыки</string>
@@ -2316,7 +2316,7 @@
     <string name="folder_sizes_cache_reset">Кэш размеров папок сброшен. Пересчёт…</string>
     <string name="global_settings">Глобальные</string>
     <string name="install_backup_failed">Не удалось создать резервную копию данных этого приложения, поэтому оно не было удалено.\n\nПричина: %1$s</string>
-    <string name="install_enable_root_mode_msg">На этом устройстве обнаружен root, но Root-режим сейчас не включён в MP Manager. Резервное копирование и восстановление данных приложений требуют включения Root-режима. Включить Root-режим сейчас и продолжить?</string>
+    <string name="install_enable_root_mode_msg">На этом устройстве обнаружен root, но Root-режим сейчас не включён в SB Manager. Резервное копирование и восстановление данных приложений требуют включения Root-режима. Включить Root-режим сейчас и продолжить?</string>
     <string name="install_enable_root_mode_title">Включить Root-режим?</string>
     <string name="install_restore_failed">Приложение установлено, но восстановление его данных не удалось.\n\nПричина: %1$s</string>
     <string name="keep_exported_copy_only">Оставить только экспортированную копию</string>
@@ -2614,7 +2614,7 @@
     <string name="native_re_decompile_note">На этом устройстве работает собственный декомпилятор Ghidra %1$s · AArch64 ·.</string>
     <string name="native_re_decompile_failed">Декомпиляция не удалась: %1$s</string>
     <string name="re_native_download_title">Загрузите родные библиотеки</string>
-    <string name="re_native_download_message">Для полноскоростной дизассемблирования и декомпиляции требуются собственные библиотеки Capstone и Ghidra (загрузка ~%1$s МБ), полученные один раз из выпуска MP-Manager GitHub. Без них для анализа используются встроенные декодеры Java.</string>
+    <string name="re_native_download_message">Для полноскоростной дизассемблирования и декомпиляции требуются собственные библиотеки Capstone и Ghidra (загрузка ~%1$s МБ), полученные один раз из выпуска SB-Manager GitHub. Без них для анализа используются встроенные декодеры Java.</string>
     <string name="re_native_continue_without">Продолжить с резервным вариантом</string>
     <string name="re_native_download_failed">Загрузка встроенной библиотеки не удалась. Продолжаем о встроенных декодерах; снова откройте файл и повторите попытку.</string>
     <string name="native_re_compare">Сравните с другим ELF…</string>
@@ -2798,7 +2798,7 @@
     <string name="network_s3_help">Конечная точка S3 в стиле пути: источник, сегмент и необязательный префикс. Имя пользователя является ключом доступа, а пароль — секретным ключом. По умолчанию регион — us-east-1; используйте регион корзины AWS или автоматически для Cloudflare R2. Запросы подписываются локально; секрет никогда не покидает устройство.</string>
     <string name="hex_diff_cancelled">Сравнение отменено</string>
     <string name="xposed_patcher_lite_title">Xposed-патчер</string>
-    <string name="xposed_patcher_lite_message">Механизм исправлений Xposed (LSPatch) не входит в состав облегченной сборки. Установите полную версию MP Manager, чтобы исправить APK-файлы со встроенными модулями.</string>
+    <string name="xposed_patcher_lite_message">Механизм исправлений Xposed (LSPatch) не входит в состав облегченной сборки. Установите полную версию SB Manager, чтобы исправить APK-файлы со встроенными модулями.</string>
     <string name="arsc_applying">Применение…</string>
     <string name="arsc_text_entries">Записей: %1$d</string>
     <string name="arsc_updated_invalid">Обновлен %1$d, недействителен %2$d.</string>
@@ -3092,7 +3092,7 @@
     <string name="dhizuku_not_installed">Приложение Dhizuku не установлено.</string>
     <string name="channel_checking">Проверка…</string>
     <string name="channel_unavailable">Недоступно</string>
-    <string name="pick_file_activity_label">MP Manager</string>
+    <string name="pick_file_activity_label">SB Manager</string>
     <string name="logs_dir">Каталог журналов</string>
     <string name="opened_with_shizuku">Открыто через Шизуку</string>
     <string name="dex_to_java">DEX в Java (JADX)</string>
@@ -3325,7 +3325,7 @@
     <string name="edpref_completion_on_enter_summary">Выберите и вставьте кандидата на завершение при нажатии клавиши Enter.</string>
     <string name="log_inject_title">Внедрение журналов</string>
     <string name="log_inject_scanning">Сканирование %1$s на наличие инъекционных методов…</string>
-    <string name="log_inject_summary">Найдено %1$d классов-кандидатов и %2$d методов-кандидатов в %3$d файлах DEX. Методы, которые не могут быть безопасно инструментированы, пропускаются.\n\nКаждый метод получает две константы и один вызов: тег MP/ClassName, сообщение -&gt;метод(параметры), затем android.util.Log на выбранном уровне. Значения полей, аргументов и возвращаемых значений используют типизированные вспомогательные функции с префиксом, который называет сайт. Вспомогательный класс включен в APK, поэтому результат не зависит во время выполнения от MP Manager.</string>
+    <string name="log_inject_summary">Найдено %1$d классов-кандидатов и %2$d методов-кандидатов в %3$d файлах DEX. Методы, которые не могут быть безопасно инструментированы, пропускаются.\n\nКаждый метод получает две константы и один вызов: тег MP/ClassName, сообщение -&gt;метод(параметры), затем android.util.Log на выбранном уровне. Значения полей, аргументов и возвращаемых значений используют типизированные вспомогательные функции с префиксом, который называет сайт. Вспомогательный класс включен в APK, поэтому результат не зависит во время выполнения от SB Manager.</string>
     <string name="log_inject_nothing">Ни один метод не соответствует текущим фильтрам. Включите библиотеку или синтетические методы или выберите другой APK.</string>
     <string name="log_inject_constructors">Конструкторы журналов</string>
     <string name="log_inject_static_init">Статические инициализаторы журналов</string>
@@ -3356,7 +3356,7 @@
     <string name="task_status_running">Запущено</string>
     <string name="task_status_background">Бег в фоновом режиме</string>
     <string name="auto_backup_settings">Настройки автоматического резервного копирования</string>
-    <string name="auto_backup_settings_summary">Автоматически сохранять настройки при каждом изменении в папке MP Manager</string>
+    <string name="auto_backup_settings_summary">Автоматически сохранять настройки при каждом изменении в папке SB Manager</string>
     <string name="auto_backup_path_label">Файл автоматического резервного копирования: %1$s</string>
     <string name="cloud_backup_now">Обновите облачную резервную копию прямо сейчас</string>
     <string name="cloud_backup_now_summary">Ежедневное резервное копирование в облако Android выполняется автоматически. Нажмите, чтобы запросить немедленное резервное копирование (использует Root или Shizuku или открывает настройки резервного копирования системы).</string>
@@ -4175,7 +4175,7 @@
     <string name="quick_transfer_title">Быстрый перевод</string>
     <string name="quick_transfer_items">Выбрано %1$d элементов</string>
     <string name="quick_transfer_waiting">Ожидание устройств поблизости</string>
-    <string name="quick_transfer_allow_receiving">Разрешите прием на принимающем устройстве и оставьте MP Manager на экране или включите фоновый прием</string>
+    <string name="quick_transfer_allow_receiving">Разрешите прием на принимающем устройстве и оставьте SB Manager на экране или включите фоновый прием</string>
     <string name="quick_transfer_same_network">Оба устройства должны быть подключены к одной локальной сети.</string>
     <string name="quick_transfer_connect_manually">ПОДКЛЮЧИТЬ ВРУЧНУЮ</string>
     <string name="quick_transfer_cancel">ОТМЕНА</string>
@@ -4185,7 +4185,7 @@
     <string name="quick_transfer_no_files">Папки не могут быть отправлены. Вместо этого выберите файлы.</string>
     <string name="quick_transfer_no_peers">Устройств поблизости пока нет. Используйте «Подключиться вручную» или откройте экран передачи по локальной сети.</string>
     <string name="quick_transfer_connecting">Подключение…</string>
-    <string name="file_tools_more">Дополнительные инструменты MP Manager</string>
+    <string name="file_tools_more">Дополнительные инструменты SB Manager</string>
     <string name="file_tools_no_files">Выберите хотя бы один файл</string>
     <string name="encrypt_done_count">Зашифровано файлов: %1$d</string>
     <string name="decrypt_done_count">Расшифровано файлов: %1$d</string>
@@ -4393,7 +4393,7 @@
     <string name="process_filter_all">Видимый</string>
     <string name="process_filter_user">Пользовательские</string>
     <string name="process_filter_system">Система</string>
-    <string name="process_visibility_notice">В стандартном режиме отображается только MP Manager. Root или Shizuku расширяют полный список запущенных процессов и позволяют принудительно остановить их.</string>
+    <string name="process_visibility_notice">В стандартном режиме отображается только SB Manager. Root или Shizuku расширяют полный список запущенных процессов и позволяют принудительно остановить их.</string>
     <string name="process_priv_root">Рут готов</string>
     <string name="process_priv_shizuku">Шизуку готов</string>
     <string name="process_priv_standard">Стандартный режим</string>
@@ -4405,7 +4405,7 @@
     <string name="process_app_info_unavailable">Информация о приложении недоступна на этом устройстве.</string>
     <string name="process_stopped_ok">Остановлен %1$s</string>
     <string name="process_stopped_fail">Не удалось остановить %1$s.</string>
-    <string name="process_cannot_stop_self">Невозможно принудительно остановить MP Manager от самого себя.</string>
+    <string name="process_cannot_stop_self">Невозможно принудительно остановить SB Manager от самого себя.</string>
     <string name="refactor_mode_repair">Восстановить сгенерированные имена ресурсов</string>
     <string name="refactor_mode_obfuscate">Запутывание имен ресурсов (обратимо)</string>
     <string name="refactor_mode_restore">Восстановить имена из файла Mapping.txt</string>
@@ -4553,7 +4553,7 @@
     <string name="wp_import_archive">Добавить сжатый архив (ZIP)</string>
     <string name="wp_import_archive_desc">Просматривайте содержимое ZIP, обнаруживайте проекты и безопасно просматривайте их.</string>
     <string name="wp_import_folder_saf">Средство выбора системных папок (SAF)</string>
-    <string name="wp_import_folder_local">MP Manager Обозреватель папок</string>
+    <string name="wp_import_folder_local">SB Manager Обозреватель папок</string>
     <string name="wp_recent_previews">Недавние превью</string>
     <string name="wp_library_title">Библиотека веб-просмотра</string>
     <string name="wp_library_search_hint">Поиск библиотеки по имени, записи или пути</string>

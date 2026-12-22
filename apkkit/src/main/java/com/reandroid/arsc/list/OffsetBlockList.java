@@ -134,7 +134,7 @@ public class OffsetBlockList<T extends Block> extends BlockList<T> {
         int size = referenceList.size();
         this.setSize(size);
         for (int i = 0; i < size; i++) {
-            // MP Manager: rebuilding an APK from a decompiled folder whose
+            // SB Manager: rebuilding an APK from a decompiled folder whose
             // resources.arsc was edited/stale can contain chunk offsets that
             // point outside the file (or read as negative garbage). Treat
             // such a chunk as absent instead of aborting the whole build

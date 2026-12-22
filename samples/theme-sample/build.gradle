@@ -2,7 +2,7 @@ plugins {
     id 'com.android.application'
 }
 
-// Sample v2 theme provider APK for MP-Manager.
+// Sample v2 theme provider APK for SB-Manager.
 //
 // Contract (see AndroidManifest.xml and ThemeSampleProvider):
 //   - application meta-data com.honey.product.THEME_PROVIDER

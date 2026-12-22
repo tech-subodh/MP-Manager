@@ -63,7 +63,7 @@ import io.github.techsubodh.ui.editor.EditorLongPressHints;
 import io.github.techsubodh.ui.editor.FilePickerDialog;
 
 /**
- * Dedicated Web Preview Studio landing activity inside MP Manager's Tools ecosystem.
+ * Dedicated Web Preview Studio landing activity inside SB Manager's Tools ecosystem.
  * Houses the Add Web Project import workflow, 4 independent Studio tool entries,
  * Recent Previews, and the searchable Web Preview Library.
  */

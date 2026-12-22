@@ -56,7 +56,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * JVM regression tests for the MP Manager find/replace (V1 action 101) typed
+ * JVM regression tests for the SB Manager find/replace (V1 action 101) typed
  * envelope used by the symbol manager form. The helper, codec and catalog are
  * all Android-free, so the full manager persistence contract is covered here
  * without an instrumented device.

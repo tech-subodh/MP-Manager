@@ -27,7 +27,7 @@ import io.github.techsubodh.feature.webpreview.ui.ProjectPreviewActivity;
 
 /**
  * Coordinates Web Preview Eye-button visibility checks and project-aware preview launching
- * for {@link io.github.techsubodh.ui.editor.TextEditorActivity}, reusing MP Manager's
+ * for {@link io.github.techsubodh.ui.editor.TextEditorActivity}, reusing SB Manager's
  * existing detection cache, library, and {@link ProjectPreviewActivity} without modifying editor tabs.
  */
 public final class GlobalEditorPreviewHelper {

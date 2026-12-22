@@ -43,7 +43,7 @@
     <string name="agree">同意</string>
     <string name="ai_explanation">AI 解释</string>
     <string name="ai_usage_disclaimer">AI 使用声明</string>
-    <string name="ai_warning">警告：AI 生成的回复仅供参考，可能不准确、不完整、过时或不安全。您应对任何 AI 输出的审查、验证和使用全权负责。在法律允许的最大范围内，MP Manager 开发者对因使用此 AI 功能或信赖其输出而产生的任何损失、损害或后果不承担责任。API 使用受 Google Gemini 服务条款约束，您需承担通过您的 API 密钥产生的任何费用。</string>
+    <string name="ai_warning">警告：AI 生成的回复仅供参考，可能不准确、不完整、过时或不安全。您应对任何 AI 输出的审查、验证和使用全权负责。在法律允许的最大范围内，SB Manager 开发者对因使用此 AI 功能或信赖其输出而产生的任何损失、损害或后果不承担责任。API 使用受 Google Gemini 服务条款约束，您需承担通过您的 API 密钥产生的任何费用。</string>
     <string name="alias_key_name_hint">别名 / 密钥名称</string>
     <string name="all">全部</string>
     <string name="all_checkbox">全部</string>
@@ -384,7 +384,7 @@
     <string name="authentication">身份验证</string>
     <string name="auto_backup_path_label">自动备份文件：%1$s</string>
     <string name="auto_backup_settings">自动备份偏好设置</string>
-    <string name="auto_backup_settings_summary">每次更改时自动将偏好设置保存到 MP Manager 文件夹内</string>
+    <string name="auto_backup_settings_summary">每次更改时自动将偏好设置保存到 SB Manager 文件夹内</string>
     <string name="auto_copy">自动复制命令到剪贴板</string>
     <string name="auto_copy_desc">选择配置文件时自动复制生成的命令</string>
     <string name="auto_sign">自动签名</string>
@@ -1042,7 +1042,7 @@
     <string name="deep_optimize_safe_mode">安全模式（当应用按名称解析资源时，保留匹配任意字符串的条目）</string>
     <string name="deep_optimize_warning">警告：深度优化可能会破坏 APK。</string>
     <string name="def">默认</string>
-    <string name="def_msg">来自 MP Manager 的问候</string>
+    <string name="def_msg">来自 SB Manager 的问候</string>
     <string name="default_app">默认：%1$s</string>
     <string name="default_client">默认客户端</string>
     <string name="default_server">默认服务器</string>
@@ -1459,7 +1459,7 @@
     <string name="file_tools_checksums">校验和</string>
     <string name="file_tools_compare">比较文件</string>
     <string name="file_tools_extract">解压归档</string>
-    <string name="file_tools_more">更多 MP Manager 工具</string>
+    <string name="file_tools_more">更多 SB Manager 工具</string>
     <string name="file_tools_no_files">请至少选择一个文件</string>
     <plurals name="file_tools_selected">
         <item quantity="one">已选择 %1$d 个文件</item>
@@ -1934,7 +1934,7 @@
     <string name="install_cannot_launch">无法启动应用</string>
     <string name="install_core_patch">如何安装签名不同的 APK (Core Patch)</string>
     <string name="install_dont_show_again">不再显示</string>
-    <string name="install_enable_root_mode_msg">已检测到此设备具有 root 权限，但 MP Manager 当前未启用 Root 模式。备份和恢复应用数据需要启用 Root 模式。是否立即启用 Root 模式并继续？</string>
+    <string name="install_enable_root_mode_msg">已检测到此设备具有 root 权限，但 SB Manager 当前未启用 Root 模式。备份和恢复应用数据需要启用 Root 模式。是否立即启用 Root 模式并继续？</string>
     <string name="install_enable_root_mode_title">要启用 Root 模式吗？</string>
     <string name="install_info_always">总是</string>
     <string name="install_info_hashes">哈希</string>
@@ -1980,7 +1980,7 @@
     <string name="installer_source_custom">自定义包…</string>
     <string name="installer_source_initiator">分享此文件的应用</string>
     <string name="installer_source_play">Google Play 商店（伪造，需要 root/Shizuku）</string>
-    <string name="installer_source_self">自身 (MP Manager)</string>
+    <string name="installer_source_self">自身 (SB Manager)</string>
     <string name="installer_source_shell">Shell（需要 root/Shizuku，适用于 HyperOS/MIUI）</string>
     <string name="instructions_query">指令查询</string>
     <string name="integer">整数</string>
@@ -2184,12 +2184,12 @@
     <string name="log_inject_skip_libraries">跳过平台和库包</string>
     <string name="log_inject_skipped_count">出于安全考虑已跳过 %1$d 个方法；原因见插桩日志。</string>
     <string name="log_inject_static_init">记录静态初始化块</string>
-    <string name="log_inject_summary">共有 %3$d 个 DEX 文件中的 %1$d 个类和 %2$d 个方法可以接收入口日志。\n\n每个方法会获得两个常量和一个调用：标签 MP/ClassName，消息 -&gt;method(params)，然后 android.util.Log.d。辅助类会打包进 APK，因此结果不依赖 MP Manager 运行时。</string>
+    <string name="log_inject_summary">共有 %3$d 个 DEX 文件中的 %1$d 个类和 %2$d 个方法可以接收入口日志。\n\n每个方法会获得两个常量和一个调用：标签 MP/ClassName，消息 -&gt;method(params)，然后 android.util.Log.d。辅助类会打包进 APK，因此结果不依赖 SB Manager 运行时。</string>
     <string name="log_inject_synthetic">包含合成方法和桥接方法</string>
     <string name="log_inject_title">日志注入</string>
     <string name="log_inject_unsigned">输出未签名（修补会使原始签名失效）——安装前请先签名。</string>
     <string name="logcat_add_shortcut">添加到主屏幕</string>
-    <string name="logcat_auto_start">打开 MP Manager 时开始捕获</string>
+    <string name="logcat_auto_start">打开 SB Manager 时开始捕获</string>
     <string name="logcat_clear">清除</string>
     <string name="logcat_collect_anr">收集 ANR 崩溃</string>
     <string name="logcat_collect_java">收集 Java 崩溃</string>
@@ -2836,9 +2836,9 @@
     <string name="plugin_action_slot">%1$s — %2$s</string>
     <string name="plugin_apply_theme">应用插件主题？</string>
     <string name="plugin_apply_theme_failed">无法应用请求的插件主题。</string>
-    <string name="plugin_apply_theme_message">%1$s 请求应用其已安装的主题「%2$s」。MP Manager 只会导入经过校验的外观数据，不会在 MP Manager 中运行插件代码。</string>
+    <string name="plugin_apply_theme_message">%1$s 请求应用其已安装的主题「%2$s」。SB Manager 只会导入经过校验的外观数据，不会在 SB Manager 中运行插件代码。</string>
     <string name="plugin_create_shortcut">创建快捷方式</string>
-    <string name="plugin_events_consent">允许 %1$s 在您使用 MP Manager 期间接收这些事件？\n\n%2$s\n\n事件包含当前配色；对 file.opened 还包含文件显示名和 MIME 类型。不包含文件内容、文件路径、编辑器文本或文件访问授权。这与许可您点击的某个动作运行是分开的。</string>
+    <string name="plugin_events_consent">允许 %1$s 在您使用 SB Manager 期间接收这些事件？\n\n%2$s\n\n事件包含当前配色；对 file.opened 还包含文件显示名和 MIME 类型。不包含文件内容、文件路径、编辑器文本或文件访问授权。这与许可您点击的某个动作运行是分开的。</string>
     <string name="plugin_events_disable">停用自动事件</string>
     <string name="plugin_events_enable">允许自动事件</string>
     <string name="plugin_events_trust_first">请先信任此插件，再允许自动事件。</string>
@@ -2957,7 +2957,7 @@
     <string name="orientation_landscape">横屏</string>
     <string name="orientation_portrait">竖屏</string>
     <string name="quick_edit">快速编辑</string>
-    <string name="quick_transfer_allow_receiving">请在接收设备上允许接收，并保持 MP Manager 在前台或启用后台接收</string>
+    <string name="quick_transfer_allow_receiving">请在接收设备上允许接收，并保持 SB Manager 在前台或启用后台接收</string>
     <string name="quick_transfer_cancel">取消</string>
     <string name="quick_transfer_connect_manually">手动连接</string>
     <string name="quick_transfer_connecting">正在连接…</string>
@@ -3734,8 +3734,8 @@
     <string name="storage_auto_all">全部自动清除</string>
     <string name="storage_auto_selected">自动清除所选</string>
     <string name="storage_autoclear_apps">%1$d 个应用。设置屏幕将逐个打开，请留在本设备上直到完成。</string>
-    <string name="storage_autoclear_need">自动清除需要 MP Manager 缓存清理器无障碍服务。请在系统设置中启用它，然后再次启动。</string>
-    <string name="storage_autoclear_need_elevated">自动清除需要 MP Manager 缓存清理器无障碍服务。发现 Root/Shizuku，可以自动启用。</string>
+    <string name="storage_autoclear_need">自动清除需要 SB Manager 缓存清理器无障碍服务。请在系统设置中启用它，然后再次启动。</string>
+    <string name="storage_autoclear_need_elevated">自动清除需要 SB Manager 缓存清理器无障碍服务。发现 Root/Shizuku，可以自动启用。</string>
     <string name="storage_autoclearing">正在自动清除缓存</string>
     <string name="storage_autoenable_failed">自动启用失败，请手动启用</string>
     <string name="storage_cannot_open">无法打开</string>
@@ -3896,7 +3896,7 @@
     <string name="tasks_empty">暂无活动任务</string>
     <string name="termux">Termux</string>
     <string name="termux_no">警告：设备上未找到 Termux</string>
-    <string name="termux_perm">注意：您需要授予 MP Manager 权限才能向 Termux 发送命令\n（权限 &gt; 附加权限 &gt; 在 Termux 环境中运行命令）</string>
+    <string name="termux_perm">注意：您需要授予 SB Manager 权限才能向 Termux 发送命令\n（权限 &gt; 附加权限 &gt; 在 Termux 环境中运行命令）</string>
     <string name="text">文本</string>
     <string name="text_editor">文本编辑器</string>
     <string name="text_empty_none">文本（空 = 无）</string>
@@ -4339,7 +4339,7 @@
     <string name="wifi_current_connection">当前连接</string>
     <string name="wifi_data_usage">数据使用情况</string>
     <string name="wifi_export_failed">导出失败</string>
-    <string name="wifi_exported">已导出到 Download/MP Manager</string>
+    <string name="wifi_exported">已导出到 Download/SB Manager</string>
     <string name="wifi_grant_failed">授予失败</string>
     <string name="wifi_grant_msg">发现 Root。是否授予此应用 WRITE_SECURE_SETTINGS，以便下次一键切换 DNS 且不再弹出 root 提示？</string>
     <string name="wifi_grant_title">授予 WRITE_SECURE_SETTINGS</string>
@@ -4417,7 +4417,7 @@
     <string name="xml_search_type_res_id">资源 ID</string>
     <string name="xml_search_type_string">字符串</string>
     <string name="xml_search_type_xml">Xml</string>
-    <string name="xposed_patcher_lite_message">精简版未内置 Xposed 补丁引擎（LSPatch）。请安装完整版 MP Manager，以便为 APK 打入内嵌模块。</string>
+    <string name="xposed_patcher_lite_message">精简版未内置 Xposed 补丁引擎（LSPatch）。请安装完整版 SB Manager，以便为 APK 打入内嵌模块。</string>
     <string name="xposed_patcher_lite_title">LSPatch</string>
     <string name="y_offset">Y 偏移</string>
     <string name="yes">是</string>

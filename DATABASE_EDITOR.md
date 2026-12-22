@@ -1,6 +1,6 @@
 # Database editor
 
-MP-Manager opens database files with a content-first router and hands each one
+SB-Manager opens database files with a content-first router and hands each one
 to an editor that can actually read it. Work happens on an isolated copy; the
 original file is only replaced by an explicit Save, and only after a staged
 write is verified.

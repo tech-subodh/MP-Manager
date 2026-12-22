@@ -39,7 +39,7 @@ import java.util.zip.ZipOutputStream;
 /**
  * Verifies the documents-provider injection: the {@code <provider>} written
  * into a real binary manifest, the dex slot it is given, and the provider
- * class being liftable out of MP-Manager's own dex.
+ * class being liftable out of SB-Manager's own dex.
  */
 public class DocumentsProviderInjectTest {
 
@@ -175,7 +175,7 @@ public class DocumentsProviderInjectTest {
     }
 
     /**
-     * Lifts the provider classes out of a real MP-Manager build. Only runs
+     * Lifts the provider classes out of a real SB-Manager build. Only runs
      * when a built APK is present, so the suite still passes on a clean
      * checkout.
      */
@@ -183,7 +183,7 @@ public class DocumentsProviderInjectTest {
     public void buildsProviderDexFromOwnApk() throws Exception {
         File apk = new File("build/outputs/apk/full/release/app-full-release.apk");
         if (!apk.isFile()) apk = new File("full/release/app-full-release.apk");
-        assumeTrue("no built MP-Manager APK to lift the provider from", apk.isFile());
+        assumeTrue("no built SB-Manager APK to lift the provider from", apk.isFile());
 
         File workDir = tmp.newFolder("dex");
         File dex;

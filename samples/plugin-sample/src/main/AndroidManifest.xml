@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Sample external plugin for MP-Manager. Copy this module as a starter:
+<!-- Sample external plugin for SB-Manager. Copy this module as a starter:
      own applicationId/UID/permissions, one exported activity per area. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 

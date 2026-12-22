@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- MP-Manager plugin template. Copy this whole directory anywhere (it has
+<!-- SB-Manager plugin template. Copy this whole directory anywhere (it has
      its own Gradle wrapper and settings), rename the package below, and
      implement your own process/framework UI. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">

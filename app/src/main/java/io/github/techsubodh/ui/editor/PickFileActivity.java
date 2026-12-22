@@ -20,10 +20,10 @@ import com.honey.product.R;
 import io.github.techsubodh.ui.common.base.BaseActivity;
 
 /**
- * MP Manager as the picker window itself.
+ * SB Manager as the picker window itself.
  *
  * <p>When another app asks for a file through an activity resolver —
- * {@code ACTION_GET_CONTENT} or {@code ACTION_PICK} — MP Manager can be
+ * {@code ACTION_GET_CONTENT} or {@code ACTION_PICK} — SB Manager can be
  * selected as the built-in picker. Choosing it opens the same
  * {@link FilePickerDialog} the rest of the app uses, so the user browses with
  * the app's own list, including folders that need root or Shizuku to be read

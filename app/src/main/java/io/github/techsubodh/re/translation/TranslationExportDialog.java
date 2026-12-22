@@ -85,9 +85,9 @@ public class TranslationExportDialog {
         Button browseButton = view.findViewById(R.id.translation_browse_button);
         outputPathTarget = outputPathInput;
 
-        // Set default output path to Downloads/MP Manager
+        // Set default output path to Downloads/SB Manager
         File downloadsDir = new File(Environment.getExternalStoragePublicDirectory(
-                Environment.DIRECTORY_DOWNLOADS), "MP Manager");
+                Environment.DIRECTORY_DOWNLOADS), "SB Manager");
         if (!downloadsDir.exists()) downloadsDir.mkdirs();
         outputPathInput.setText(downloadsDir.getAbsolutePath());
 

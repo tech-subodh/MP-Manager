@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build MP-Manager and collect the APK(s) into ./release/.
+# Build SB-Manager and collect the APK(s) into ./release/.
 #
 # Runs both on desktop Linux and inside Termux on the build phone: the
 # Termux layout (SDK under /data/user/0/com.agy, tmp redirect, no gradle
@@ -53,13 +53,13 @@ BUILD_TYPE="Release"
 FLAVOR="full"
 GRADLE_TASK="assembleFullRelease"
 APK_DIR="app/build/outputs/apk/full/release"
-OUT_PREFIX="MP-Manager-release.apk"
+OUT_PREFIX="SB-Manager-release.apk"
 
 if [ "${1:-}" == "debug" ]; then
     BUILD_TYPE="Debug"
     GRADLE_TASK="assembleFullDebug"
     APK_DIR="app/build/outputs/apk/full/debug"
-    OUT_PREFIX="MP-Manager-debug.apk"
+    OUT_PREFIX="SB-Manager-debug.apk"
 elif [ -n "${1:-}" ] && [ "${1:-}" != "lite" ] && [ "${1:-}" != "release" ]; then
     echo "Error: first argument must be 'debug', 'lite', or 'release' (got: '$1')." >&2
     exit 1
@@ -69,7 +69,7 @@ if [ "${1:-}" == "lite" ] || [ "${2:-}" == "lite" ]; then
     FLAVOR="lite"
     GRADLE_TASK="assembleLite${BUILD_TYPE}"
     APK_DIR="app/build/outputs/apk/lite/${BUILD_TYPE,,}"
-    OUT_PREFIX="MP-Manager-lite-${BUILD_TYPE,,}.apk"
+    OUT_PREFIX="SB-Manager-lite-${BUILD_TYPE,,}.apk"
 elif [ -n "${2:-}" ]; then
     echo "Error: second argument must be 'lite' (got: '$2')." >&2
     exit 1
@@ -77,7 +77,7 @@ fi
 
 # ---------------------------------------------------------------- build
 echo "=========================================="
-echo "  Building MP-Manager ($FLAVOR $BUILD_TYPE)..."
+echo "  Building SB-Manager ($FLAVOR $BUILD_TYPE)..."
 echo "=========================================="
 
 # Signing passwords are never hardcoded here: set RELEASE_STORE_PASSWORD /

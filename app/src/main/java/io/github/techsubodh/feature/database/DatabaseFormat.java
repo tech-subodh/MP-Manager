@@ -9,7 +9,7 @@ import java.util.Arrays;
 import java.util.Locale;
 
 /**
- * Content-first identification of the database formats MP Manager can open.
+ * Content-first identification of the database formats SB Manager can open.
  *
  * <p>Only formats with a working engine are marked editable. Everything else
  * is still identified so the inspector can explain what the file is instead

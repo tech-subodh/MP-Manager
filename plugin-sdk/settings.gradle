@@ -1,9 +1,9 @@
-// Standalone build for the slim MP-Manager plugin SDK.
+// Standalone build for the slim SB-Manager plugin SDK.
 //
 // This settings file is only used when building the SDK on its own, e.g.
 //   ./gradlew -p plugin-sdk test
 //   ./gradlew -p plugin-sdk publishToMavenLocal
-// Inside the MP-Manager repository the module is included by the root
+// Inside the SB-Manager repository the module is included by the root
 // settings.gradle as ':plugin-sdk' (see root settings discovery notes).
 //
 // No app and no native configuration lives here on purpose: the SDK is a
@@ -15,7 +15,7 @@ pluginManagement {
         gradlePluginPortal()
     }
     plugins {
-        // Same AGP version as the MP-Manager root build. Versions are pinned
+        // Same AGP version as the SB-Manager root build. Versions are pinned
         // here (not in build.gradle) so the module also builds as part of the
         // root build, where the root buildscript classpath provides AGP.
         id 'com.android.library' version '9.2.1'

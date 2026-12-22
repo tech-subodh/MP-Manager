@@ -50,7 +50,7 @@ import com.google.gson.JsonParser
 import com.zerostudio.idea.widget.editor.symbolinput.v2.model.SymbolAction
 
 /**
- * Typed form helpers for MP Manager's V1 custom find/replace action.
+ * Typed form helpers for SB Manager's V1 custom find/replace action.
  *
  * V1 action 101 carries three payloads on the legacy wire format:
  * text (field c/e) = find text, secondText (field f/g) = replacement text and

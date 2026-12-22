@@ -2,13 +2,13 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Build a robust, reachability-aware Dalvik bytecode mutation engine inside MP-Manager that deterministically nullifies Telemetry Elements (Module A) and Generative AI / Assistant Elements (Module B) across multi-DEX APKs without causing crashes or reporting false successes.
+**Goal:** Build a robust, reachability-aware Dalvik bytecode mutation engine inside SB-Manager that deterministically nullifies Telemetry Elements (Module A) and Generative AI / Assistant Elements (Module B) across multi-DEX APKs without causing crashes or reporting false successes.
 
 **Architecture:** A streaming two-pass Dalvik transformation engine built on `dexlib2`. Pass 1 scans invocation instructions across all DEX files into a compact reference set (`DexReachabilityIndex`) to verify active callers; Pass 2 applies type-safe bytecode mutations (boolean stubs, worker result injection, experiment treatment rewrites, and socket loopback sinkholes). Each module reports granular mutation metrics (`SUCCESS`, `NOT_DETECTED`, or `DEAD_CODE_SKIPPED`).
 
 **Tech Stack:** Java 17/24, Android SDK (API 26-37), `dexlib2` / `smali`, `re-android:APKEditor`, JUnit 4.
 
-**Spec:** [`docs/superpowers/specs/2026-11-19-dual-module-sanitizer-engine-design.md`](file:///home/deck/MP-Manager/docs/superpowers/specs/2026-11-19-dual-module-sanitizer-engine-design.md)
+**Spec:** [`docs/superpowers/specs/2026-11-19-dual-module-sanitizer-engine-design.md`](file:///home/deck/SB-Manager/docs/superpowers/specs/2026-11-19-dual-module-sanitizer-engine-design.md)
 
 ---
 
@@ -48,7 +48,7 @@
 - [ ] **Step 1: Write failing test `PrivacyOptionsStatsTest.java`**
   Verify default options, all-toggles builder, stats merging, and total mutation calculations including AI counters.
 - [ ] **Step 2: Run test to verify it fails**
-  Run: `JAVA_HOME=/usr/lib/jvm/java-24-openjdk PATH=/usr/lib/jvm/java-24-openjdk/bin:$PATH /home/deck/MP-Manager/gradlew -p /home/deck/MP-Manager :app:testFullDebugUnitTest --tests "io.github.techsubodh.feature.apk.privacy.PrivacyOptionsStatsTest"`
+  Run: `JAVA_HOME=/usr/lib/jvm/java-24-openjdk PATH=/usr/lib/jvm/java-24-openjdk/bin:$PATH /home/deck/SB-Manager/gradlew -p /home/deck/SB-Manager :app:testFullDebugUnitTest --tests "io.github.techsubodh.feature.apk.privacy.PrivacyOptionsStatsTest"`
   Expected: FAIL with compilation error on missing fields/class.
 - [ ] **Step 3: Implement `ModuleAuditResult.java` and update `PrivacyOptions.java` & `PrivacyStats.java`**
   Add all new fields, serializable constructors, and merge logic.
@@ -75,7 +75,7 @@
 - [ ] **Step 1: Write failing test in `DomainSinkholeTest.java`**
   Add test assertions for AI streaming endpoints (`andistreaminghub.amazon.com`, `aiq.xa.comcast.net`) and analytics services.
 - [ ] **Step 2: Run test to verify it fails**
-  Run: `JAVA_HOME=/usr/lib/jvm/java-24-openjdk PATH=/usr/lib/jvm/java-24-openjdk/bin:$PATH /home/deck/MP-Manager/gradlew -p /home/deck/MP-Manager :app:testFullDebugUnitTest --tests "io.github.techsubodh.feature.apk.privacy.DomainSinkholeTest"`
+  Run: `JAVA_HOME=/usr/lib/jvm/java-24-openjdk PATH=/usr/lib/jvm/java-24-openjdk/bin:$PATH /home/deck/SB-Manager/gradlew -p /home/deck/SB-Manager :app:testFullDebugUnitTest --tests "io.github.techsubodh.feature.apk.privacy.DomainSinkholeTest"`
   Expected: FAIL (endpoints not recognized as sinkhole targets).
 - [ ] **Step 3: Update `DomainSinkholer.java`**
   Extend domain list and URL regex; update stats tracking for `aiEndpointsSinkholed` vs `telemetryDomainsSinkholed`.
@@ -103,7 +103,7 @@
 - [ ] **Step 1: Write failing test `DexReachabilityIndexTest.java`**
   Construct two sample DEX files via Smali: `classes.dex` calling `Ltest/Service;->activeCall()V`, and `classes2.dex` defining `activeCall()V` and `deadCall()V`. Verify index reports `activeCall()` as invoked and `deadCall()` as uninvoked.
 - [ ] **Step 2: Run test to verify it fails**
-  Run: `JAVA_HOME=/usr/lib/jvm/java-24-openjdk PATH=/usr/lib/jvm/java-24-openjdk/bin:$PATH /home/deck/MP-Manager/gradlew -p /home/deck/MP-Manager :app:testFullDebugUnitTest --tests "io.github.techsubodh.feature.apk.privacy.DexReachabilityIndexTest"`
+  Run: `JAVA_HOME=/usr/lib/jvm/java-24-openjdk PATH=/usr/lib/jvm/java-24-openjdk/bin:$PATH /home/deck/SB-Manager/gradlew -p /home/deck/SB-Manager :app:testFullDebugUnitTest --tests "io.github.techsubodh.feature.apk.privacy.DexReachabilityIndexTest"`
   Expected: FAIL with missing class `DexReachabilityIndex`.
 - [ ] **Step 3: Implement `DexReachabilityIndex.java`**
   Iterate through all instructions in methods; inspect `ReferenceInstruction` with `MethodReference` and `FieldReference`; store compact method keys in a `HashSet<String>`.
@@ -129,7 +129,7 @@
 - [ ] **Step 1: Write failing test `WorkerNeutralizationTest.java`**
   Assemble a mock `Lcom/example/AnalyticsWorker;` extending `Landroidx/work/Worker;` with a mock `doWork()Landroidx/work/ListenableWorker$Result;`. Verify engine mutates `doWork()` to invoke `Result.success()`.
 - [ ] **Step 2: Run test to verify it fails**
-  Run: `JAVA_HOME=/usr/lib/jvm/java-24-openjdk PATH=/usr/lib/jvm/java-24-openjdk/bin:$PATH /home/deck/MP-Manager/gradlew -p /home/deck/MP-Manager :app:testFullDebugUnitTest --tests "io.github.techsubodh.feature.apk.privacy.WorkerNeutralizationTest"`
+  Run: `JAVA_HOME=/usr/lib/jvm/java-24-openjdk PATH=/usr/lib/jvm/java-24-openjdk/bin:$PATH /home/deck/SB-Manager/gradlew -p /home/deck/SB-Manager :app:testFullDebugUnitTest --tests "io.github.techsubodh.feature.apk.privacy.WorkerNeutralizationTest"`
   Expected: FAIL
 - [ ] **Step 3: Implement worker neutralization in `PrivacyBytecodeEngine.java`**
   Detect worker classes matching telemetry patterns (`analytics`, `telemetry`, `tracker`, `metric`, `cujo`, `otm`); replace `doWork()` body with `invoke-static {} Landroidx/work/ListenableWorker$Result;->success()` -> `move-result-object v0` -> `return-object v0`.
@@ -161,7 +161,7 @@
   3. `IMobileWeblab` callsite passing `"RUFUS_SEARCH_INGRESS"`
   Verify all are stubbed/rewritten to `false`, `NOT_ELIGIBLE`, or `"C"` treatment without crashing.
 - [ ] **Step 2: Run test to verify it fails**
-  Run: `JAVA_HOME=/usr/lib/jvm/java-24-openjdk PATH=/usr/lib/jvm/java-24-openjdk/bin:$PATH /home/deck/MP-Manager/gradlew -p /home/deck/MP-Manager :app:testFullDebugUnitTest --tests "io.github.techsubodh.feature.apk.privacy.AiBytecodeNullificationTest"`
+  Run: `JAVA_HOME=/usr/lib/jvm/java-24-openjdk PATH=/usr/lib/jvm/java-24-openjdk/bin:$PATH /home/deck/SB-Manager/gradlew -p /home/deck/SB-Manager :app:testFullDebugUnitTest --tests "io.github.techsubodh.feature.apk.privacy.AiBytecodeNullificationTest"`
   Expected: FAIL
 - [ ] **Step 3: Implement `AiBytecodeRules.java` and wire into `PrivacyBytecodeEngine.java`**
   Add eligibility method stubs, experiment treatment callsite interception, and dead-code verification.
@@ -192,7 +192,7 @@
   - Dead code method is marked as `DEAD_CODE_SKIPPED`.
   - Overall status is `SUCCESS`.
 - [ ] **Step 2: Run test to verify it fails**
-  Run: `JAVA_HOME=/usr/lib/jvm/java-24-openjdk PATH=/usr/lib/jvm/java-24-openjdk/bin:$PATH /home/deck/MP-Manager/gradlew -p /home/deck/MP-Manager :app:testFullDebugUnitTest --tests "io.github.techsubodh.feature.apk.privacy.DualModuleSanitizerIntegrationTest"`
+  Run: `JAVA_HOME=/usr/lib/jvm/java-24-openjdk PATH=/usr/lib/jvm/java-24-openjdk/bin:$PATH /home/deck/SB-Manager/gradlew -p /home/deck/SB-Manager :app:testFullDebugUnitTest --tests "io.github.techsubodh.feature.apk.privacy.DualModuleSanitizerIntegrationTest"`
   Expected: FAIL
 - [ ] **Step 3: Implement full multi-DEX orchestration and audit report generation**
   Connect `DexReachabilityIndex` pass followed by class transformations, outputting valid multi-DEX APK.
@@ -206,7 +206,7 @@
 ### Task 7: Real-Binary Verification & In-App Validation on Stock Apps
 
 **Files:**
-- Verification Script: `/home/deck/MP-Manager/app/src/test/java/io/github/techsubodh/feature/apk/privacy/RealBinarySanitizerVerification.java`
+- Verification Script: `/home/deck/SB-Manager/app/src/test/java/io/github/techsubodh/feature/apk/privacy/RealBinarySanitizerVerification.java`
 - Target Binaries:
   - Amazon Shopping (`/home/deck/.gemini/antigravity/scratch/amazon_audit/apk/base.apk`)
   - Xfinity (`/home/deck/.gemini/antigravity/scratch/xfinity_audit/base.apk`)
@@ -224,7 +224,7 @@
 - [ ] **Step 2: Verify transformed DEX files with JADX decompilation**
   Decompile transformed `SavXStableEligibilityManager` and `UserFeatureManager` to verify that `isEligible()` decompiles to `return false;`.
 - [ ] **Step 3: Build debug APK and install on connected Pixel 10 Pro XL**
-  Install patched MP-Manager APK on phone (`pm install -r -d`).
+  Install patched SB-Manager APK on phone (`pm install -r -d`).
 - [ ] **Step 4: Push patched target app and verify runtime stability**
   Verify app launches without crash, Rufus/Assistant elements are disabled, and network telemetry is dropped.
 - [ ] **Step 5: Commit**

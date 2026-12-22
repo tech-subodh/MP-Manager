@@ -55,7 +55,7 @@ import io.github.techsubodh.util.misc.AppExecutors;
 
 /**
  * Peer-to-peer LAN transfer screen: runs a PIN-guarded receiver, advertises it
- * over NSD, and sends files or text to another MP Manager instance. The
+ * over NSD, and sends files or text to another SB Manager instance. The
  * receiver stops when this screen closes. A publication already in progress
  * may finish on a worker before shutdown completes.
  */
@@ -848,7 +848,7 @@ public class LanTransferActivity extends BaseActivity {
     private String shortenedDeviceName() {
         String model = Build.MODEL == null ? "Android" : Build.MODEL.trim();
         if (model.isEmpty()) model = "Android";
-        return model + " (MP Manager)";
+        return model + " (SB Manager)";
     }
 
     private File sharedRoot() {

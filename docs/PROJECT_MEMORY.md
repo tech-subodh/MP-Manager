@@ -1,4 +1,4 @@
-# MP Manager — Project Memory
+# SB Manager — Project Memory
 
 Persistent recovery reference for every active ticket. Update this file at the end of every work session and after every shipped stage.
 
@@ -98,7 +98,7 @@ Remaining work is enhancement-only unless device testing finds a regression.
 
 ---
 
-## 4. MP Manager architecture audit (facts verified in source)
+## 4. SB Manager architecture audit (facts verified in source)
 
 - **Language/build**: Java 17, Gradle, single `:app` module, `com.android.application`.
 - **SDKs**: `compileSdk 37`, `targetSdk 37`, `minSdk 23`, `multiDexEnabled true`.
@@ -163,7 +163,7 @@ Remaining work is enhancement-only unless device testing finds a regression.
 
 ## 5. T6 — Native Reverse Engineering: scope and phase plan
 
-Source requirement: turn MP Manager into a native, offline, in-app Android reverse engineering environment. No WebView, no external browser, no desktop-GUI copying.
+Source requirement: turn SB Manager into a native, offline, in-app Android reverse engineering environment. No WebView, no external browser, no desktop-GUI copying.
 
 ### Phase 1 — OSS research
 - Investigate: Ghidra, Rizin, radare2, Capstone, Androguard, Cutter; plus other maintained candidates (LIEF, and any others found: e.g. LLVM MC disassembler, binutils, ELFIO, `pyelftools`-equivalent Java libs, `elfutils`, `capstone` Java bindings, `unicorn`).

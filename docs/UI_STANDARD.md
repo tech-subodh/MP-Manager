@@ -1,4 +1,4 @@
-# UI Standard — MP Manager
+# UI Standard — SB Manager
 
 This document tells humans and agents how to build UI.
 This document is the UI standard.

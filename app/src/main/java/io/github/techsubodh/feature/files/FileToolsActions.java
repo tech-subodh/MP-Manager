@@ -78,7 +78,7 @@ public final class FileToolsActions {
         SimpleDateFormat modified = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US);
         try (BufferedWriter out = new BufferedWriter(new OutputStreamWriter(
                 new FileOutputStream(target), StandardCharsets.UTF_8))) {
-            out.write("MP Manager file list\r\n");
+            out.write("SB Manager file list\r\n");
             out.write("Folder: " + clean(folder.getAbsolutePath()) + "\r\n");
             out.write("Exported: " + modified.format(now) + "\r\n");
             out.write("Name\tType\tSize\tModified\r\n");

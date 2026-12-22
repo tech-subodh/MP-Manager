@@ -100,7 +100,7 @@ public final class ReaderPackDownloader {
             connection.setInstanceFollowRedirects(false);
             connection.setConnectTimeout(30_000);
             connection.setReadTimeout(60_000);
-            connection.setRequestProperty("User-Agent", "MP-Manager-Reader");
+            connection.setRequestProperty("User-Agent", "SB-Manager-Reader");
             int code = connection.getResponseCode();
             if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
                 String location = connection.getHeaderField("Location");

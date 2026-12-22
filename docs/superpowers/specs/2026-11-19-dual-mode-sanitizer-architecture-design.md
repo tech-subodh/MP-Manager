@@ -2,7 +2,7 @@
 
 **Date**: November 19, 2026  
 **Status**: DRAFT - PENDING APPROVAL  
-**Target Component**: MP-Manager Security & Privacy Antivirus Suite (`io.github.techsubodh.feature.apk.privacy`)
+**Target Component**: SB-Manager Security & Privacy Antivirus Suite (`io.github.techsubodh.feature.apk.privacy`)
 
 ---
 
@@ -14,7 +14,7 @@ However, real-world Android apps span a spectrum of complexity:
 - Some users require **maximum stability** (e.g. enterprise apps with fragile Dagger/Hilt dependency injection graphs where missing dependencies trigger runtime crashes).
 - Other users require **absolute privacy & surveillance elimination** (e.g. apps that employ obfuscated trackers, dynamic reflection, hardware fingerprinting via `Build.SERIAL` or `Settings.Secure.ANDROID_ID`, or persistent background WorkManager jobs).
 
-To balance these goals, MP-Manager will provide a **two-tier execution engine**:
+To balance these goals, SB-Manager will provide a **two-tier execution engine**:
 1. **Standard Mode (Low-Risk / Stability Priority)**: "Generally guarantees app remains stable, but may miss some targets in highly obfuscated or encrypted apps."
 2. **Aggressive Mode (High-Risk / Zero-Tolerance Privacy)**: "Generally will kill all telemetry and assistants, but might also kill your app. If you try this and your app doesn't launch, try standard mode."
 

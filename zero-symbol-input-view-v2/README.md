@@ -1,4 +1,4 @@
-# MP Manager symbol drawer integration
+# SB Manager symbol drawer integration
 
 This module vendors `zero-Symbol-input-view-NEW/zero-symbol-input-view-v2`, the
 editor-neutral V2 library supplied with this update. The supplied editor demo,
@@ -6,7 +6,7 @@ editor fork, native engines, publishing scripts and build conventions are not
 part of the app integration. See `UPSTREAM.md` and the bundled license files for
 upstream documentation and notices.
 
-MP Manager uses `SymbolDrawerView` in `fragment_unified_editor.xml` for both text
+SB Manager uses `SymbolDrawerView` in `fragment_unified_editor.xml` for both text
 and DEX/smali editors. The Sora adapter lives in the app's `ui/editor/symbols`
 package; the library has no Sora dependency. `SymbolDrawerActivity` hosts the
 manager and settings with the app theme, toolbar navigation and existing insets
@@ -24,10 +24,10 @@ Local adaptations from the supplied source:
 
 - A standalone Groovy build follows the host's SDK/Java/AGP setup; consumer R8
   rules preserve reflected settings and model data.
-- Legacy IDs 33/34 keep MP Manager's copy/cut-line clipboard semantics.
-- MP Manager actions 100/101/102 remain available in the manager. Find/replace
+- Legacy IDs 33/34 keep SB Manager's copy/cut-line clipboard semantics.
+- SB Manager actions 100/101/102 remain available in the manager. Find/replace
   keeps both replacement text and r/c/a options for short and long presses.
-- The V1 codec supports MP Manager's f/g/h/i fields and round-trips them through
+- The V1 codec supports SB Manager's f/g/h/i fields and round-trips them through
   the typed V2 backup/store. V2 full backups preserve typed actions and IDs.
 
 The old `zero-symbol-input-view` module remains only for the oldest preference

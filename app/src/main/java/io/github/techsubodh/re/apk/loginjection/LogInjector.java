@@ -142,7 +142,7 @@ import io.github.techsubodh.utils.ApkZipAlignUtil;
  * left unchanged and counted as skipped.</p>
  *
  * <p>The helper class is built in memory, so the output APK has no runtime
- * dependency on MP Manager; the helpers wrap {@code android.util.Log}.</p>
+ * dependency on SB Manager; the helpers wrap {@code android.util.Log}.</p>
  */
 public final class LogInjector {
 

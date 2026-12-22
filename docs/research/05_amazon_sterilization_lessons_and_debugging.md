@@ -10,7 +10,7 @@
 
 During the end-to-end sterilization and physical deployment of the 183MB multi-DEX Amazon Shopping app, we discovered critical Dalvik runtime invariants and edge cases that distinguish toy smali modifications from enterprise-grade Android APK sanitization. 
 
-These findings directly dictate the architecture of MP-Manager's autonomous "Antivirus / Privacy Suite" and explain why existing tools (Morphe, basic Revanced patches) either fail to launch or report false-positive placebo protections.
+These findings directly dictate the architecture of SB-Manager's autonomous "Antivirus / Privacy Suite" and explain why existing tools (Morphe, basic Revanced patches) either fail to launch or report false-positive placebo protections.
 
 ---
 
@@ -65,7 +65,7 @@ These findings directly dictate the architecture of MP-Manager's autonomous "Ant
 - **Symptom**: Morphe and older Lucky Patcher scripts report "Success: patched telemetry" on methods that have 0 incoming invocations (e.g., dead code in unused SDK modules).
 - **Reality**: The app continues transmitting telemetry from other active SDK paths, giving the user a false sense of security.
 - **Generalization Invariant**:
-  MP-Manager's sanitizer must stream an index (`DexReachabilityIndex`) across all DEXes first. Any target method with 0 incoming invocations must be classified as `DEAD_CODE_SKIPPED`, not counted as a protection success.
+  SB-Manager's sanitizer must stream an index (`DexReachabilityIndex`) across all DEXes first. Any target method with 0 incoming invocations must be classified as `DEAD_CODE_SKIPPED`, not counted as a protection success.
 
 ---
 

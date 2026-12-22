@@ -1,6 +1,6 @@
-// Standalone build settings for the MP-Manager plugin template.
+// Standalone build settings for the SB-Manager plugin template.
 //
-// The template is intentionally NOT included in the MP-Manager root build:
+// The template is intentionally NOT included in the SB-Manager root build:
 // copy this whole directory anywhere (inside or outside the repo), rename
 // the package, and build it with its own wrapper.
 pluginManagement {
@@ -10,7 +10,7 @@ pluginManagement {
         gradlePluginPortal()
     }
     plugins {
-        // Same AGP version as MP-Manager.
+        // Same AGP version as SB-Manager.
         id 'com.android.application' version '9.2.1'
     }
 }
@@ -35,7 +35,7 @@ rootProject.name = 'mp-plugin-template'
 // Optional: build against local SDK sources instead of the published
 // artifact. Substitutes io.github.techsubodh:mpmanager-plugin-sdk
 // with the plugin-sdk build:
-//   ./gradlew assembleDebug -PmpPluginSdk=/abs/path/to/MP-Manager/plugin-sdk
+//   ./gradlew assembleDebug -PmpPluginSdk=/abs/path/to/SB-Manager/plugin-sdk
 def sdkProp = providers.gradleProperty('mpPluginSdk').orElse('').get()
 if (!sdkProp.trim().isEmpty()) {
     File dir = new File(sdkProp.trim())

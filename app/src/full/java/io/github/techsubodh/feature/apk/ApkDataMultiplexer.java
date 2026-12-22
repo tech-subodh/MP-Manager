@@ -13,7 +13,7 @@ import java.util.Map;
 import io.github.techsubodh.util.io.ProgressManager;
 
 /**
- * APK data multiplexing, MP-Manager's own implementation.
+ * APK data multiplexing, SB-Manager's own implementation.
  *
  * Xposed-patcher outputs keep the original APK inside themselves as a stored
  * entry (the "host" entry, e.g. assets/lspatch/origin.apk). Every outer entry
@@ -29,7 +29,7 @@ import io.github.techsubodh.util.io.ProgressManager;
  * The result must be signed afterwards with a raw-file V2/V3 signer (the
  * vendored NeoApk signer) — any zip re-serialization would undo the layout.
  *
- * Original MP-Manager implementation; only standard java.util.zip structures
+ * Original SB-Manager implementation; only standard java.util.zip structures
  * and manual random access are used.
  */
 final class ApkDataMultiplexer {

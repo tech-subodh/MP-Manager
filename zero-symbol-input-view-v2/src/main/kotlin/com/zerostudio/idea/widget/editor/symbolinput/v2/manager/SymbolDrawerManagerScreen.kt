@@ -128,7 +128,7 @@ private data class SymbolActionOption(
 
 /**
  * Replacement text plus the independent regex/match-case/replace-all option
- * flags of the MP Manager V1 find/replace action (101). One instance exists
+ * flags of the SB Manager V1 find/replace action (101). One instance exists
  * per action slot so the short and long editors stay fully independent.
  */
 private class FindReplaceEditor(
@@ -1574,7 +1574,7 @@ class SymbolDrawerManagerScreen(
             else -> (longLegacyIndex ?: 0) + longOffset
         }
 
-        // MP Manager V1 find/replace (101): the typed envelope is the source of
+        // SB Manager V1 find/replace (101): the typed envelope is the source of
         // truth for the find text, replacement text and the independent r/c/a
         // option flags. Each action slot owns its own editor; a null payload
         // binds the V1 host defaults (regex + match case, no replace-all).
@@ -1716,7 +1716,7 @@ class SymbolDrawerManagerScreen(
                     } else null
                     val shortTypedAction: SymbolAction = when {
                         keepShort -> existing!!.shortAction
-                        // MP Manager find/replace keeps the full typed envelope so
+                        // SB Manager find/replace keeps the full typed envelope so
                         // the V1 export can restore find text (c), replacement (f)
                         // and option flags (h) losslessly.
                         shortOption.legacyId == MpManagerFindReplaceEnvelope.LEGACY_ACTION_ID ->
@@ -1799,7 +1799,7 @@ class SymbolDrawerManagerScreen(
 
     /**
      * Resolves the V1 picker row for the persisted typed action. The generic
-     * legacy-payload comparison cannot resolve the MP Manager find/replace
+     * legacy-payload comparison cannot resolve the SB Manager find/replace
      * entry (action 101 persists as the full JSON envelope extension, never as
      * the plain find-text payload), so legacy.action.101 extensions are matched
      * by their extension ID explicitly. Unknown actions still stay on the
@@ -1820,7 +1820,7 @@ class SymbolDrawerManagerScreen(
     }
 
     /**
-     * Typed MP Manager find/replace payload of an existing action, used to
+     * Typed SB Manager find/replace payload of an existing action, used to
      * prefill the 101 editor. A legacy.action.101 extension without a valid
      * envelope (for example a plain find-text payload written by an older
      * build) is surfaced as find text only, matching how the host executes

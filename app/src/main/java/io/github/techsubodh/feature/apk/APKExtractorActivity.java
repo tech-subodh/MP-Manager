@@ -164,7 +164,7 @@ public class APKExtractorActivity extends BaseActivity {
     private boolean packagesTab;
 
     public static File getAppFolder() {
-        final File appFolder = new File(new File(Environment.getExternalStorageDirectory(), "MP Manager"), "Extracted APKs");
+        final File appFolder = new File(new File(Environment.getExternalStorageDirectory(), "SB Manager"), "Extracted APKs");
         return appFolder.exists() || appFolder.mkdirs() ? appFolder : new File(Environment.getExternalStorageDirectory(), "Download");
     }
 
@@ -176,7 +176,7 @@ public class APKExtractorActivity extends BaseActivity {
                 if (dir.exists() || dir.mkdirs()) return dir;
             }
             String base = UiPrefs.appPathDir(context,
-                    new File(Environment.getExternalStorageDirectory(), "MP Manager").getAbsolutePath());
+                    new File(Environment.getExternalStorageDirectory(), "SB Manager").getAbsolutePath());
             File dir = new File(base, "Extracted APKs");
             if (dir.exists() || dir.mkdirs()) return dir;
         } catch (Exception ignored) {

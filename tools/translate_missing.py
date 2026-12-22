@@ -67,7 +67,7 @@ def mask_text(text):
         r"<[^>]+>",
         r"https?://[^\s<>\"']+",
         r"@(?:string|array|plurals)/[A-Za-z0-9_]+",
-        r"MP Manager",
+        r"SB Manager",
         r"\n",
     ]
     for pat in patterns:

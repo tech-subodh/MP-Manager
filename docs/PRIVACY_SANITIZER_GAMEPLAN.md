@@ -2,10 +2,10 @@
 
 ## Overview & Architecture
 
-The **Privacy Sanitizer & Invasiveness Audit Engine** in MP-Manager is a next-generation Android privacy hardening system. Unlike conventional patchers (such as Morphe/Proteus) that rely on static, greedy pattern matching, MP-Manager leverages its integrated reverse-engineering toolchain:
+The **Privacy Sanitizer & Invasiveness Audit Engine** in SB-Manager is a next-generation Android privacy hardening system. Unlike conventional patchers (such as Morphe/Proteus) that rely on static, greedy pattern matching, SB-Manager leverages its integrated reverse-engineering toolchain:
 
-1. **Pre-Scan De-obfuscation:** Resolves encrypted string literals and reflection targets before scanning using [DexStringDecryptor.java](file:///home/deck/MP-Manager/app/src/main/java/io/github/techsubodh/feature/apk/DexStringDecryptor.java).
-2. **Call-Graph & Taint Tracing:** Uses the "Trace to Method" engine in [SmaliSearchText.java](file:///home/deck/MP-Manager/app/src/main/java/modder/hub/dexeditor/utils/SmaliSearchText.java) to track callers and distinguish 1st-party code from 3rd-party tracking SDKs.
+1. **Pre-Scan De-obfuscation:** Resolves encrypted string literals and reflection targets before scanning using [DexStringDecryptor.java](file:///home/deck/SB-Manager/app/src/main/java/io/github/techsubodh/feature/apk/DexStringDecryptor.java).
+2. **Call-Graph & Taint Tracing:** Uses the "Trace to Method" engine in [SmaliSearchText.java](file:///home/deck/SB-Manager/app/src/main/java/modder/hub/dexeditor/utils/SmaliSearchText.java) to track callers and distinguish 1st-party code from 3rd-party tracking SDKs.
 3. **Invasiveness Risk Scoring:** Dynamically computes a 0–100 privacy risk score across four threat vectors.
 4. **Surgical Bytecode Mutation:** Mutates Dalvik bytecode in-memory via `dexlib2` without breaking register allocation or triggering ART `VerifyError`.
 5. **Domain Sinkholing:** Redirects remote telemetry endpoints to local dead-ends directly in the DEX string pool.
@@ -102,7 +102,7 @@ The engine selects the minimal valid instruction format matching the register in
 
 | Stage | Unit Tests | Build Command | Output Release Artifact | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **Stage 1** | `PrivacyBytecodeEngineTest` | `./gradlew :app:testFullDebugUnitTest` | [`stage-1` Release](https://github.com/1456319/MP-Manager/releases/tag/stage-1) | **Released** |
-| **Stage 2** | `PrivacyScannerEngineTest` | `./gradlew :app:testFullDebugUnitTest` | [`stage-2` Release](https://github.com/1456319/MP-Manager/releases/tag/stage-2) | **Released** |
-| **Stage 3** | `PrivacyBytecodeEngineTest` | `./gradlew :app:testFullDebugUnitTest` | [`stage-3` Release](https://github.com/1456319/MP-Manager/releases/tag/stage-3) | **Released** |
-| **Stage 4** | `DomainSinkholeTest` | `./gradlew :app:testFullDebugUnitTest` | [`stage-4` Release](https://github.com/1456319/MP-Manager/releases/tag/stage-4) | **Building in CI** |
+| **Stage 1** | `PrivacyBytecodeEngineTest` | `./gradlew :app:testFullDebugUnitTest` | [`stage-1` Release](https://github.com/1456319/SB-Manager/releases/tag/stage-1) | **Released** |
+| **Stage 2** | `PrivacyScannerEngineTest` | `./gradlew :app:testFullDebugUnitTest` | [`stage-2` Release](https://github.com/1456319/SB-Manager/releases/tag/stage-2) | **Released** |
+| **Stage 3** | `PrivacyBytecodeEngineTest` | `./gradlew :app:testFullDebugUnitTest` | [`stage-3` Release](https://github.com/1456319/SB-Manager/releases/tag/stage-3) | **Released** |
+| **Stage 4** | `DomainSinkholeTest` | `./gradlew :app:testFullDebugUnitTest` | [`stage-4` Release](https://github.com/1456319/SB-Manager/releases/tag/stage-4) | **Building in CI** |

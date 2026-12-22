@@ -1,12 +1,12 @@
 # Implementation Plan: Dual-Mode Autonomous App Sanitizer & Xfinity Validation
 
 **Date**: November 19, 2026  
-**Spec**: [docs/superpowers/specs/2026-11-19-dual-mode-sanitizer-architecture-design.md](file:///home/deck/MP-Manager/docs/superpowers/specs/2026-11-19-dual-mode-sanitizer-architecture-design.md)
+**Spec**: [docs/superpowers/specs/2026-11-19-dual-mode-sanitizer-architecture-design.md](file:///home/deck/SB-Manager/docs/superpowers/specs/2026-11-19-dual-mode-sanitizer-architecture-design.md)
 
 ---
 
 ## Plan Overview
-Implement the two-tier sanitization architecture (Standard Mode vs. Aggressive Mode) in MP-Manager's privacy engine, evaluate both modes empirically on Xfinity Digital Home (`stock.apk`, 308 MB, 21 DEXes), test on the physical Pixel 10 Pro XL, and synthesize cross-app invariants into MP-Manager's autonomous antivirus component.
+Implement the two-tier sanitization architecture (Standard Mode vs. Aggressive Mode) in SB-Manager's privacy engine, evaluate both modes empirically on Xfinity Digital Home (`stock.apk`, 308 MB, 21 DEXes), test on the physical Pixel 10 Pro XL, and synthesize cross-app invariants into SB-Manager's autonomous antivirus component.
 
 ---
 
@@ -46,7 +46,7 @@ Implement the two-tier sanitization architecture (Standard Mode vs. Aggressive M
   - Step 3: Launch app, monitor logcat, and verify stability and elimination of Comcast Assistant / telemetry.
   - Step 4: Capture UI dump and screenshot as proof.
 
-- [ ] **Task 13: MP-Manager UI & Antivirus Integration + Final Deployment**
-  - Step 1: Expose Dual-Mode selection (Standard vs Aggressive) in MP-Manager UI with user disclaimers.
+- [ ] **Task 13: SB-Manager UI & Antivirus Integration + Final Deployment**
+  - Step 1: Expose Dual-Mode selection (Standard vs Aggressive) in SB-Manager UI with user disclaimers.
   - Step 2: Build `app-full-debug.apk`, sign with `release.keystore`, and install on Pixel 10 Pro XL.
   - Step 3: Run full test suite and final whole-branch review.

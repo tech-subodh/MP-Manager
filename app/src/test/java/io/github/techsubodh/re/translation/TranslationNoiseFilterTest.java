@@ -46,7 +46,7 @@ public class TranslationNoiseFilterTest {
         assertFalse(TranslationNoiseFilter.isTranslatable("UTF-8", Mode.DEX));
         assertFalse(TranslationNoiseFilter.isTranslatable("%1$d/%2$d", Mode.DEX));
 
-        // Real human/UI strings from user examples and MP Manager
+        // Real human/UI strings from user examples and SB Manager
         assertTrue(TranslationNoiseFilter.isTranslatable("back:", Mode.DEX));
         assertTrue(TranslationNoiseFilter.isTranslatable("backNum:", Mode.DEX));
         assertTrue(TranslationNoiseFilter.isTranslatable("ctype:", Mode.DEX));

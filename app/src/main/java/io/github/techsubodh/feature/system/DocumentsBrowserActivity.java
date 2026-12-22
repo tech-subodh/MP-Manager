@@ -52,7 +52,7 @@ import io.github.techsubodh.util.io.SafFs;
  *
  * <p>Only the system picker can grant a location. That is not a shortcut being
  * skipped: a provider that keeps its data behind
- * {@code android.permission.MANAGE_DOCUMENTS} (the one MP-Manager injects into
+ * {@code android.permission.MANAGE_DOCUMENTS} (the one SB-Manager injects into
  * a patched APK, and the ones other apps ship for their own data) can be bound
  * by the system Documents UI alone. So the list is exactly what the user has
  * granted through the picker — the same set the system Files app offers —

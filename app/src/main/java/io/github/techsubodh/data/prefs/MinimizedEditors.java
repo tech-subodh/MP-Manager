@@ -59,7 +59,7 @@ import java.util.concurrent.TimeUnit;
  * the backgrounded excluded activity.
  *
  * Entries persist for {@link #EXPIRY_MS} (1 hour) unless the user restores and
- * closes them officially, discards them manually from the list, or the MP Manager
+ * closes them officially, discards them manually from the list, or the SB Manager
  * process is killed.
  */
 public final class MinimizedEditors {

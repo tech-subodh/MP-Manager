@@ -1,7 +1,7 @@
-# Third-Party Plugins for MP Manager
+# Third-Party Plugins for SB Manager
 
 Plugins are **normally-installed Android apps** with their own UID, resources,
-libraries, permissions, and process. MP Manager renders native menu entries and
+libraries, permissions, and process. SB Manager renders native menu entries and
 opens your exported activity with an explicit intent after the user pins your
 signing certificate. It never loads third-party dex, layouts, or resource tables
 into its process. Theme providers publish validated appearance **data**, not code.
@@ -26,7 +26,7 @@ it is not needed by an artifact-based plugin build.
    ./gradlew -p plugin-sdk publishToMavenLocal
    ```
 
-   This configures the SDK only, not MP Manager's app, packs, or native engines.
+   This configures the SDK only, not SB Manager's app, packs, or native engines.
    The SDK coordinate is:
 
    ```groovy
@@ -44,14 +44,14 @@ it is not needed by an artifact-based plugin build.
 
 4. Change the template's application ID, Java package, labels, and stable plugin
    IDs. Keep only the integration areas you use. Install the resulting APK
-   normally alongside MP Manager, then enable/trust it in **Tools → Plugins**.
-5. Share the APK and your certificate SHA-256 fingerprint. MP Manager does not
+   normally alongside SB Manager, then enable/trust it in **Tools → Plugins**.
+5. Share the APK and your certificate SHA-256 fingerprint. SB Manager does not
    require a catalog entry or the host's signing key for external plugins.
 
 For local SDK development without republishing an artifact:
 
 ```sh
-./gradlew assembleDebug -PmpPluginSdk=/absolute/path/to/MP-Manager/plugin-sdk
+./gradlew assembleDebug -PmpPluginSdk=/absolute/path/to/SB-Manager/plugin-sdk
 ```
 
 The template substitutes the SDK coordinate using a lightweight composite build.
@@ -257,7 +257,7 @@ setResult(RESULT_OK, result);
 finish();
 ```
 
-MP Manager shows a confirmation, resolves the theme provider owned by that action
+SB Manager shows a confirmation, resolves the theme provider owned by that action
 package, validates the requested row ID/signature/data, and imports it in the
 background. A result cannot silently apply a theme, nominate another package, or
 supply an arbitrary provider URI. A plain sidebar launch has no result callback;
@@ -425,7 +425,7 @@ action-plugin/event consent.
 ```
 
 The output APKs are under each module's `build/outputs/apk/debug/`. Install them
-alongside MP Manager; they need not share its certificate.
+alongside SB Manager; they need not share its certificate.
 
 ## Security and authoring limits
 

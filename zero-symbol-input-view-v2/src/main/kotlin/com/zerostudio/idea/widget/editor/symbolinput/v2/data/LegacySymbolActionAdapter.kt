@@ -67,7 +67,7 @@ object LegacySymbolActionAdapter {
             // as unresolved legacy extensions rather than inventing clipboard
             // behavior during migration.
             1, 2 -> SymbolAction.Extension("legacy.action.${legacy.type}", payload)
-            // MP Manager's V1 copies/cuts the current line via the clipboard.
+            // SB Manager's V1 copies/cuts the current line via the clipboard.
             3 -> SymbolAction.Delete(DeleteKind.CURRENT_LINE)
             34 -> SymbolAction.EditorCommand("line.cut")
             4 -> SymbolAction.EditorCommand("line.clear")

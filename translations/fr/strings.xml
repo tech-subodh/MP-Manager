@@ -418,7 +418,7 @@
 <string name="warning_dangerous_directory">Avertissement : dossier sensible</string>
 <string name="warn_delete_s">Vous êtes sur le point de supprimer des fichiers dans un dossier système sensible. Cela peut endommager des applications ou déstabiliser le système.\n\nVoulez-vous vraiment continuer ?</string>
 <string name="no_apk_files_found">Aucun fichier APK trouvé dans l’archive</string>
-<string name="termux_perm"><![CDATA[Note : vous devez accorder une autorisation à MP Manager pour pouvoir envoyer des commandes à Termux\n(Autorisations > Autorisations supplémentaires > Exécuter des commandes dans l’environnement Termux)]]></string>
+<string name="termux_perm"><![CDATA[Note : vous devez accorder une autorisation à SB Manager pour pouvoir envoyer des commandes à Termux\n(Autorisations > Autorisations supplémentaires > Exécuter des commandes dans l’environnement Termux)]]></string>
 <string name="editor_settings">Réglages de l’éditeur</string>
 <string name="icon_changed">Icône modifiée</string>
 <string name="icon_not_found">Impossible de trouver la ressource d’icône de lancement dans cet APK</string>
@@ -677,7 +677,7 @@
 <string name="root_install">Installation root</string>
 <string name="shizuku_silent_install">Installation silencieuse via Shizuku</string>
 <string name="installer_source">Paquet installateur (attribution d’installation)</string>
-<string name="installer_source_self">Lui-même (MP Manager)</string>
+<string name="installer_source_self">Lui-même (SB Manager)</string>
 <string name="installer_source_initiator">Application ayant partagé ce fichier</string>
 <string name="installer_source_play">Google Play Store (usurpation, nécessite root/Shizuku)</string>
 <string name="installer_source_shell">Shell (nécessite root/Shizuku, pour HyperOS/MIUI)</string>
@@ -706,7 +706,7 @@
 <string name="install_backup_failed">Impossible de sauvegarder les données de cette application : elle n’a donc pas été désinstallée.\n\nRaison : %1$s</string>
 <string name="install_restore_failed">L’application a été installée, mais la restauration de ses données a échoué.\n\nRaison : %1$s</string>
 <string name="install_enable_root_mode_title">Activer le mode root ?</string>
-<string name="install_enable_root_mode_msg">L’accès root est détecté sur cet appareil, mais le mode root n’est pas activé dans MP Manager. La sauvegarde et la restauration des données d’application nécessitent l’activation du mode root. Voulez-vous activer le mode root maintenant et continuer ?</string>
+<string name="install_enable_root_mode_msg">L’accès root est détecté sur cet appareil, mais le mode root n’est pas activé dans SB Manager. La sauvegarde et la restauration des données d’application nécessitent l’activation du mode root. Voulez-vous activer le mode root maintenant et continuer ?</string>
 <string name="install_uninstall_note_root">« Désinstaller et installer » supprime l’application existante puis installe celle-ci. Ses données sont copiées au préalable puis restaurées ensuite.</string>
 <string name="install_uninstall_note_no_data">« Désinstaller et installer » supprime l’application existante puis installe celle-ci. Ses données ne peuvent pas être lues sans root et seront donc perdues.</string>
 <string name="install_dont_show_again">Ne plus afficher</string>
@@ -817,7 +817,7 @@
 <string name="dhizuku_granted">Autorisation Dhizuku accordée</string>
 <string name="dhizuku_denied">Autorisation Dhizuku refusée</string>
 <string name="shizuku_file_operations">Opérations sur les fichiers via Shizuku (Android/data, obb, media)</string>
-<string name="storage_provider_label">MP Manager</string>
+<string name="storage_provider_label">SB Manager</string>
 
 <string name="storage_provider_root">Système de fichiers root</string>
 <string name="su_command">Commande root (su) · vide = auto (su)</string>
@@ -1013,7 +1013,7 @@
 <string name="logcat_stop">Arrêter</string>
 <string name="logcat_settings">Réglages</string>
 <string name="logcat_keep_running">Continuer la capture en arrière-plan (notification affichée)</string>
-<string name="logcat_auto_start">Démarrer la capture à l’ouverture de MP Manager</string>
+<string name="logcat_auto_start">Démarrer la capture à l’ouverture de SB Manager</string>
 <string name="logcat_add_shortcut">Ajouter à l’écran d’accueil</string>
 <string name="logcat_shortcut_old_android">Les raccourcis nécessitent Android 8.0 ou ultérieur</string>
 <string name="logcat_shortcut_unsupported">Le lanceur n’autorise pas les raccourcis</string>
@@ -1151,7 +1151,7 @@ Les chaînes sont envoyées au service externe que vous avez configuré.</string
 <string name="rec_capturing_sub">Touchez l’enregistreur pour arrêter</string>
 <string name="locate_failed">Impossible de localiser ce fichier</string>
 <string name="locate_resolving">Résolution du fichier…</string>
-<string name="shared_entry_title">MP Manager</string>
+<string name="shared_entry_title">SB Manager</string>
 <string name="shared_entry_subtitle">Choisissez quoi faire avec ce fichier</string>
 <string name="shared_entry_file_icon">Icône du fichier</string>
 <string name="shared_entry_unknown">Fichier partagé</string>
@@ -1199,8 +1199,8 @@ Les chaînes sont envoyées au service externe que vous avez configuré.</string
 <string name="storage_roundtrip_done">Test aller-retour terminé</string>
 <string name="storage_nothing_selected">Aucune sélection, touchez d’abord Charger</string>
 <string name="storage_enable_autoclear">Activer le service de nettoyage auto</string>
-<string name="storage_autoclear_need">Le nettoyage auto nécessite le service d’accessibilité Nettoyeur de cache de MP Manager. Activez-le dans les réglages système, puis recommencez.</string>
-<string name="storage_autoclear_need_elevated">Le nettoyage auto nécessite le service d’accessibilité Nettoyeur de cache de MP Manager. Root/Shizuku détecté : il peut être activé automatiquement.</string>
+<string name="storage_autoclear_need">Le nettoyage auto nécessite le service d’accessibilité Nettoyeur de cache de SB Manager. Activez-le dans les réglages système, puis recommencez.</string>
+<string name="storage_autoclear_need_elevated">Le nettoyage auto nécessite le service d’accessibilité Nettoyeur de cache de SB Manager. Root/Shizuku détecté : il peut être activé automatiquement.</string>
 <string name="storage_enable_auto">Activer automatiquement</string>
 <string name="storage_open_settings">Ouvrir les réglages</string>
 <string name="storage_service_enabled_again">Service activé, touchez de nouveau le nettoyage auto</string>
@@ -1324,7 +1324,7 @@ Les chaînes sont envoyées au service externe que vous avez configuré.</string
 <string name="wifi_save_failed">Échec de l’enregistrement</string>
 <string name="wifi_qr_failed">Échec du QR</string>
 <string name="wifi_nothing_to_export">Rien à exporter</string>
-<string name="wifi_exported">Exporté vers Download/MP Manager</string>
+<string name="wifi_exported">Exporté vers Download/SB Manager</string>
 <string name="wifi_export_failed">Échec de l’export</string>
 <string name="wifi_networks_n">%1$d réseaux</string>
 <string name="wifi_root_needed_passwords">Root requis pour les mots de passe enregistrés</string>
@@ -1470,7 +1470,7 @@ Les chaînes sont envoyées au service externe que vous avez configuré.</string
 <string name="toggle_hex_keypad">Basculer le pavé hexadécimal</string>
 <string name="height_15_90">Hauteur %% (15–90)</string>
 <string name="toast_message">Message du toast</string>
-<string name="def_msg">Bonjour depuis MP Manager</string>
+<string name="def_msg">Bonjour depuis SB Manager</string>
 <string name="duration">Durée</string>
 <string name="position">Position</string>
 <string name="def">Par défaut</string>
@@ -1802,7 +1802,7 @@ Les chaînes sont envoyées au service externe que vous avez configuré.</string
 <string name="dex_export_jar">Jar (sources Java)</string>
 <string name="dex_export_choose_folder">Sélectionner le dossier d’export</string>
 <string name="dex_export_none">Aucune classe sélectionnée</string>
-<string name="ai_warning">Avertissement : les réponses générées par l’IA sont fournies à titre purement informatif et peuvent être inexactes, incomplètes, obsolètes ou dangereuses. Vous êtes seul responsable de l’examen, de la vérification et de l’utilisation de tout résultat d’IA. Dans toute la mesure permise par la loi, le développeur de MP Manager n’est pas responsable de toute perte, dommage ou conséquence résultant de l’utilisation de cette fonctionnalité d’IA ou de la confiance accordée à ses résultats. L’utilisation de l’API est soumise aux conditions d’utilisation de Gemini de Google, et vous êtes responsable des frais engagés via votre clé d’API.</string>
+<string name="ai_warning">Avertissement : les réponses générées par l’IA sont fournies à titre purement informatif et peuvent être inexactes, incomplètes, obsolètes ou dangereuses. Vous êtes seul responsable de l’examen, de la vérification et de l’utilisation de tout résultat d’IA. Dans toute la mesure permise par la loi, le développeur de SB Manager n’est pas responsable de toute perte, dommage ou conséquence résultant de l’utilisation de cette fonctionnalité d’IA ou de la confiance accordée à ses résultats. L’utilisation de l’API est soumise aux conditions d’utilisation de Gemini de Google, et vous êtes responsable des frais engagés via votre clé d’API.</string>
 <string name="agree">Accepter</string>
 <string name="ai_usage_disclaimer">Avertissement d’utilisation de l’IA</string>
 <string name="edpref_display">Réglages d’affichage</string>
@@ -2604,7 +2604,7 @@ L’application stub est remplacée par la vraie application trouvée dans le du
     <string name="native_re_decompile_note">Le décompilateur natif Ghidra %1$s · AArch64 · s\'exécute sur cet appareil.</string>
     <string name="native_re_decompile_failed">Échec de la décompilation : %1$s</string>
     <string name="re_native_download_title">Télécharger des bibliothèques natives</string>
-    <string name="re_native_download_message">Le désassemblage et la décompilation à pleine vitesse nécessitent les bibliothèques natives Capstone et Ghidra (~%1$s Mo de téléchargement), récupérées une fois à partir de la version MP-Manager GitHub. Sans eux, l\'analyse utilise les décodeurs Java intégrés.</string>
+    <string name="re_native_download_message">Le désassemblage et la décompilation à pleine vitesse nécessitent les bibliothèques natives Capstone et Ghidra (~%1$s Mo de téléchargement), récupérées une fois à partir de la version SB-Manager GitHub. Sans eux, l\'analyse utilise les décodeurs Java intégrés.</string>
     <string name="re_native_continue_without">Continuer avec la solution de secours</string>
     <string name="re_native_download_failed">Le téléchargement de la bibliothèque native a échoué. En continuant avec les décodeurs intégrés ; rouvrez le fichier pour réessayer.</string>
     <string name="native_re_compare">Comparez avec un autre ELF…</string>
@@ -2787,9 +2787,9 @@ L’application stub est remplacée par la vraie application trouvée dans le du
     <string name="network_s3_region">Région</string>
     <string name="network_s3_help">Point de terminaison S3 de style chemin : l\'origine, le compartiment et le préfixe facultatif. Le nom d\'utilisateur est la clé d\'accès et le mot de passe est la clé secrète. La région est par défaut us-east-1 ; utilisez votre région de compartiment AWS ou automatiquement pour Cloudflare R2. Les demandes sont signées localement ; le secret ne quitte jamais l\'appareil.</string>
     <string name="hex_diff_cancelled">Comparaison annulée</string>
-    <string name="app_name">MP Manager</string>
+    <string name="app_name">SB Manager</string>
     <string name="xposed_patcher_lite_title">LSPatch</string>
-    <string name="xposed_patcher_lite_message">Le moteur de patch Xposed (LSPatch) n\'est pas inclus dans la version allégée. Installez la version complète de MP Manager pour corriger les APK avec des modules intégrés.</string>
+    <string name="xposed_patcher_lite_message">Le moteur de patch Xposed (LSPatch) n\'est pas inclus dans la version allégée. Installez la version complète de SB Manager pour corriger les APK avec des modules intégrés.</string>
     <string name="arsc_applying">Candidature…</string>
     <string name="arsc_text_entries">%1$d entrées</string>
     <string name="arsc_updated_invalid">%1$d mis à jour, %2$d non valide</string>
@@ -3084,7 +3084,7 @@ L’application stub est remplacée par la vraie application trouvée dans le du
     <string name="dhizuku_not_installed">L\'application Dhizuku n\'est pas installée</string>
     <string name="channel_checking">Vérification…</string>
     <string name="channel_unavailable">Indisponible</string>
-    <string name="pick_file_activity_label">MP Manager</string>
+    <string name="pick_file_activity_label">SB Manager</string>
     <string name="logs_dir">Répertoire des journaux</string>
     <string name="opened_with_shizuku">Ouvert via Shizuku</string>
     <string name="dex_to_java">DEX vers Java (JADX)</string>
@@ -3318,7 +3318,7 @@ L’application stub est remplacée par la vraie application trouvée dans le du
     <string name="edpref_completion_on_enter_summary">Sélectionnez et insérez le candidat à l\'achèvement en appuyant sur la touche Entrée</string>
     <string name="log_inject_title">Injection de journaux</string>
     <string name="log_inject_scanning">Analyse de %1$s pour les méthodes injectables…</string>
-    <string name="log_inject_summary">%1$d classes candidates et %2$d méthodes candidates ont été trouvées dans %3$d fichiers DEX. Les méthodes qui ne peuvent pas être instrumentées en toute sécurité sont ignorées.\n\nChaque méthode obtient deux constantes et un appel : tag MP/ClassName, message -&gt;method(params), puis android.util.Log au niveau sélectionné. Les valeurs de champ, d\'argument et de retour utilisent des assistants typés avec un préfixe qui nomme le site. La classe d\'assistance est regroupée dans l\'APK, le résultat n\'a donc aucune dépendance d\'exécution sur MP Manager.</string>
+    <string name="log_inject_summary">%1$d classes candidates et %2$d méthodes candidates ont été trouvées dans %3$d fichiers DEX. Les méthodes qui ne peuvent pas être instrumentées en toute sécurité sont ignorées.\n\nChaque méthode obtient deux constantes et un appel : tag MP/ClassName, message -&gt;method(params), puis android.util.Log au niveau sélectionné. Les valeurs de champ, d\'argument et de retour utilisent des assistants typés avec un préfixe qui nomme le site. La classe d\'assistance est regroupée dans l\'APK, le résultat n\'a donc aucune dépendance d\'exécution sur SB Manager.</string>
     <string name="log_inject_nothing">Aucune méthode ne correspond aux filtres actuels. Activez la bibliothèque ou les méthodes synthétiques, ou choisissez un autre APK.</string>
     <string name="log_inject_constructors">Constructeurs de journaux</string>
     <string name="log_inject_static_init">Enregistrer les initialiseurs statiques</string>
@@ -3349,7 +3349,7 @@ L’application stub est remplacée par la vraie application trouvée dans le du
     <string name="task_status_running">En cours</string>
     <string name="task_status_background">Courir en arrière-plan</string>
     <string name="auto_backup_settings">Préférences de sauvegarde automatique</string>
-    <string name="auto_backup_settings_summary">Enregistrez automatiquement les préférences à chaque modification dans le dossier MP Manager</string>
+    <string name="auto_backup_settings_summary">Enregistrez automatiquement les préférences à chaque modification dans le dossier SB Manager</string>
     <string name="auto_backup_path_label">Fichier de sauvegarde automatique : %1$s</string>
     <string name="cloud_backup_now">Mettre à jour la sauvegarde cloud maintenant</string>
     <string name="cloud_backup_now_summary">La sauvegarde quotidienne sur le cloud Android reste automatique. Appuyez pour demander une sauvegarde immédiate (utilise Root ou Shizuku, ou ouvre les paramètres de sauvegarde du système).</string>
@@ -4171,7 +4171,7 @@ L’application stub est remplacée par la vraie application trouvée dans le du
     <string name="quick_transfer_title">Transfert rapide</string>
     <string name="quick_transfer_items">%1$d éléments sélectionnés</string>
     <string name="quick_transfer_waiting">En attente d\'appareils à proximité</string>
-    <string name="quick_transfer_allow_receiving">Autoriser la réception sur l\'appareil de réception et garder MP Manager à l\'écran ou activer la réception en arrière-plan</string>
+    <string name="quick_transfer_allow_receiving">Autoriser la réception sur l\'appareil de réception et garder SB Manager à l\'écran ou activer la réception en arrière-plan</string>
     <string name="quick_transfer_same_network">Les deux appareils doivent être connectés au même réseau local</string>
     <string name="quick_transfer_connect_manually">CONNEXION MANUELLE</string>
     <string name="quick_transfer_cancel">ANNULER</string>
@@ -4181,7 +4181,7 @@ L’application stub est remplacée par la vraie application trouvée dans le du
     <string name="quick_transfer_no_files">Les dossiers ne peuvent pas être envoyés. Sélectionnez plutôt les fichiers.</string>
     <string name="quick_transfer_no_peers">Aucun appareil à proximité pour l\'instant. Utilisez Connect manuellement ou ouvrez l’écran de transfert LAN.</string>
     <string name="quick_transfer_connecting">De liaison…</string>
-    <string name="file_tools_more">Plus d\'outils MP Manager</string>
+    <string name="file_tools_more">Plus d\'outils SB Manager</string>
     <string name="file_tools_no_files">Sélectionnez au moins un fichier</string>
     <string name="encrypt_done_count">%1$d fichier(s) crypté(s)</string>
     <string name="decrypt_done_count">%1$d fichier(s) décrypté(s)</string>
@@ -4389,7 +4389,7 @@ L’application stub est remplacée par la vraie application trouvée dans le du
     <string name="process_filter_all">Visible</string>
     <string name="process_filter_user">Utilisateur</string>
     <string name="process_filter_system">Système</string>
-    <string name="process_visibility_notice">Le mode standard affiche uniquement MP Manager. Root ou Shizuku étend la liste complète des processus en cours d\'exécution et permet l\'arrêt forcé.</string>
+    <string name="process_visibility_notice">Le mode standard affiche uniquement SB Manager. Root ou Shizuku étend la liste complète des processus en cours d\'exécution et permet l\'arrêt forcé.</string>
     <string name="process_priv_root">Prêt pour la racine</string>
     <string name="process_priv_shizuku">Shizuku prêt</string>
     <string name="process_priv_standard">Mode standard</string>
@@ -4401,7 +4401,7 @@ L’application stub est remplacée par la vraie application trouvée dans le du
     <string name="process_app_info_unavailable">Les informations sur l\'application ne sont pas disponibles sur cet appareil.</string>
     <string name="process_stopped_ok">%1$s arrêté</string>
     <string name="process_stopped_fail">Impossible d\'arrêter %1$s</string>
-    <string name="process_cannot_stop_self">Impossible de forcer l\'arrêt de MP Manager depuis lui-même</string>
+    <string name="process_cannot_stop_self">Impossible de forcer l\'arrêt de SB Manager depuis lui-même</string>
     <string name="refactor_mode_repair">Réparer les noms de ressources générés</string>
     <string name="refactor_mode_obfuscate">Masquer les noms de ressources (réversible)</string>
     <string name="refactor_mode_restore">Restaurer les noms à partir de mapping.txt</string>
@@ -4549,7 +4549,7 @@ L’application stub est remplacée par la vraie application trouvée dans le du
     <string name="wp_import_archive">Ajouter une archive compressée (ZIP)</string>
     <string name="wp_import_archive_desc">Inspectez le contenu ZIP, détectez les projets et prévisualisez en toute sécurité</string>
     <string name="wp_import_folder_saf">Sélecteur de dossiers système (SAF)</string>
-    <string name="wp_import_folder_local">MP Manager Navigateur de dossiers</string>
+    <string name="wp_import_folder_local">SB Manager Navigateur de dossiers</string>
     <string name="wp_recent_previews">Aperçus récents</string>
     <string name="wp_library_title">Bibliothèque d\'aperçu Web</string>
     <string name="wp_library_search_hint">Rechercher une bibliothèque par nom, entrée ou chemin</string>

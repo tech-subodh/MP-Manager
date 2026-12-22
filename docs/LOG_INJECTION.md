@@ -181,7 +181,7 @@ The `OUTPUT_FILE_ONLY` mode omits the `android.util.Log` call.
 The `OUTPUT_LOGCAT_ONLY` mode builds a lightweight `Object` wrapper.
 The wrapper uses only `android.util.Log` calls.
 
-The result APK has no dependency on MP Manager at runtime.
+The result APK has no dependency on SB Manager at runtime.
 The engine checks the class name before patching.
 A run on an injected APK refuses new calls.
 The refusal keeps the operation idempotent per class.

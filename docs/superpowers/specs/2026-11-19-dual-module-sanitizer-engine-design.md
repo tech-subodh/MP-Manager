@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-19  
 **Status:** In Review  
-**Target Project:** MP-Manager (`com.honey.product`)
+**Target Project:** SB-Manager (`com.honey.product`)
 **Target Platforms:** Android 8.0+ (API 26 to API 37 / Android 16), Rooted & Non-Rooted Devices  
 
 ---
@@ -10,7 +10,7 @@
 ## 1. Intent & The "Why"
 Third-party patchers (such as Morphe and Proteus) promise to disable in-app AI assistants and strip telemetry. However, deep reverse-engineering of modern enterprise applications (Xfinity v6.14.0-2 and Amazon Shopping v32.19.0.100) reveals that existing patchers suffer from **placebo patching** (rewriting dead-code methods with zero active callers) and **zero-match false success reporting** (failing silently on non-standard/obfuscated telemetry while displaying green checkmarks).
 
-The goal of this feature is to establish a **reachability-aware, multi-layer Dalvik bytecode mutation engine** inside MP-Manager that deterministically nullifies both:
+The goal of this feature is to establish a **reachability-aware, multi-layer Dalvik bytecode mutation engine** inside SB-Manager that deterministically nullifies both:
 1. **Telemetry & Tracking Elements** (event loggers, background workers, ad/device identifiers, and network transport sinks).
 2. **Generative AI & Assistant Elements** (A/B experiment gates, eligibility state managers, launcher activities, and UI tab ingress points).
 
@@ -55,7 +55,7 @@ The goal of this feature is to establish a **reachability-aware, multi-layer Dal
 
 3. **Approach 3: Amazon Rufus Spike Verification First:**
    - Manually patch and push only Amazon Shopping first.
-   - *Trade-off:* Spikes are throwaway and do not create clean, modular architecture inside MP-Manager.
+   - *Trade-off:* Spikes are throwaway and do not create clean, modular architecture inside SB-Manager.
 
 ---
 
@@ -161,6 +161,6 @@ public class PrivacyStats {
 ---
 
 ## 7. Implementation & Verification Plan
-1. **Engine Implementation:** Update `PrivacyOptions.java`, `PrivacyStats.java`, and `PrivacyBytecodeEngine.java` in `/home/deck/MP-Manager/app/src/main/java/io/github/techsubodh/feature/apk/privacy/`.
+1. **Engine Implementation:** Update `PrivacyOptions.java`, `PrivacyStats.java`, and `PrivacyBytecodeEngine.java` in `/home/deck/SB-Manager/app/src/main/java/io/github/techsubodh/feature/apk/privacy/`.
 2. **Unit Tests:** Create `DualModuleSanitizerTest.java` verifying that both Telemetry and AI stubs mutate test DEX bytecode without corrupting class structures.
 3. **Verification on Real Apps:** Run the engine against both `com.xfinity.digitalhome` and `com.amazon.mShop.android.shopping` binaries and verify mutation counts.

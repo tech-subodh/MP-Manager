@@ -21,7 +21,7 @@ import java.util.Locale;
 /**
  * Exposes the patched app's private data directories through the Storage
  * Access Framework so any file manager that speaks SAF can browse them with no
- * root. Injected by MP-Manager together with libil2cppdumper.so: the dump
+ * root. Injected by SB-Manager together with libil2cppdumper.so: the dump
  * lands in one of the app's own data directories, and this provider — running
  * inside the app's process and UID — is the one component that can hand those
  * files out.

@@ -418,7 +418,7 @@
 <string name="warning_dangerous_directory">警告: 危険なディレクトリ</string>
 <string name="warn_delete_s">機密性の高いシステムディレクトリ内のファイルを削除しようとしています。アプリが動作しなくなったり、システムが不安定になったりする可能性があります。\n\n本当に続行しますか？</string>
 <string name="no_apk_files_found">アーカイブ内にAPKファイルが見つかりません</string>
-<string name="termux_perm"><![CDATA[注意: MP ManagerがTermuxにコマンドを送信できるようにするには、権限の付与が必要です\n（権限 > その他の権限 > Termux環境でコマンドを実行）]]></string>
+<string name="termux_perm"><![CDATA[注意: SB ManagerがTermuxにコマンドを送信できるようにするには、権限の付与が必要です\n（権限 > その他の権限 > Termux環境でコマンドを実行）]]></string>
 <string name="editor_settings">エディター設定</string>
 <string name="icon_changed">アイコンを変更しました</string>
 <string name="icon_not_found">このAPKにランチャーアイコンのリソースが見つかりません</string>
@@ -677,7 +677,7 @@
 <string name="root_install">rootでインストール</string>
 <string name="shizuku_silent_install">Shizukuでサイレントインストール</string>
 <string name="installer_source">インストーラーパッケージ（インストール元）</string>
-<string name="installer_source_self">自身（MP Manager）</string>
+<string name="installer_source_self">自身（SB Manager）</string>
 <string name="installer_source_initiator">このファイルを共有したアプリ</string>
 <string name="installer_source_play">Google Playストア（偽装、root/Shizukuが必要）</string>
 <string name="installer_source_shell">シェル（root/Shizukuが必要、HyperOS/MIUI向け）</string>
@@ -706,7 +706,7 @@
 <string name="install_backup_failed">このアプリのデータをバックアップできなかったため、アンインストールしませんでした。\n\n理由: %1$s</string>
 <string name="install_restore_failed">アプリはインストールされましたが、データの復元に失敗しました。\n\n理由: %1$s</string>
 <string name="install_enable_root_mode_title">rootモードを有効にしますか？</string>
-<string name="install_enable_root_mode_msg">このデバイスでrootアクセスが検出されましたが、MP Managerのrootモードは現在有効ではありません。アプリデータのバックアップと復元には、rootモードの有効化が必要です。今すぐrootモードを有効にして続行しますか？</string>
+<string name="install_enable_root_mode_msg">このデバイスでrootアクセスが検出されましたが、SB Managerのrootモードは現在有効ではありません。アプリデータのバックアップと復元には、rootモードの有効化が必要です。今すぐrootモードを有効にして続行しますか？</string>
 <string name="install_uninstall_note_root">「アンインストールしてインストール」では、既存のアプリを削除してからこのアプリをインストールします。データは先にコピーされ、後で復元されます。</string>
 <string name="install_uninstall_note_no_data">「アンインストールしてインストール」では、既存のアプリを削除してからこのアプリをインストールします。rootがないとデータを読み取れないため、データは失われます。</string>
 <string name="install_dont_show_again">今後表示しない</string>
@@ -817,7 +817,7 @@
 <string name="dhizuku_granted">Dhizukuの権限を許可しました</string>
 <string name="dhizuku_denied">Dhizukuの権限が拒否されました</string>
 <string name="shizuku_file_operations">Shizukuファイル操作（Android/data、obb、media）</string>
-<string name="storage_provider_label">MP Manager</string>
+<string name="storage_provider_label">SB Manager</string>
 
 <string name="storage_provider_root">rootファイルシステム</string>
 <string name="su_command">root（su）コマンド · 空欄 = 自動（su）</string>
@@ -1013,7 +1013,7 @@
 <string name="logcat_stop">停止</string>
 <string name="logcat_settings">設定</string>
 <string name="logcat_keep_running">バックグラウンドでキャプチャを継続（通知を表示）</string>
-<string name="logcat_auto_start">MP Managerを開いたときにキャプチャを開始</string>
+<string name="logcat_auto_start">SB Managerを開いたときにキャプチャを開始</string>
 <string name="logcat_add_shortcut">ホーム画面に追加</string>
 <string name="logcat_shortcut_old_android">ショートカットにはAndroid 8.0以降が必要です</string>
 <string name="logcat_shortcut_unsupported">ランチャーがショートカットを許可していません</string>
@@ -1145,7 +1145,7 @@
 <string name="rec_capturing_sub">録画アイコンをタップすると停止します</string>
 <string name="locate_failed">このファイルの場所を特定できませんでした</string>
 <string name="locate_resolving">ファイルを解決中…</string>
-<string name="shared_entry_title">MP Manager</string>
+<string name="shared_entry_title">SB Manager</string>
 <string name="shared_entry_subtitle">このファイルの処理を選択してください</string>
 <string name="shared_entry_file_icon">ファイルアイコン</string>
 <string name="shared_entry_unknown">共有ファイル</string>
@@ -1193,8 +1193,8 @@
 <string name="storage_roundtrip_done">読み書きテスト完了</string>
 <string name="storage_nothing_selected">何も選択されていません。先に「読み込む」をタップしてください</string>
 <string name="storage_enable_autoclear">自動削除サービスを有効にする</string>
-<string name="storage_autoclear_need">自動削除にはMP Manager Cache Cleanerのユーザー補助サービスが必要です。システム設定で有効にしてから、再度開始してください。</string>
-<string name="storage_autoclear_need_elevated">自動削除にはMP Manager Cache Cleanerのユーザー補助サービスが必要です。root/Shizukuが検出されたため、自動的に有効化できます。</string>
+<string name="storage_autoclear_need">自動削除にはSB Manager Cache Cleanerのユーザー補助サービスが必要です。システム設定で有効にしてから、再度開始してください。</string>
+<string name="storage_autoclear_need_elevated">自動削除にはSB Manager Cache Cleanerのユーザー補助サービスが必要です。root/Shizukuが検出されたため、自動的に有効化できます。</string>
 <string name="storage_enable_auto">自動的に有効にする</string>
 <string name="storage_open_settings">設定を開く</string>
 <string name="storage_service_enabled_again">サービスが有効になりました。もう一度自動削除をタップしてください</string>
@@ -1318,7 +1318,7 @@
 <string name="wifi_save_failed">保存に失敗しました</string>
 <string name="wifi_qr_failed">QRの生成に失敗しました</string>
 <string name="wifi_nothing_to_export">エクスポートするものがありません</string>
-<string name="wifi_exported">Download/MP Managerにエクスポートしました</string>
+<string name="wifi_exported">Download/SB Managerにエクスポートしました</string>
 <string name="wifi_export_failed">エクスポートに失敗しました</string>
 <string name="wifi_networks_n">%1$d個のネットワーク</string>
 <string name="wifi_root_needed_passwords">保存済みパスワードにはrootが必要です</string>
@@ -1464,7 +1464,7 @@
 <string name="toggle_hex_keypad">16進キーパッドの切り替え</string>
 <string name="height_15_90">高さ %%（15〜90）</string>
 <string name="toast_message">トーストメッセージ</string>
-<string name="def_msg">MP Managerからこんにちは</string>
+<string name="def_msg">SB Managerからこんにちは</string>
 <string name="duration">表示時間</string>
 <string name="position">位置</string>
 <string name="def">デフォルト</string>
@@ -1796,7 +1796,7 @@
 <string name="dex_export_jar">Jar（Javaソース）</string>
 <string name="dex_export_choose_folder">エクスポート先フォルダーを選択</string>
 <string name="dex_export_none">クラスが選択されていません</string>
-<string name="ai_warning">警告: AI生成の応答は情報提供のみを目的としており、不正確、不完全、古い、または安全でない場合があります。AI出力の確認、検証、利用はすべてご自身の責任で行ってください。法律で認められる最大限の範囲において、MP Managerの開発者は、このAI機能の使用またはその出力への依存から生じるいかなる損失、損害、結果についても責任を負いません。APIの利用にはGoogleのGemini利用規約が適用され、APIキーを通じて発生した費用はご自身の負担となります。</string>
+<string name="ai_warning">警告: AI生成の応答は情報提供のみを目的としており、不正確、不完全、古い、または安全でない場合があります。AI出力の確認、検証、利用はすべてご自身の責任で行ってください。法律で認められる最大限の範囲において、SB Managerの開発者は、このAI機能の使用またはその出力への依存から生じるいかなる損失、損害、結果についても責任を負いません。APIの利用にはGoogleのGemini利用規約が適用され、APIキーを通じて発生した費用はご自身の負担となります。</string>
 <string name="agree">同意</string>
 <string name="ai_usage_disclaimer">AI利用に関する免責事項</string>
 <string name="edpref_display">表示設定</string>
@@ -2592,7 +2592,7 @@
     <string name="native_re_decompile_note">Ghidra %1$s ネイティブ デコンパイラ · AArch64 · がこのデバイス上で実行されます。</string>
     <string name="native_re_decompile_failed">逆コンパイルに失敗しました: %1$s</string>
     <string name="re_native_download_title">ネイティブ ライブラリをダウンロードする</string>
-    <string name="re_native_download_message">フルスピードの逆アセンブリと逆コンパイルには、MP-Manager GitHub リリースから一度フェッチされる Capstone および Ghidra ネイティブ ライブラリ (~%1$s MB ダウンロード) が必要です。これらがないと、分析には組み込みの Java デコーダが使用されます。</string>
+    <string name="re_native_download_message">フルスピードの逆アセンブリと逆コンパイルには、SB-Manager GitHub リリースから一度フェッチされる Capstone および Ghidra ネイティブ ライブラリ (~%1$s MB ダウンロード) が必要です。これらがないと、分析には組み込みの Java デコーダが使用されます。</string>
     <string name="re_native_continue_without">フォールバックを続行する</string>
     <string name="re_native_download_failed">ネイティブ ライブラリのダウンロードに失敗しました。引き続き、内蔵デコーダについて説明します。ファイルを再度開いて再試行してください。</string>
     <string name="native_re_compare">他のELFと比較してみると…</string>
@@ -2775,9 +2775,9 @@
     <string name="network_s3_region">地域</string>
     <string name="network_s3_help">パススタイルの S3 エンドポイント: 起点、バケット、およびオプションのプレフィックス。ユーザー名はアクセスキー、パスワードは秘密キーです。リージョンのデフォルトは us-east-1 です。 AWS バケット リージョンを使用するか、Cloudflare R2 の場合は auto を使用します。リクエストはローカルで署名されます。秘密がデバイスから出ることはありません。</string>
     <string name="hex_diff_cancelled">比較がキャンセルされました</string>
-    <string name="app_name">MP Manager</string>
+    <string name="app_name">SB Manager</string>
     <string name="xposed_patcher_lite_title">LSPパッチ</string>
-    <string name="xposed_patcher_lite_message">Xused パッチャー エンジン (LSPatch) は、ライト ビルドにはバンドルされていません。埋め込みモジュールを含む APK にパッチを適用するには、MP Manager のフルバージョンをインストールしてください。</string>
+    <string name="xposed_patcher_lite_message">Xused パッチャー エンジン (LSPatch) は、ライト ビルドにはバンドルされていません。埋め込みモジュールを含む APK にパッチを適用するには、SB Manager のフルバージョンをインストールしてください。</string>
     <string name="arsc_applying">申請中…</string>
     <string name="arsc_text_entries">%1$d件のエントリ</string>
     <string name="arsc_updated_invalid">%1$d が更新されました、無効な %2$d</string>
@@ -3072,7 +3072,7 @@
     <string name="dhizuku_not_installed">Dhizuku アプリがインストールされていません</string>
     <string name="channel_checking">チェック中…</string>
     <string name="channel_unavailable">利用不可</string>
-    <string name="pick_file_activity_label">MP Manager</string>
+    <string name="pick_file_activity_label">SB Manager</string>
     <string name="logs_dir">ログディレクトリ</string>
     <string name="opened_with_shizuku">雫経由でオープン</string>
     <string name="dex_to_java">DEX から Java (JADX)</string>
@@ -3306,7 +3306,7 @@
     <string name="edpref_completion_on_enter_summary">Enterキーを押すと補完候補を選択して挿入します</string>
     <string name="log_inject_title">ログインジェクション</string>
     <string name="log_inject_scanning">%1$s をスキャンして注入可能なメソッドを探しています…</string>
-    <string name="log_inject_summary">%3$d DEX ファイル全体で %1$d 個の候補クラスと %2$d 個の候補メソッドが見つかりました。安全にインスツルメントできないメソッドはスキップされます。\n\n各メソッドは 2 つの定数と 1 つの呼び出しを取得します: タグ MP/ClassName、メッセージ -&gt;method(params)、選択したレベルの android.util.Log。フィールド、引数、および戻り値は、サイト名を示すプレフィックスが付いた型付きヘルパーを使用します。ヘルパー クラスは APK にバンドルされているため、結果は MP Manager に対する実行時依存性がありません。</string>
+    <string name="log_inject_summary">%3$d DEX ファイル全体で %1$d 個の候補クラスと %2$d 個の候補メソッドが見つかりました。安全にインスツルメントできないメソッドはスキップされます。\n\n各メソッドは 2 つの定数と 1 つの呼び出しを取得します: タグ MP/ClassName、メッセージ -&gt;method(params)、選択したレベルの android.util.Log。フィールド、引数、および戻り値は、サイト名を示すプレフィックスが付いた型付きヘルパーを使用します。ヘルパー クラスは APK にバンドルされているため、結果は SB Manager に対する実行時依存性がありません。</string>
     <string name="log_inject_nothing">現在のフィルターに一致するメソッドはありませんでした。ライブラリまたは合成メソッドを有効にするか、別の APK を選択してください。</string>
     <string name="log_inject_constructors">ログコンストラクター</string>
     <string name="log_inject_static_init">静的イニシャライザのログを記録する</string>
@@ -3337,7 +3337,7 @@
     <string name="task_status_running">実行中</string>
     <string name="task_status_background">バックグラウンドで実行中</string>
     <string name="auto_backup_settings">自動バックアップ設定</string>
-    <string name="auto_backup_settings_summary">MP Manager フォルダー内のすべての変更の設定を自動的に保存します</string>
+    <string name="auto_backup_settings_summary">SB Manager フォルダー内のすべての変更の設定を自動的に保存します</string>
     <string name="auto_backup_path_label">自動バックアップ ファイル: %1$s</string>
     <string name="cloud_backup_now">今すぐクラウドバックアップを更新してください</string>
     <string name="cloud_backup_now_summary">毎日の Android クラウド バックアップは自動的に行われます。タップして即時バックアップをリクエストします (ルートまたはShizukuを使用するか、システムのバックアップ設定を開きます)。</string>
@@ -4159,7 +4159,7 @@
     <string name="quick_transfer_title">クイック転送</string>
     <string name="quick_transfer_items">%1$d 個のアイテムが選択されました</string>
     <string name="quick_transfer_waiting">近くのデバイスを待っています</string>
-    <string name="quick_transfer_allow_receiving">受信デバイスでの受信を許可し、MP Manager を画面上に表示したままにするか、バックグラウンド受信を有効にします</string>
+    <string name="quick_transfer_allow_receiving">受信デバイスでの受信を許可し、SB Manager を画面上に表示したままにするか、バックグラウンド受信を有効にします</string>
     <string name="quick_transfer_same_network">両方のデバイスが同じローカル ネットワークに接続されている必要があります</string>
     <string name="quick_transfer_connect_manually">手動で接続する</string>
     <string name="quick_transfer_cancel">キャンセル</string>
@@ -4169,7 +4169,7 @@
     <string name="quick_transfer_no_files">フォルダーは送信できません。代わりにファイルを選択してください。</string>
     <string name="quick_transfer_no_peers">近くにデバイスがまだありません。手動で接続するか、LAN 転送画面を開きます。</string>
     <string name="quick_transfer_connecting">接続中…</string>
-    <string name="file_tools_more">その他の MP Manager ツール</string>
+    <string name="file_tools_more">その他の SB Manager ツール</string>
     <string name="file_tools_no_files">少なくとも 1 つのファイルを選択してください</string>
     <string name="encrypt_done_count">暗号化された %1$d ファイル</string>
     <string name="decrypt_done_count">%1$d ファイルを復号化しました</string>
@@ -4377,7 +4377,7 @@
     <string name="process_filter_all">見える</string>
     <string name="process_filter_user">ユーザー</string>
     <string name="process_filter_system">システム</string>
-    <string name="process_visibility_notice">標準モードではMP Managerのみが表示されます。 Root または Shizuku は、実行中のプロセスの完全なリストを拡張し、強制停止を有効にします。</string>
+    <string name="process_visibility_notice">標準モードではSB Managerのみが表示されます。 Root または Shizuku は、実行中のプロセスの完全なリストを拡張し、強制停止を有効にします。</string>
     <string name="process_priv_root">ルート準備完了</string>
     <string name="process_priv_shizuku">しずくレディ</string>
     <string name="process_priv_standard">標準モード</string>
@@ -4389,7 +4389,7 @@
     <string name="process_app_info_unavailable">このデバイスではアプリ情報を利用できません。</string>
     <string name="process_stopped_ok">%1$s を停止しました</string>
     <string name="process_stopped_fail">%1$s を停止できませんでした</string>
-    <string name="process_cannot_stop_self">MP Manager 自体から強制停止することはできません</string>
+    <string name="process_cannot_stop_self">SB Manager 自体から強制停止することはできません</string>
     <string name="refactor_mode_repair">生成されたリソース名を修復する</string>
     <string name="refactor_mode_obfuscate">リソース名の難読化 (元に戻すことが可能)</string>
     <string name="refactor_mode_restore">名前をmapping.txtから復元する</string>
@@ -4537,7 +4537,7 @@
     <string name="wp_import_archive">圧縮アーカイブ (ZIP) を追加</string>
     <string name="wp_import_archive_desc">ZIP コンテンツを検査し、プロジェクトを検出し、安全にプレビューします</string>
     <string name="wp_import_folder_saf">システム フォルダー ピッカー (SAF)</string>
-    <string name="wp_import_folder_local">MP Manager フォルダー ブラウザー</string>
+    <string name="wp_import_folder_local">SB Manager フォルダー ブラウザー</string>
     <string name="wp_recent_previews">最近のプレビュー</string>
     <string name="wp_library_title">Web プレビュー ライブラリ</string>
     <string name="wp_library_search_hint">名前、エントリ、またはパスでライブラリを検索</string>

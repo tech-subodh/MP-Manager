@@ -341,7 +341,7 @@ public abstract class V1SchemeSigner {
             try {
                 sourceManifest = new Manifest(new ByteArrayInputStream(sourceManifestBytes));
             } catch (IOException e) {
-                // MP Manager: APKs rebuilt from decompiled folders can carry a
+                // SB Manager: APKs rebuilt from decompiled folders can carry a
                 // truncated/stale META-INF/MANIFEST.MF. The generated manifest
                 // below is rebuilt from entry digests anyway and the source
                 // main section is only carried over, so fall back to defaults

@@ -2,7 +2,7 @@
 # =============================================================================
 # build-lspatch-artifacts.sh
 #
-# Rebuilds the LSPatch (JingMatrix fork) patcher artifacts that MP-Manager
+# Rebuilds the LSPatch (JingMatrix fork) patcher artifacts that SB-Manager
 # embeds:
 #   app/libs/lspatch-patcher.jar             - LSPatch patcher engine classes
 #   app/src/full/assets/lspatch/loader.dex   - loader DEX embedded into patched apps
@@ -72,10 +72,10 @@ cd "$BUILD_DIR/LSPatch-master"
 }
 
 # 3. Repackage the fat jar down to LSPatch-specific classes only.
-#    Excluded: gson / jcommander / commons-io (MP-Manager already bundles them),
+#    Excluded: gson / jcommander / commons-io (SB-Manager already bundles them),
 #    kotlin-stdlib (provided via the app's kotlin-stdlib pin), bouncycastle /
-#    guava / checker annotations (apkzlib deps MP-Manager already has), and
-#    com/android/apksig/** — MP-Manager vendors apksig inside the :apkkit
+#    guava / checker annotations (apkzlib deps SB-Manager already has), and
+#    com/android/apksig/** — SB-Manager vendors apksig inside the :apkkit
 #    module, so shipping it again would break the dex step with duplicates.
 #    The axml packages (com/wind/meditor, pxb/android) are excluded too —
 #    byte-identical copies are vendored in app/libs/patcher-common.jar, which

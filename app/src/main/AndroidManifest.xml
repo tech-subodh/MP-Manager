@@ -445,7 +445,7 @@
         </service>
         <service
             android:name="io.github.techsubodh.feature.system.CacheCleanerService"
-            android:label="MP Manager Cache Cleaner"
+            android:label="SB Manager Cache Cleaner"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
             android:exported="true">
             <intent-filter>

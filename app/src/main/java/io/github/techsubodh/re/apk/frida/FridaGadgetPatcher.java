@@ -99,7 +99,7 @@ import io.github.techsubodh.util.misc.AppExecutors;
  * <p>The engine bundle (25 MB, arm64 gadget) is downloaded on first use from
  * the official release and cached under filesDir/frida; gadgets for other
  * ABIs are pulled from the matching official Frida release. The bundle never
- * ships inside MP-Manager's own APK.</p>
+ * ships inside SB-Manager's own APK.</p>
  */
 public final class FridaGadgetPatcher {
 

@@ -225,10 +225,10 @@
 -keep class com.apk.axml.serializableItems.** { *; }
 
 # 11) Il2CppDumper DocumentsProvider payload: mpmanager.dump.* is compiled
-#     into MP-Manager's own dex ONLY so DocumentsProviderInjector can lift
+#     into SB-Manager's own dex ONLY so DocumentsProviderInjector can lift
 #     it out. The app's own manifest declares no provider, and no live code
 #     references it, so R8 deleted it -> "MPManagerDocumentsProvider is
-#     missing from MP-Manager's own dex" on the Il2Cpp+docs-provider path.
+#     missing from SB-Manager's own dex" on the Il2Cpp+docs-provider path.
 -keep class mpmanager.dump.** { *; }
 
 # --- JNI bridges: symbol names are derived from package + class + method ---

@@ -1,7 +1,7 @@
-# MP-Manager plugin SDK (slim)
+# SB-Manager plugin SDK (slim)
 
 Standalone Android library with the wire contracts and runtime helpers for
-out-of-process MP-Manager plugins. Zero third-party dependencies: no
+out-of-process SB-Manager plugins. Zero third-party dependencies: no
 Material, no ZXing, no ViewPager — plugins render their own framework UI.
 
 - Coordinate: `io.github.techsubodh:mpmanager-plugin-sdk:1.0.0`
@@ -40,7 +40,7 @@ sources via composite substitution only need a local Android SDK
 dependencies {
     // Published artifact (bundles contracts + helpers into the plugin APK):
     implementation 'io.github.techsubodh:mpmanager-plugin-sdk:1.0.0'
-    // ...or, inside the MP-Manager repo, the module directly:
+    // ...or, inside the SB-Manager repo, the module directly:
     // implementation project(':plugin-sdk')
 }
 ```

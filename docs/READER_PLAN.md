@@ -1,6 +1,6 @@
 # Unified Reader Plan
 
-This document describes the unified reader for MP Manager.
+This document describes the unified reader for SB Manager.
 The reader replaces the separate PDF viewer and EPUB reader screens.
 The reader uses one settings model for all supported formats.
 The reader uses one position store for all supported formats.

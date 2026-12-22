@@ -86,7 +86,7 @@ import io.github.techsubodh.util.misc.AppExecutors;
 /**
  * Logcat viewer over {@link LogcatService}, plus a lite LogFox-style
  * crashes section (Java / JNI / ANR) and stream recording. The feature
- * keeps its "Logcat" name in MP Manager; LogFox is only the engine
+ * keeps its "Logcat" name in SB Manager; LogFox is only the engine
  * reference (https://github.com/F0x1d/LogFox, GPL-3.0).
  */
 public class LogcatActivity extends BaseActivity implements LogcatReader.Listener,
@@ -893,7 +893,7 @@ public class LogcatActivity extends BaseActivity implements LogcatReader.Listene
     /** Renders one crash as text for copy/save/detail. */
     private String crashFormat(AppCrash crash) {
         StringBuilder sb = new StringBuilder();
-        sb.append("MP Manager - LogFox-style crash dump\n");
+        sb.append("SB Manager - LogFox-style crash dump\n");
         sb.append("Package: ").append(crash.packageName).append("\n");
         sb.append("Type: ").append(crash.crashType.readableName).append("\n");
         sb.append("Time: ").append(timeFormat.get().format(new Date(crash.dateAndTime))).append("\n\n");

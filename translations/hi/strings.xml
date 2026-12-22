@@ -418,7 +418,7 @@
 <string name="warning_dangerous_directory">चेतावनी: खतरनाक डायरेक्टरी</string>
 <string name="warn_delete_s">आप किसी संवेदनशील सिस्टम डायरेक्टरी की फ़ाइलें हटाने जा रहे हैं। इससे ऐप्स टूट सकते हैं या सिस्टम अस्थिर हो सकता है।\n\nक्या आप पूरी तरह निश्चित हैं?</string>
 <string name="no_apk_files_found">संग्रह में कोई APK फ़ाइल नहीं मिली</string>
-<string name="termux_perm"><![CDATA[नोट: Termux को कमांड भेजने के लिए MP Manager को अनुमति देनी होगी\n(Permissions > Additional Permissions > Run commands in Termux environment)]]></string>
+<string name="termux_perm"><![CDATA[नोट: Termux को कमांड भेजने के लिए SB Manager को अनुमति देनी होगी\n(Permissions > Additional Permissions > Run commands in Termux environment)]]></string>
 <string name="editor_settings">एडिटर सेटिंग्स</string>
 <string name="icon_changed">आइकॉन बदल गया</string>
 <string name="icon_not_found">इस APK में लॉन्चर आइकॉन रिसोर्स नहीं मिला</string>
@@ -677,7 +677,7 @@
 <string name="root_install">रूट इंस्टॉल</string>
 <string name="shizuku_silent_install">Shizuku चुपचाप इंस्टॉल</string>
 <string name="installer_source">इंस्टॉलर पैकेज (इंस्टॉल एट्रिब्यूशन)</string>
-<string name="installer_source_self">स्वयं (MP Manager)</string>
+<string name="installer_source_self">स्वयं (SB Manager)</string>
 <string name="installer_source_initiator">यह फ़ाइल साझा करने वाला ऐप</string>
 <string name="installer_source_play">Google Play Store (स्पूफ़, रूट/Shizuku चाहिए)</string>
 <string name="installer_source_shell">शेल (रूट/Shizuku चाहिए, HyperOS/MIUI के लिए)</string>
@@ -706,7 +706,7 @@
 <string name="install_backup_failed">इस ऐप का डेटा बैकअप नहीं हो सका, इसलिए ऐप अनइंस्टॉल नहीं हुआ।\n\nकारण: %1$s</string>
 <string name="install_restore_failed">ऐप इंस्टॉल हो गया, लेकिन उसका डेटा पुनर्स्थापित नहीं हो सका।\n\nकारण: %1$s</string>
 <string name="install_enable_root_mode_title">रूट मोड सक्षम करें?</string>
-<string name="install_enable_root_mode_msg">इस डिवाइस पर रूट एक्सेस मिला है, लेकिन MP Manager में रूट मोड अभी सक्षम नहीं है। ऐप डेटा बैकअप और पुनर्स्थापन के लिए रूट मोड सक्षम होना ज़रूरी है। क्या आप अभी रूट मोड सक्षम करके आगे बढ़ना चाहते हैं?</string>
+<string name="install_enable_root_mode_msg">इस डिवाइस पर रूट एक्सेस मिला है, लेकिन SB Manager में रूट मोड अभी सक्षम नहीं है। ऐप डेटा बैकअप और पुनर्स्थापन के लिए रूट मोड सक्षम होना ज़रूरी है। क्या आप अभी रूट मोड सक्षम करके आगे बढ़ना चाहते हैं?</string>
 <string name="install_uninstall_note_root">“अनइंस्टॉल करके इंस्टॉल करें” मौजूदा ऐप हटाकर यह ऐप इंस्टॉल करता है। उसका डेटा पहले कॉपी करके बाद में पुनर्स्थापित किया जाता है।</string>
 <string name="install_uninstall_note_no_data">“अनइंस्टॉल करके इंस्टॉल करें” मौजूदा ऐप हटाकर यह ऐप इंस्टॉल करता है। रूट के बिना उसका डेटा नहीं पढ़ा जा सकता, इसलिए वह खो जाएगा।</string>
 <string name="install_dont_show_again">फिर से न दिखाएँ</string>
@@ -817,7 +817,7 @@
 <string name="dhizuku_granted">Dhizuku अनुमति दी गई</string>
 <string name="dhizuku_denied">Dhizuku अनुमति अस्वीकृत</string>
 <string name="shizuku_file_operations">Shizuku फ़ाइल कार्य (Android/data, obb, media)</string>
-<string name="storage_provider_label">MP Manager</string>
+<string name="storage_provider_label">SB Manager</string>
 
 <string name="storage_provider_root">रूट फ़ाइलसिस्टम</string>
 <string name="su_command">रूट (su) कमांड · खाली = ऑटो (su)</string>
@@ -1013,7 +1013,7 @@
 <string name="logcat_stop">रोकें</string>
 <string name="logcat_settings">सेटिंग्स</string>
 <string name="logcat_keep_running">बैकग्राउंड में कैप्चर जारी रखें (सूचना दिखती है)</string>
-<string name="logcat_auto_start">MP Manager खुलने पर कैप्चर शुरू करें</string>
+<string name="logcat_auto_start">SB Manager खुलने पर कैप्चर शुरू करें</string>
 <string name="logcat_add_shortcut">होम स्क्रीन पर जोड़ें</string>
 <string name="logcat_shortcut_old_android">शॉर्टकट के लिए Android 8.0 या नया चाहिए</string>
 <string name="logcat_shortcut_unsupported">लॉन्चर शॉर्टकट की अनुमति नहीं देता</string>
@@ -1151,7 +1151,7 @@
 <string name="rec_capturing_sub">रोकने के लिए रिकॉर्डर पर टैप करें</string>
 <string name="locate_failed">यह फ़ाइल नहीं खोजी जा सकी</string>
 <string name="locate_resolving">फ़ाइल हल की जा रही है…</string>
-<string name="shared_entry_title">MP Manager</string>
+<string name="shared_entry_title">SB Manager</string>
 <string name="shared_entry_subtitle">इस फ़ाइल के साथ क्या करना है, चुनें</string>
 <string name="shared_entry_file_icon">फ़ाइल आइकॉन</string>
 <string name="shared_entry_unknown">साझा फ़ाइल</string>
@@ -1199,8 +1199,8 @@
 <string name="storage_roundtrip_done">राउंड-ट्रिप पूरा हुआ</string>
 <string name="storage_nothing_selected">कुछ चयनित नहीं, पहले लोड टैप करें</string>
 <string name="storage_enable_autoclear">ऑटो-साफ़ सेवा सक्षम करें</string>
-<string name="storage_autoclear_need">ऑटो-साफ़ के लिए MP Manager Cache Cleaner एक्सेसिबिलिटी सेवा चाहिए। सिस्टम सेटिंग्स में उसे सक्षम करके फिर शुरू करें।</string>
-<string name="storage_autoclear_need_elevated">ऑटो-साफ़ के लिए MP Manager Cache Cleaner एक्सेसिबिलिटी सेवा चाहिए। रूट/Shizuku मिला, इसे अपने आप सक्षम किया जा सकता है।</string>
+<string name="storage_autoclear_need">ऑटो-साफ़ के लिए SB Manager Cache Cleaner एक्सेसिबिलिटी सेवा चाहिए। सिस्टम सेटिंग्स में उसे सक्षम करके फिर शुरू करें।</string>
+<string name="storage_autoclear_need_elevated">ऑटो-साफ़ के लिए SB Manager Cache Cleaner एक्सेसिबिलिटी सेवा चाहिए। रूट/Shizuku मिला, इसे अपने आप सक्षम किया जा सकता है।</string>
 <string name="storage_enable_auto">अपने आप सक्षम करें</string>
 <string name="storage_open_settings">सेटिंग्स खोलें</string>
 <string name="storage_service_enabled_again">सेवा सक्षम हुई, ऑटो-साफ़ फिर टैप करें</string>
@@ -1324,7 +1324,7 @@
 <string name="wifi_save_failed">सेव विफल</string>
 <string name="wifi_qr_failed">QR विफल</string>
 <string name="wifi_nothing_to_export">निर्यात करने के लिए कुछ नहीं</string>
-<string name="wifi_exported">Download/MP Manager में निर्यात हुआ</string>
+<string name="wifi_exported">Download/SB Manager में निर्यात हुआ</string>
 <string name="wifi_export_failed">निर्यात विफल</string>
 <string name="wifi_networks_n">%1$d नेटवर्क</string>
 <string name="wifi_root_needed_passwords">सेव किए पासवर्ड के लिए रूट चाहिए</string>
@@ -1470,7 +1470,7 @@
 <string name="toggle_hex_keypad">हेक्स कीपैड टॉगल करें</string>
 <string name="height_15_90">ऊँचाई %% (15–90)</string>
 <string name="toast_message">टोस्ट संदेश</string>
-<string name="def_msg">MP Manager की ओर से नमस्ते</string>
+<string name="def_msg">SB Manager की ओर से नमस्ते</string>
 <string name="duration">अवधि</string>
 <string name="position">स्थिति</string>
 <string name="def">डिफ़ॉल्ट</string>
@@ -1802,7 +1802,7 @@
 <string name="dex_export_jar">Jar (Java सोर्स)</string>
 <string name="dex_export_choose_folder">निर्यात फ़ोल्डर चुनें</string>
 <string name="dex_export_none">कोई क्लास नहीं चुनी गई</string>
-<string name="ai_warning">चेतावनी: AI-जनित उत्तर केवल सूचना उद्देश्यों के लिए दिए जाते हैं और अशुद्ध, अधूरे, पुराने या असुरक्षित हो सकते हैं। किसी भी AI आउटपुट की समीक्षा, सत्यापन और उपयोग की ज़िम्मेदारी पूरी तरह आपकी है। कानून द्वारा अनुमत अधिकतम सीमा तक, MP Manager के डेवलपर इस AI सुविधा के उपयोग या उसके आउटपुट पर भरोसे से होने वाले किसी भी नुकसान, क्षति या परिणाम के लिए ज़िम्मेदार नहीं हैं। API उपयोग Google की Gemini सेवा शर्तों के अधीन है, और आपकी API कुंजी से होने वाले किसी भी खर्च के लिए आप ज़िम्मेदार हैं।</string>
+<string name="ai_warning">चेतावनी: AI-जनित उत्तर केवल सूचना उद्देश्यों के लिए दिए जाते हैं और अशुद्ध, अधूरे, पुराने या असुरक्षित हो सकते हैं। किसी भी AI आउटपुट की समीक्षा, सत्यापन और उपयोग की ज़िम्मेदारी पूरी तरह आपकी है। कानून द्वारा अनुमत अधिकतम सीमा तक, SB Manager के डेवलपर इस AI सुविधा के उपयोग या उसके आउटपुट पर भरोसे से होने वाले किसी भी नुकसान, क्षति या परिणाम के लिए ज़िम्मेदार नहीं हैं। API उपयोग Google की Gemini सेवा शर्तों के अधीन है, और आपकी API कुंजी से होने वाले किसी भी खर्च के लिए आप ज़िम्मेदार हैं।</string>
 <string name="agree">सहमत हूँ</string>
 <string name="ai_usage_disclaimer">AI उपयोग अस्वीकरण</string>
 <string name="edpref_display">डिस्प्ले सेटिंग्स</string>
@@ -2787,9 +2787,9 @@
     <string name="network_s3_region">क्षेत्र</string>
     <string name="network_s3_help">पथ-शैली S3 समापन बिंदु: मूल, बकेट और वैकल्पिक उपसर्ग। उपयोगकर्ता नाम पहुंच कुंजी है और पासवर्ड गुप्त कुंजी है। क्षेत्र हमारे लिए डिफ़ॉल्ट है-पूर्व-1; Cloudflare R2 के लिए अपने AWS बकेट क्षेत्र या ऑटो का उपयोग करें। अनुरोधों पर स्थानीय स्तर पर हस्ताक्षर किए जाते हैं; रहस्य उपकरण को कभी नहीं छोड़ता।</string>
     <string name="hex_diff_cancelled">तुलना रद्द कर दी गई</string>
-    <string name="app_name">MP Manager</string>
+    <string name="app_name">SB Manager</string>
     <string name="xposed_patcher_lite_title">एलस्पैच</string>
-    <string name="xposed_patcher_lite_message">एक्सपोज़ड पैचर इंजन (एलएसपैच) को लाइट बिल्ड में बंडल नहीं किया गया है। एम्बेडेड मॉड्यूल के साथ एपीके को पैच करने के लिए MP Manager का पूर्ण संस्करण स्थापित करें।</string>
+    <string name="xposed_patcher_lite_message">एक्सपोज़ड पैचर इंजन (एलएसपैच) को लाइट बिल्ड में बंडल नहीं किया गया है। एम्बेडेड मॉड्यूल के साथ एपीके को पैच करने के लिए SB Manager का पूर्ण संस्करण स्थापित करें।</string>
     <string name="arsc_applying">लागू किया जा रहा है...</string>
     <string name="arsc_text_entries">%1$d प्रविष्टियाँ</string>
     <string name="arsc_updated_invalid">अपडेट किया गया %1$d, अमान्य %2$d</string>
@@ -3084,7 +3084,7 @@
     <string name="dhizuku_not_installed">ढिज़ुकु ऐप इंस्टॉल नहीं है</string>
     <string name="channel_checking">जाँच हो रही है...</string>
     <string name="channel_unavailable">अनुपलब्ध</string>
-    <string name="pick_file_activity_label">MP Manager</string>
+    <string name="pick_file_activity_label">SB Manager</string>
     <string name="logs_dir">लॉग निर्देशिका</string>
     <string name="opened_with_shizuku">शिज़ुकु के माध्यम से खोला गया</string>
     <string name="dex_to_java">DEX से जावा (JADX)</string>
@@ -3318,7 +3318,7 @@
     <string name="edpref_completion_on_enter_summary">एंटर कुंजी दबाते समय पूर्ण उम्मीदवार का चयन करें और डालें</string>
     <string name="log_inject_title">लॉग इंजेक्शन</string>
     <string name="log_inject_scanning">इंजेक्टेबल तरीकों के लिए %1$s को स्कैन किया जा रहा है...</string>
-    <string name="log_inject_summary">%3$d DEX फ़ाइलों में %1$d उम्मीदवार वर्ग और %2$d उम्मीदवार विधियाँ मिलीं। जिन विधियों को सुरक्षित रूप से यंत्रीकृत नहीं किया जा सकता उन्हें छोड़ दिया जाता है।\n\nप्रत्येक विधि को दो स्थिरांक और एक कॉल मिलती है: टैग MP/ClassName, संदेश -&gt;विधि(पैराम्स), फिर चयनित स्तर पर android.util.Log। फ़ील्ड, तर्क और रिटर्न मान एक उपसर्ग के साथ टाइप किए गए सहायकों का उपयोग करते हैं जो साइट का नाम देते हैं। सहायक वर्ग को एपीके में बंडल किया गया है, इसलिए परिणाम की MP Manager पर कोई रनटाइम निर्भरता नहीं है।</string>
+    <string name="log_inject_summary">%3$d DEX फ़ाइलों में %1$d उम्मीदवार वर्ग और %2$d उम्मीदवार विधियाँ मिलीं। जिन विधियों को सुरक्षित रूप से यंत्रीकृत नहीं किया जा सकता उन्हें छोड़ दिया जाता है।\n\nप्रत्येक विधि को दो स्थिरांक और एक कॉल मिलती है: टैग MP/ClassName, संदेश -&gt;विधि(पैराम्स), फिर चयनित स्तर पर android.util.Log। फ़ील्ड, तर्क और रिटर्न मान एक उपसर्ग के साथ टाइप किए गए सहायकों का उपयोग करते हैं जो साइट का नाम देते हैं। सहायक वर्ग को एपीके में बंडल किया गया है, इसलिए परिणाम की SB Manager पर कोई रनटाइम निर्भरता नहीं है।</string>
     <string name="log_inject_nothing">कोई भी विधि वर्तमान फ़िल्टर से मेल नहीं खाती। लाइब्रेरी या सिंथेटिक तरीके सक्षम करें, या कोई अन्य एपीके चुनें।</string>
     <string name="log_inject_constructors">लॉग कंस्ट्रक्टर</string>
     <string name="log_inject_static_init">स्थैतिक आरंभकर्ताओं को लॉग करें</string>
@@ -3349,7 +3349,7 @@
     <string name="task_status_running">चल रहा है</string>
     <string name="task_status_background">पृष्ठभूमि में चल रहा है</string>
     <string name="auto_backup_settings">ऑटो-बैकअप प्राथमिकताएँ</string>
-    <string name="auto_backup_settings_summary">MP Manager फ़ोल्डर के अंदर प्रत्येक परिवर्तन पर प्राथमिकताएँ स्वचालित रूप से सहेजें</string>
+    <string name="auto_backup_settings_summary">SB Manager फ़ोल्डर के अंदर प्रत्येक परिवर्तन पर प्राथमिकताएँ स्वचालित रूप से सहेजें</string>
     <string name="auto_backup_path_label">ऑटो-बैकअप फ़ाइल: %1$s</string>
     <string name="cloud_backup_now">अभी क्लाउड बैकअप अपडेट करें</string>
     <string name="cloud_backup_now_summary">दैनिक एंड्रॉइड क्लाउड बैकअप स्वचालित रहता है। तत्काल बैकअप का अनुरोध करने के लिए टैप करें (रूट या शिज़ुकु का उपयोग करता है, या सिस्टम बैकअप सेटिंग्स खोलता है)।</string>
@@ -4171,7 +4171,7 @@
     <string name="quick_transfer_title">त्वरित स्थानांतरण</string>
     <string name="quick_transfer_items">%1$d आइटम चयनित</string>
     <string name="quick_transfer_waiting">आस-पास के उपकरणों की प्रतीक्षा की जा रही है</string>
-    <string name="quick_transfer_allow_receiving">प्राप्तकर्ता डिवाइस पर प्राप्त करने की अनुमति दें और MP Manager को स्क्रीन पर रखें या पृष्ठभूमि प्राप्त करने को सक्षम करें</string>
+    <string name="quick_transfer_allow_receiving">प्राप्तकर्ता डिवाइस पर प्राप्त करने की अनुमति दें और SB Manager को स्क्रीन पर रखें या पृष्ठभूमि प्राप्त करने को सक्षम करें</string>
     <string name="quick_transfer_same_network">दोनों डिवाइस एक ही स्थानीय नेटवर्क से जुड़े होने चाहिए</string>
     <string name="quick_transfer_connect_manually">मैन्युअल रूप से कनेक्ट करें</string>
     <string name="quick_transfer_cancel">रद्द करना</string>
@@ -4181,7 +4181,7 @@
     <string name="quick_transfer_no_files">फ़ोल्डर नहीं भेजे जा सकते. इसके बजाय फ़ाइलें चुनें.</string>
     <string name="quick_transfer_no_peers">अभी तक आस-पास कोई उपकरण नहीं है. मैन्युअल रूप से कनेक्ट का उपयोग करें या LAN ट्रांसफ़र स्क्रीन खोलें।</string>
     <string name="quick_transfer_connecting">कनेक्ट हो रहा है...</string>
-    <string name="file_tools_more">अधिक MP Manager उपकरण</string>
+    <string name="file_tools_more">अधिक SB Manager उपकरण</string>
     <string name="file_tools_no_files">कम से कम एक फ़ाइल चुनें</string>
     <string name="encrypt_done_count">एन्क्रिप्टेड %1$d फ़ाइल(फ़ाइलें)</string>
     <string name="decrypt_done_count">डिक्रिप्ट की गई %1$d फ़ाइल(फ़ाइलें)</string>
@@ -4389,7 +4389,7 @@
     <string name="process_filter_all">दृश्यमान</string>
     <string name="process_filter_user">यूज़र</string>
     <string name="process_filter_system">सिस्टम</string>
-    <string name="process_visibility_notice">मानक मोड केवल MP Manager दिखाता है। रूट या शिज़ुकु पूरी चल रही प्रक्रिया सूची का विस्तार करता है और फ़ोर्स-स्टॉप को सक्षम बनाता है।</string>
+    <string name="process_visibility_notice">मानक मोड केवल SB Manager दिखाता है। रूट या शिज़ुकु पूरी चल रही प्रक्रिया सूची का विस्तार करता है और फ़ोर्स-स्टॉप को सक्षम बनाता है।</string>
     <string name="process_priv_root">जड़ तैयार</string>
     <string name="process_priv_shizuku">शिज़ुकु तैयार</string>
     <string name="process_priv_standard">मानक मोड</string>
@@ -4401,7 +4401,7 @@
     <string name="process_app_info_unavailable">इस डिवाइस पर ऐप की जानकारी उपलब्ध नहीं है.</string>
     <string name="process_stopped_ok">%1$s को रोका गया</string>
     <string name="process_stopped_fail">%1$s को रोकने में विफल</string>
-    <string name="process_cannot_stop_self">MP Manager को अपने आप से बलपूर्वक नहीं रोक सकता</string>
+    <string name="process_cannot_stop_self">SB Manager को अपने आप से बलपूर्वक नहीं रोक सकता</string>
     <string name="refactor_mode_repair">उत्पन्न संसाधन नामों की मरम्मत करें</string>
     <string name="refactor_mode_obfuscate">अस्पष्ट संसाधन नाम (प्रतिवर्ती)</string>
     <string name="refactor_mode_restore">Mapping.txt से नाम पुनर्स्थापित करें</string>
@@ -4549,7 +4549,7 @@
     <string name="wp_import_archive">संपीड़ित पुरालेख जोड़ें (ज़िप)</string>
     <string name="wp_import_archive_desc">ज़िप सामग्री का निरीक्षण करें, परियोजनाओं का पता लगाएं और सुरक्षित रूप से पूर्वावलोकन करें</string>
     <string name="wp_import_folder_saf">सिस्टम फ़ोल्डर पिकर (SAF)</string>
-    <string name="wp_import_folder_local">MP Manager फ़ोल्डर ब्राउज़र</string>
+    <string name="wp_import_folder_local">SB Manager फ़ोल्डर ब्राउज़र</string>
     <string name="wp_recent_previews">हाल के पूर्वावलोकन</string>
     <string name="wp_library_title">वेब पूर्वावलोकन लाइब्रेरी</string>
     <string name="wp_library_search_hint">नाम, प्रविष्टि या पथ के आधार पर लाइब्रेरी खोजें</string>

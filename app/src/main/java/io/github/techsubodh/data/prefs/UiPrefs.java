@@ -195,9 +195,9 @@ public final class UiPrefs {
         return def;
     }
 
-    /** Default working directory base ("MP Manager" on the sdcard). */
+    /** Default working directory base ("SB Manager" on the sdcard). */
     public static String defaultAppDir() {
-        return new File(Environment.getExternalStorageDirectory(), "MP Manager").getPath();
+        return new File(Environment.getExternalStorageDirectory(), "SB Manager").getPath();
     }
 
     /** Default APK extract directory (inside app files directory or sdcard). */

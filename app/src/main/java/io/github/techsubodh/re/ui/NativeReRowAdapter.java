@@ -183,7 +183,7 @@ public final class NativeReRowAdapter extends RecyclerView.Adapter<NativeReRowAd
         android.content.ClipboardManager cm = (android.content.ClipboardManager)
                 context.getSystemService(Context.CLIPBOARD_SERVICE);
         if (cm != null) {
-            cm.setPrimaryClip(android.content.ClipData.newPlainText("MP Manager", text));
+            cm.setPrimaryClip(android.content.ClipData.newPlainText("SB Manager", text));
             feedback(R.string.copied);
         }
     }

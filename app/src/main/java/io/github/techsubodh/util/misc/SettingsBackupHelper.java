@@ -29,7 +29,7 @@ import java.util.Set;
 import io.github.techsubodh.data.prefs.BottomBarShortcuts;
 
 /**
- * Full-fidelity JSON export & import for all user preferences across MP-Manager,
+ * Full-fidelity JSON export & import for all user preferences across SB-Manager,
  * discovering settings SharedPreferences files dynamically while filtering out
  * transient Android/library/cache files and ensuring clean key restoration.
  */

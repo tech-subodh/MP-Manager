@@ -30,7 +30,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /**
- * Adds MP-Manager's {@link mpmanager.dump.MPManagerDocumentsProvider} to an
+ * Adds SB-Manager's {@link mpmanager.dump.MPManagerDocumentsProvider} to an
  * APK so its private data can be browsed through the Storage Access Framework
  * without root — the same idea as LSPatch's "inject documents provider"
  * option.
@@ -40,7 +40,7 @@ import java.util.zip.ZipFile;
  * <ol>
  *   <li>the provider class must exist in the target's code. Rather than
  *   shipping a prebuilt dex that silently drifts from the source, the class
- *   definition is lifted straight out of MP-Manager's own installed APK and
+ *   definition is lifted straight out of SB-Manager's own installed APK and
  *   written into a brand new {@code classesN.dex};</li>
  *   <li>the {@code <provider>} must be declared in the binary manifest, with
  *   the {@code DOCUMENTS_PROVIDER} action so the system picker lists it,
@@ -52,7 +52,7 @@ import java.util.zip.ZipFile;
  */
 public final class DocumentsProviderInjector {
 
-    /** Class carried by MP-Manager and copied into the patched APK. */
+    /** Class carried by SB-Manager and copied into the patched APK. */
     public static final String PROVIDER_CLASS = "mpmanager.dump.MPManagerDocumentsProvider";
     private static final String PROVIDER_DESCRIPTOR = "Lmpmanager/dump/MPManagerDocumentsProvider;";
     /** Every class of this package is copied, nested ones included. */
@@ -112,7 +112,7 @@ public final class DocumentsProviderInjector {
      */
     public static File buildProviderDex(Context context, File workDir) throws IOException {
         String self = context.getApplicationInfo().sourceDir;
-        if (self == null) throw new IOException("Cannot locate MP-Manager's own APK");
+        if (self == null) throw new IOException("Cannot locate SB-Manager's own APK");
         return buildProviderDex(new File(self), workDir);
     }
 
@@ -147,7 +147,7 @@ public final class DocumentsProviderInjector {
             if (PROVIDER_DESCRIPTOR.equals(classDef.getType())) hasOuter = true;
         }
         if (!hasOuter) {
-            throw new IOException(PROVIDER_CLASS + " is missing from MP-Manager's own dex");
+            throw new IOException(PROVIDER_CLASS + " is missing from SB-Manager's own dex");
         }
         return found;
     }

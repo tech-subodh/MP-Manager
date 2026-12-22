@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">MP Manager</string>
+    <string name="app_name" translatable="false">SB Manager</string>
     <string name="success_saved">Dosya şuraya başarıyla kaydedildi: %s</string>
     <string name="enable_logs">Günlükleri kaydet</string>
     <string name="sign_apk_after_merge">Birleştirmeden sonra APK\'yı imzala</string>
@@ -423,7 +423,7 @@
     <string name="warning_dangerous_directory">Uyarı: Tehlikeli Dizin</string>
     <string name="warn_delete_s">Hassas bir sistem dizinindeki dosyaları silmek üzeresiniz. Bu işlem uygulamaları bozabilir veya sistem kararsızlığına neden olabilir.\n\nKesinlikle emin misiniz?</string>
     <string name="no_apk_files_found">Arşivde APK dosyası bulunamadı</string>
-    <string name="termux_perm"><![CDATA[Not: MP Manager\'ın Termux\'a komut gönderebilmesi için izin vermeniz gerekir\n(İzinler > Ek İzinler > Termux ortamında komut çalıştır)]]></string>
+    <string name="termux_perm"><![CDATA[Not: SB Manager\'ın Termux\'a komut gönderebilmesi için izin vermeniz gerekir\n(İzinler > Ek İzinler > Termux ortamında komut çalıştır)]]></string>
     <string name="editor_settings">Düzenleyici Ayarları</string>
     <string name="icon_changed">Simge değiştirildi</string>
     <string name="icon_not_found">Bu APK\'da başlatıcı simgesi kaynağı bulunamadı</string>
@@ -702,7 +702,7 @@ Layout Inspector
     <string name="root_install">Root ile yükle</string>
     <string name="shizuku_silent_install">Shizuku sessiz yükleme</string>
     <string name="installer_source">Yükleyici paketi (yükleme ilişkilendirmesi)</string>
-    <string name="installer_source_self">Kendi (MP Manager)</string>
+    <string name="installer_source_self">Kendi (SB Manager)</string>
     <string name="installer_source_initiator">Bu dosyayı paylaşan uygulama</string>
     <string name="installer_source_play">Google Play Store (taklit, root/Shizuku gerektirir)</string>
     <string name="installer_source_shell">Kabuk (root/Shizuku gerektirir, HyperOS/MIUI için)</string>
@@ -731,7 +731,7 @@ Layout Inspector
     <string name="install_backup_failed">Bu uygulamanın verileri yedeklenemediği için kaldırılmadı.\n\nNeden: %1$s</string>
     <string name="install_restore_failed">Uygulama yüklendi ancak verileri geri yüklenemedi.\n\nNeden: %1$s</string>
     <string name="install_enable_root_mode_title">Root Modu Etkinleştirilsin mi?</string>
-    <string name="install_enable_root_mode_msg">Bu cihazda root erişimi algılandı ancak Root Modu şu anda MP Manager\'da etkin değil. Uygulama verilerini yedeklemek ve geri yüklemek için Root Modunun etkinleştirilmesi gerekir. Root Modunu şimdi etkinleştirip devam etmek istiyor musunuz?</string>
+    <string name="install_enable_root_mode_msg">Bu cihazda root erişimi algılandı ancak Root Modu şu anda SB Manager\'da etkin değil. Uygulama verilerini yedeklemek ve geri yüklemek için Root Modunun etkinleştirilmesi gerekir. Root Modunu şimdi etkinleştirip devam etmek istiyor musunuz?</string>
     <string name="install_uninstall_note_root">“Kaldır ve yükle” mevcut uygulamayı kaldırır ve bunu yükler. Verileri önce kopyalanır ve ardından geri yüklenir.</string>
     <string name="install_uninstall_note_no_data">“Kaldır ve yükle” mevcut uygulamayı kaldırır ve bunu yükler. Verileri root olmadan okunamaz, bu nedenle kaybolacaktır.</string>
     <string name="install_dont_show_again">Tekrar gösterme</string>
@@ -834,7 +834,7 @@ Layout Inspector
     <string name="shizuku_ready">Shizuku bağlandı</string>
     <string name="grant_shizuku">Shizuku izni ver</string>
     <string name="shizuku_file_operations">Shizuku dosya işlemleri (Android/data, obb, media)</string>
-    <string name="storage_provider_label">MP Manager</string>
+    <string name="storage_provider_label">SB Manager</string>
     
     <string name="storage_provider_root">Root dosya sistemi</string>
     <string name="su_command">Root (su) komutu · boş = otomatik (su)</string>
@@ -1032,7 +1032,7 @@ Layout Inspector
     <string name="logcat_stop">Durdur</string>
     <string name="logcat_settings">Ayarlar</string>
     <string name="logcat_keep_running">Arka planda yakalamaya devam et (bildirim gösterilir)</string>
-    <string name="logcat_auto_start">MP Manager açıldığında yakalamaya başla</string>
+    <string name="logcat_auto_start">SB Manager açıldığında yakalamaya başla</string>
     <string name="logcat_add_shortcut">Ana ekrana ekle</string>
     <string name="logcat_shortcut_old_android">Kısayollar için Android 8.0 veya üzeri gerekir</string>
     <string name="logcat_shortcut_unsupported">Başlatıcı kısayollara izin vermiyor</string>
@@ -1170,7 +1170,7 @@ Dizeler yapılandırdığınız harici hizmete gönderilir.</string>
     <string name="rec_capturing_sub">Durdurmak için kaydediciye dokunun</string>
     <string name="locate_failed">Bu dosyanın konumu bulunamadı</string>
     <string name="locate_resolving">Dosya çözümleniyor…</string>
-    <string name="shared_entry_title">MP Manager</string>
+    <string name="shared_entry_title">SB Manager</string>
     <string name="shared_entry_subtitle">Bu dosyayla ne yapılacağını seçin</string>
     <string name="shared_entry_file_icon">Dosya simgesi</string>
     <string name="shared_entry_unknown">Paylaşılan dosya</string>
@@ -1218,8 +1218,8 @@ Dizeler yapılandırdığınız harici hizmete gönderilir.</string>
     <string name="storage_roundtrip_done">Döngü tamamlandı</string>
     <string name="storage_nothing_selected">Hiçbir şey seçilmedi, önce Yükle\'ye dokunun</string>
     <string name="storage_enable_autoclear">Otomatik temizleme hizmetini etkinleştir</string>
-    <string name="storage_autoclear_need">Otomatik temizleme için MP Manager Önbellek Temizleyici erişilebilirlik hizmeti gerekir. Sistem ayarlarından etkinleştirip tekrar başlatın.</string>
-    <string name="storage_autoclear_need_elevated">Otomatik temizleme için MP Manager Önbellek Temizleyici erişilebilirlik hizmeti gerekir. Root/Shizuku bulundu, otomatik olarak etkinleştirilebilir.</string>
+    <string name="storage_autoclear_need">Otomatik temizleme için SB Manager Önbellek Temizleyici erişilebilirlik hizmeti gerekir. Sistem ayarlarından etkinleştirip tekrar başlatın.</string>
+    <string name="storage_autoclear_need_elevated">Otomatik temizleme için SB Manager Önbellek Temizleyici erişilebilirlik hizmeti gerekir. Root/Shizuku bulundu, otomatik olarak etkinleştirilebilir.</string>
     <string name="storage_enable_auto">Otomatik etkinleştir</string>
     <string name="storage_open_settings">Ayarları aç</string>
     <string name="storage_service_enabled_again">Hizmet etkinleştirildi, otomatik temizlemeye tekrar dokunun</string>
@@ -1344,7 +1344,7 @@ Dizeler yapılandırdığınız harici hizmete gönderilir.</string>
     <string name="wifi_save_failed">Kaydetme başarısız</string>
     <string name="wifi_qr_failed">QR başarısız</string>
     <string name="wifi_nothing_to_export">Dışa aktarılacak bir şey yok</string>
-    <string name="wifi_exported">Download/MP Manager klasörüne dışa aktarıldı</string>
+    <string name="wifi_exported">Download/SB Manager klasörüne dışa aktarıldı</string>
     <string name="wifi_export_failed">Dışa aktarma başarısız</string>
     <string name="wifi_networks_n">%1$d ağ</string>
     <string name="wifi_root_needed_passwords">Kayıtlı parolalar için root gerekir</string>
@@ -1491,7 +1491,7 @@ Dizeler yapılandırdığınız harici hizmete gönderilir.</string>
     <string name="toggle_hex_keypad">Hex tuş takımını aç/kapat</string>
     <string name="height_15_90">Yükseklik %% (15–90)</string>
     <string name="toast_message">Toast mesajı</string>
-    <string name="def_msg">MP Manager\'dan Merhaba</string>
+    <string name="def_msg">SB Manager\'dan Merhaba</string>
     <string name="duration">Süre</string>
     <string name="position">Konum</string>
     <string name="def">Varsayılan</string>
@@ -1819,7 +1819,7 @@ Dizeler yapılandırdığınız harici hizmete gönderilir.</string>
     <string name="dex_export_jar">Jar (Java kaynakları)</string>
     <string name="dex_export_choose_folder">Dışa aktarma klasörünü seç</string>
     <string name="dex_export_none">Sınıf seçilmedi</string>
-    <string name="ai_warning">Uyarı: Yapay zeka tarafından oluşturulan yanıtlar yalnızca bilgilendirme amaçlıdır ve hatalı, eksik, güncel olmayan veya güvensiz olabilir. Herhangi bir yapay zeka çıktısını incelemekten, doğrulamaktan ve kullanmaktan yalnızca siz sorumlusunuz. Yasaların izin verdiği en geniş ölçüde, MP Manager geliştiricisi bu yapay zeka özelliğinin kullanımından veya çıktısına güvenilmesinden kaynaklanan hiçbir kayıp, hasar veya sonuçtan sorumlu değildir. API kullanımı Google Gemini hizmet şartlarına tabidir ve API anahtarınız aracılığıyla oluşan tüm ücretlerden siz sorumlusunuz.</string>
+    <string name="ai_warning">Uyarı: Yapay zeka tarafından oluşturulan yanıtlar yalnızca bilgilendirme amaçlıdır ve hatalı, eksik, güncel olmayan veya güvensiz olabilir. Herhangi bir yapay zeka çıktısını incelemekten, doğrulamaktan ve kullanmaktan yalnızca siz sorumlusunuz. Yasaların izin verdiği en geniş ölçüde, SB Manager geliştiricisi bu yapay zeka özelliğinin kullanımından veya çıktısına güvenilmesinden kaynaklanan hiçbir kayıp, hasar veya sonuçtan sorumlu değildir. API kullanımı Google Gemini hizmet şartlarına tabidir ve API anahtarınız aracılığıyla oluşan tüm ücretlerden siz sorumlusunuz.</string>
     <string name="agree">Kabul et</string>
     <string name="ai_usage_disclaimer">Yapay Zeka Kullanım Sorumluluk Reddi</string>
     <string name="edpref_display">Görünüm Ayarları</string>
@@ -2675,7 +2675,7 @@ Saplama uygulaması dökümde bulunan gerçek uygulamayla değiştirilir ve ekle
     <string name="native_re_decompile_note">Ghidra %1$s yerel kod çözücü · AArch64 · bu cihazda çalışıyor.</string>
     <string name="native_re_decompile_failed">Derleme başarısız oldu: %1$s</string>
     <string name="re_native_download_title">Yerel kütüphaneleri indirin</string>
-    <string name="re_native_download_message">Tam hızlı sökme ve kaynak koda dönüştürme işlemleri, MP-Manager GitHub sürümünden bir kez getirilen Capstone ve Ghidra yerel kitaplıklarına (~%1$s MB indirme) ihtiyaç duyar. Bunlar olmadan analiz yerleşik Java kod çözücülerini kullanır.</string>
+    <string name="re_native_download_message">Tam hızlı sökme ve kaynak koda dönüştürme işlemleri, SB-Manager GitHub sürümünden bir kez getirilen Capstone ve Ghidra yerel kitaplıklarına (~%1$s MB indirme) ihtiyaç duyar. Bunlar olmadan analiz yerleşik Java kod çözücülerini kullanır.</string>
     <string name="re_native_continue_without">Geri dönüşe devam et</string>
     <string name="re_native_download_failed">Yerel kitaplığın indirilmesi başarısız oldu. Yerleşik kod çözücülerle devam edersek; Tekrar denemek için dosyayı yeniden açın.</string>
     <string name="native_re_compare">Başka bir ELF ile karşılaştırın…</string>
@@ -2859,7 +2859,7 @@ Saplama uygulaması dökümde bulunan gerçek uygulamayla değiştirilir ve ekle
     <string name="network_s3_help">Yol stili S3 uç noktası: kaynak, paket ve isteğe bağlı önek. Kullanıcı adı erişim anahtarı, şifre ise gizli anahtardır. Bölge varsayılan olarak us-east-1\'e ayarlıdır; AWS klasör bölgenizi veya Cloudflare R2 için otomatik\'i kullanın. İstekler yerel olarak imzalanır; sır asla cihazdan ayrılmaz.</string>
     <string name="hex_diff_cancelled">Karşılaştırma iptal edildi</string>
     <string name="xposed_patcher_lite_title">İmza öldürücü ve Xposed</string>
-    <string name="xposed_patcher_lite_message">Xposed yamalı motor (LSPatch), lite yapısında paketlenmemiştir. APK\'lara gömülü modüller eklemek için MP Manager\'nin tam sürümünü yükleyin.</string>
+    <string name="xposed_patcher_lite_message">Xposed yamalı motor (LSPatch), lite yapısında paketlenmemiştir. APK\'lara gömülü modüller eklemek için SB Manager\'nin tam sürümünü yükleyin.</string>
     <string name="arsc_applying">Başvuruluyor…</string>
     <string name="arsc_text_entries">%1$d girdi</string>
     <string name="arsc_updated_invalid">%1$d güncellendi, %2$d geçersiz</string>
@@ -3153,7 +3153,7 @@ Saplama uygulaması dökümde bulunan gerçek uygulamayla değiştirilir ve ekle
     <string name="dhizuku_not_installed">Dhizuku uygulaması yüklü değil</string>
     <string name="channel_checking">Kontrol ediliyor…</string>
     <string name="channel_unavailable">Kullanılamıyor</string>
-    <string name="pick_file_activity_label">MP Manager</string>
+    <string name="pick_file_activity_label">SB Manager</string>
     <string name="logs_dir">Günlük dizini</string>
     <string name="opened_with_shizuku">Shizuku aracılığıyla açıldı</string>
     <string name="dex_to_java">DEX\'ten Java\'ya (JADX)</string>
@@ -3386,7 +3386,7 @@ Saplama uygulaması dökümde bulunan gerçek uygulamayla değiştirilir ve ekle
     <string name="edpref_completion_on_enter_summary">Enter tuşuna basarken tamamlama adayını seçin ve ekleyin</string>
     <string name="log_inject_title">Günlük enjeksiyonu</string>
     <string name="log_inject_scanning">%1$s enjekte edilebilir yöntemler için taranıyor…</string>
-    <string name="log_inject_summary">%3$d DEX dosyasında %1$d aday sınıf ve %2$d aday yöntem bulundu. Güvenli bir şekilde izlenemeyen yöntemler atlanır.\n\nHer yöntem iki sabit ve bir çağrı alır: tag MP/ClassName, message -&gt;method(params), ardından seçilen düzeyde android.util.Log. Alan, bağımsız değişken ve dönüş değerleri, siteyi adlandıran bir önekle birlikte yazılan yardımcıları kullanır. Yardımcı sınıf APK\'ya dahil edilmiştir, dolayısıyla sonucun MP Manager\'ye çalışma zamanı bağımlılığı yoktur.</string>
+    <string name="log_inject_summary">%3$d DEX dosyasında %1$d aday sınıf ve %2$d aday yöntem bulundu. Güvenli bir şekilde izlenemeyen yöntemler atlanır.\n\nHer yöntem iki sabit ve bir çağrı alır: tag MP/ClassName, message -&gt;method(params), ardından seçilen düzeyde android.util.Log. Alan, bağımsız değişken ve dönüş değerleri, siteyi adlandıran bir önekle birlikte yazılan yardımcıları kullanır. Yardımcı sınıf APK\'ya dahil edilmiştir, dolayısıyla sonucun SB Manager\'ye çalışma zamanı bağımlılığı yoktur.</string>
     <string name="log_inject_nothing">Geçerli filtrelerle eşleşen yöntem yok. Kitaplığı veya sentetik yöntemleri etkinleştirin veya başka bir APK seçin.</string>
     <string name="log_inject_constructors">Günlük oluşturucular</string>
     <string name="log_inject_static_init">Statik başlatıcıları günlüğe kaydet</string>
@@ -3417,7 +3417,7 @@ Saplama uygulaması dökümde bulunan gerçek uygulamayla değiştirilir ve ekle
     <string name="task_status_running">Çalışıyor</string>
     <string name="task_status_background">Arka planda çalışıyor</string>
     <string name="auto_backup_settings">Otomatik yedekleme tercihleri</string>
-    <string name="auto_backup_settings_summary">MP Manager klasöründeki her değişiklikte tercihleri ​​otomatik olarak kaydedin</string>
+    <string name="auto_backup_settings_summary">SB Manager klasöründeki her değişiklikte tercihleri ​​otomatik olarak kaydedin</string>
     <string name="auto_backup_path_label">Otomatik yedekleme dosyası: %1$s</string>
     <string name="cloud_backup_now">Bulut yedeklemeyi şimdi güncelleyin</string>
     <string name="cloud_backup_now_summary">Günlük Android bulut yedeklemesi otomatik kalır. Anında yedekleme istemek için dokunun (Root veya Shizuku kullanır veya sistem Yedekleme ayarlarını açar).</string>
@@ -4239,7 +4239,7 @@ Saplama uygulaması dökümde bulunan gerçek uygulamayla değiştirilir ve ekle
     <string name="quick_transfer_title">Hızlı aktarım</string>
     <string name="quick_transfer_items">%1$d öğe seçildi</string>
     <string name="quick_transfer_waiting">Yakındaki cihazlar bekleniyor</string>
-    <string name="quick_transfer_allow_receiving">Alıcı cihazda alıma izin verin ve MP Manager öğesini ekranda tutun veya arka planda alımı etkinleştirin</string>
+    <string name="quick_transfer_allow_receiving">Alıcı cihazda alıma izin verin ve SB Manager öğesini ekranda tutun veya arka planda alımı etkinleştirin</string>
     <string name="quick_transfer_same_network">Her iki cihaz da aynı yerel ağa bağlı olmalıdır</string>
     <string name="quick_transfer_connect_manually">MANUEL OLARAK BAĞLANIN</string>
     <string name="quick_transfer_cancel">İPTAL ETMEK</string>
@@ -4249,7 +4249,7 @@ Saplama uygulaması dökümde bulunan gerçek uygulamayla değiştirilir ve ekle
     <string name="quick_transfer_no_files">Klasörler gönderilemiyor. Bunun yerine dosyaları seçin.</string>
     <string name="quick_transfer_no_peers">Henüz yakınlarda cihaz yok. Manuel olarak bağlan\'ı kullanın veya LAN aktarım ekranını açın.</string>
     <string name="quick_transfer_connecting">Bağlanıyor…</string>
-    <string name="file_tools_more">Daha fazla MP Manager araç</string>
+    <string name="file_tools_more">Daha fazla SB Manager araç</string>
     <string name="file_tools_no_files">En az bir dosya seçin</string>
     <string name="encrypt_done_count">%1$d dosya şifrelendi</string>
     <string name="decrypt_done_count">%1$d dosyanın şifresi çözüldü</string>
@@ -4457,7 +4457,7 @@ Saplama uygulaması dökümde bulunan gerçek uygulamayla değiştirilir ve ekle
     <string name="process_filter_all">Görünür</string>
     <string name="process_filter_user">Kullanıcı</string>
     <string name="process_filter_system">Sistem</string>
-    <string name="process_visibility_notice">Standart modda yalnızca MP Manager gösterilir. Root veya Shizuku, çalışan tüm süreç listesini genişletir ve zorla durdurmayı etkinleştirir.</string>
+    <string name="process_visibility_notice">Standart modda yalnızca SB Manager gösterilir. Root veya Shizuku, çalışan tüm süreç listesini genişletir ve zorla durdurmayı etkinleştirir.</string>
     <string name="process_priv_root">Kök Hazır</string>
     <string name="process_priv_shizuku">Shizuku\'ya Hazır</string>
     <string name="process_priv_standard">Standart Mod</string>
@@ -4469,7 +4469,7 @@ Saplama uygulaması dökümde bulunan gerçek uygulamayla değiştirilir ve ekle
     <string name="process_app_info_unavailable">Uygulama Bilgileri bu cihazda kullanılamıyor.</string>
     <string name="process_stopped_ok">%1$s durduruldu</string>
     <string name="process_stopped_fail">%1$s durdurulamadı</string>
-    <string name="process_cannot_stop_self">MP Manager kendiliğinden durdurulamıyor</string>
+    <string name="process_cannot_stop_self">SB Manager kendiliğinden durdurulamıyor</string>
     <string name="refactor_mode_repair">Oluşturulan kaynak adlarını onarın</string>
     <string name="refactor_mode_obfuscate">Kaynak adlarını gizle (geri döndürülebilir)</string>
     <string name="refactor_mode_restore">Mapping.txt dosyasındaki adları geri yükleyin</string>
@@ -4617,7 +4617,7 @@ Saplama uygulaması dökümde bulunan gerçek uygulamayla değiştirilir ve ekle
     <string name="wp_import_archive">Sıkıştırılmış Arşiv (ZIP) Ekle</string>
     <string name="wp_import_archive_desc">ZIP içeriğini inceleyin, projeleri tespit edin ve güvenli bir şekilde önizleyin</string>
     <string name="wp_import_folder_saf">Sistem Klasörü Seçici (SAF)</string>
-    <string name="wp_import_folder_local">MP Manager Klasör Tarayıcı</string>
+    <string name="wp_import_folder_local">SB Manager Klasör Tarayıcı</string>
     <string name="wp_recent_previews">Son Önizlemeler</string>
     <string name="wp_library_title">Web Önizleme Kitaplığı</string>
     <string name="wp_library_search_hint">Kitaplığı ada, girişe veya yola göre arayın</string>

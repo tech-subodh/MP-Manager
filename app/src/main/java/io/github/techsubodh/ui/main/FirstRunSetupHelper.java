@@ -19,7 +19,7 @@ import io.github.techsubodh.util.misc.SettingsBackupHelper;
 
 /**
  * Handles the first-run flow on fresh installs once storage permission is granted:
- * silently checks the default external MP Manager folder for an existing automatic
+ * silently checks the default external SB Manager folder for an existing automatic
  * preferences backup and, only when one is found, offers to restore it. There is
  * no folder-choice prompt; when nothing is found the flow simply completes, which
  * also releases the gate that holds automatic backups during first run.

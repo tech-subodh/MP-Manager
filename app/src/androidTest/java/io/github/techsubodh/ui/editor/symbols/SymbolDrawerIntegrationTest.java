@@ -229,7 +229,7 @@ public class SymbolDrawerIntegrationTest {
         assertEquals("</b>", ((SymbolAction.InsertText) wrap.getLongAction()).getTemplate());
 
         SymbolEntry fr = entries.get(2);
-        assertTrue("MP Manager 101 must migrate to the legacy.action.101 extension route",
+        assertTrue("SB Manager 101 must migrate to the legacy.action.101 extension route",
                 fr.getShortAction() instanceof SymbolAction.Extension);
         SymbolAction.Extension shortAction = (SymbolAction.Extension) fr.getShortAction();
         assertEquals("legacy.action.101", shortAction.getExtensionId());

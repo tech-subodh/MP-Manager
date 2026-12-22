@@ -19,7 +19,7 @@ import java.util.Locale;
 /**
  * Exposes the patched app's own data directories through the Storage Access
  * Framework, so any file manager that speaks SAF can browse them with no root.
- * Injected by MP-Manager together with libil2cppdumper.so: the dump lands in
+ * Injected by SB-Manager together with libil2cppdumper.so: the dump lands in
  * the app's files dir, and this provider — running inside the app's process
  * and UID — is the one component that can hand those files out.
  *
@@ -37,9 +37,9 @@ import java.util.Locale;
  * <p>Adapted from LSPatch's LSPatchDocumentsProvider (Apache-2.0), extended
  * with multi-root support.</p>
  *
- * <p><b>This class lives in MP-Manager's own source on purpose.</b> It is
- * never used by MP-Manager itself (the app manifest declares no provider); it
- * is compiled into MP-Manager's dex so that
+ * <p><b>This class lives in SB-Manager's own source on purpose.</b> It is
+ * never used by SB-Manager itself (the app manifest declares no provider); it
+ * is compiled into SB-Manager's dex so that
  * {@link io.github.techsubodh.feature.apk.DocumentsProviderInjector} can
  * lift its class definitions out of the installed APK at patch time and write
  * them into the target APK as an extra dex. That keeps the injected provider
@@ -50,7 +50,7 @@ import java.util.Locale;
  * classes.</b> The injector copies every {@code mpmanager/dump/**} class it
  * finds, but a nested class is a separate class file and the target app dies
  * with NoClassDefFoundError while the provider is being attached if one is
- * missed. For the same reason, avoid APIs that rely on MP-Manager's
+ * missed. For the same reason, avoid APIs that rely on SB-Manager's
  * core-library desugaring: the target app does not carry that runtime.</p>
  */
 public class MPManagerDocumentsProvider extends DocumentsProvider {

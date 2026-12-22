@@ -189,7 +189,7 @@ public class ReaderLibrarySafPickerInstrumentedTest {
         // Retry the grant click until the picker actually dismisses: a
         // single injected click can be lost while the dialog is appearing.
         // Positive button by resource first: text searches can match the
-        // dialog title ("Allow MP Manager to access...") instead.
+        // dialog title ("Allow SB Manager to access...") instead.
         long dismissDeadline = SystemClock.uptimeMillis() + 45_000;
         while (SystemClock.uptimeMillis() < dismissDeadline
                 && !context.getPackageName().equals(device().getCurrentPackageName())) {

@@ -1,4 +1,4 @@
-# UI / Theme Consistency Plan — MP Manager (archived)
+# UI / Theme Consistency Plan — SB Manager (archived)
 
 **Status: ARCHIVED on 2026-12-15.**
 This document is a historical record only.

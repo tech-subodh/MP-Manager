@@ -57,7 +57,7 @@ public class FileToolsActionsTest {
         String body = Files.readString(listing.toPath(), StandardCharsets.UTF_8);
         assertTrue(body.contains("payload.txt"));
         assertTrue(body.contains("child"));
-        assertTrue(body.startsWith("MP Manager file list"));
+        assertTrue(body.startsWith("SB Manager file list"));
     }
 
     private File write(String name, String body) throws Exception {

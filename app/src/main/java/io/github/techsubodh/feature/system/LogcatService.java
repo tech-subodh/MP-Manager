@@ -54,7 +54,7 @@ import io.github.techsubodh.feature.system.crash.CrashType;
 
 /**
  * Owns the logcat capture so it can outlive {@link LogcatActivity}: while
- * this foreground service runs, MP Manager's own log lines keep being
+ * this foreground service runs, SB Manager's own log lines keep being
  * captured even when no activity is on screen (its own uid only, unless
  * Root/Shizuku is active). The activity is just a view over
  * {@link #BUFFER}; the buffer and the reader are confined to the main
@@ -110,7 +110,7 @@ public class LogcatService extends Service implements LogcatReader.Listener, Cra
     private static volatile boolean notificationSuppressed;
     private boolean eofSent;
 
-    /** Recording state; the file lives in MP Manager's logs directory. */
+    /** Recording state; the file lives in SB Manager's logs directory. */
     private static volatile boolean recording;
     private static Writer recordingOut;
     private static volatile File recordingFile;
@@ -310,7 +310,7 @@ public class LogcatService extends Service implements LogcatReader.Listener, Cra
     }
 
     /**
-     * Starts recording the live stream to a dated file under MP Manager's
+     * Starts recording the live stream to a dated file under SB Manager's
      * logs directory; no-op while already recording. Auto-starts capture if
      * it is not already running.
      */

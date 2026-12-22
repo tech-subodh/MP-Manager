@@ -1,6 +1,6 @@
 # Xposed Patcher Integration (LSPatch, Integrated Mode)
 
-MP-Manager embeds the [JingMatrix/LSPatch](https://github.com/JingMatrix/LSPatch)
+SB-Manager embeds the [JingMatrix/LSPatch](https://github.com/JingMatrix/LSPatch)
 fork (`LSPatch-master/`) as its integrated-mode Xposed patcher engine,
 reachable from the APK dialog's "Xposed patcher" entry. It patches an APK with
 Xposed modules baked in (embedded-modules mode), so the result runs standalone
@@ -25,7 +25,7 @@ are gone. The shared vendored classes both the old NPatch engine and LSPatch
 link against (the aXML manifest editor and the NeoApk signer) live on in
 `app/libs/patcher-common.jar`.
 
-The user's MP-Manager signing key (Sign Settings) is **handed to the engine**
+The user's SB-Manager signing key (Sign Settings) is **handed to the engine**
 (SignWrapper.exportKey writes it into a keystore the engine reads —
 `KeyStore.getDefaultType()`, with a BKS fallback), and the engine signs its
 output in place with it. When "Auto Sign" is unchecked the engine's built-in
@@ -45,7 +45,7 @@ when upstream LSPatch updates**.
 |---|---|
 | `LSPatch-master/` | JingMatrix LSPatch source tree (master, 2026-10-27). `core/` = JingMatrix/LSPosed clone (branch master) with its own submodules initialized (commons-lang3, manifest-editor, lsplant, lsplt, …). No git metadata: the build script seeds a throwaway repo in the build copy. |
 | `app/libs/lspatch-patcher.jar` | LSPatch patcher engine classes. Keeps `org/lsposed/**` and `com/android/tools/build/apkzlib/**`; everything else is excluded (see `tools/build-lspatch-artifacts.sh`). |
-| `app/libs/patcher-common.jar` | Shared vendored classes the engine links against: `com/wind/meditor/**` + `pxb/android/**` (aXML manifest editor, byte-identical copies originally built from the NPatch tree) and `top/nkbe/nza/**` (NeoApk raw-file V2/V3 signer used by APK multiplexing). gson / jcommander / commons-io / bcprov come from MP-Manager; kotlin-stdlib is pinned in `app/build.gradle` because NeoApk is Kotlin 2.4.20 bytecode. |
+| `app/libs/patcher-common.jar` | Shared vendored classes the engine links against: `com/wind/meditor/**` + `pxb/android/**` (aXML manifest editor, byte-identical copies originally built from the NPatch tree) and `top/nkbe/nza/**` (NeoApk raw-file V2/V3 signer used by APK multiplexing). gson / jcommander / commons-io / bcprov come from SB-Manager; kotlin-stdlib is pinned in `app/build.gradle` because NeoApk is Kotlin 2.4.20 bytecode. |
 | `app/src/full/assets/lspatch/…` | LSPatch loader runtime: `loader.dex` (no R8 — the module ships unminified), `metaloader.dex`, `so/{armeabi-v7a,arm64-v8a,x86,x86_64}/liblspatch.so` (4 ABIs). LSPatch's built-in signing keystore goes to the zip root as `assets/keystore` (`app/src/full/assets/keystore`), matching `KeystoreSpec.builtIn()`. |
 | `app/src/full/assets/public.xml` | Android framework attribute-ID table used by the vendored manifest editor (`com.wind.meditor`). Without it, injected manifest attributes can get resource-id `-1` and patched APKs fail to parse on Android 9/10+ package parsers ("There was a problem parsing the package"). |
 | `app/src/full/java/io/github/techsubodh/features/apk/XposedPatcherDialogs.java` | UI. "Xposed patcher" entry in the APK info dialog's "More" list (`ApkInfoDialogs.java`, menu id `"npatch"` in `ApkMoreMenuOrder` — the id is persisted in user prefs, so it stays). |
@@ -153,7 +153,7 @@ Notes:
 
 ## 4. APK data multiplexing (standalone function, full flavor)
 
-The APK dialog's "Multiplex APK (deduplicate)" entry runs MP-Manager's own
+The APK dialog's "Multiplex APK (deduplicate)" entry runs SB-Manager's own
 `ApkDataMultiplexer` (full flavor): it detects the stored embedded APK
 (`assets/lspatch/origin.apk`, `assets/npatch/origin.apk`, `assets/base.apk`,
 or the largest stored ZIP entry whose central directory parses), and for every
@@ -190,7 +190,7 @@ flavors is `features/apk/XposedPatcherLauncher`, which exists in both
 ## 6. Build environment requirements
 
 - JDK 21+ (the vendored jar is Java-21 bytecode, which is also why
-  `gradle/gradle-daemon-jvm.properties` pins the MP-Manager daemon to JDK 25 —
+  `gradle/gradle-daemon-jvm.properties` pins the SB-Manager daemon to JDK 25 —
   javac 17 cannot read Java-21 class files).
 - Android SDK with accepted licenses; AGP auto-installs NDK 29.0.13846066 and
   CMake 3.31.6 on the first engine build.
@@ -202,7 +202,7 @@ flavors is `features/apk/XposedPatcherLauncher`, which exists in both
   Installing an output on Android <9 fails — on some OEM installers this
   surfaces as "problem parsing the package". Matches upstream.
 - Integrated mode only: no manager mode, no keystore choice — the final
-  signature always comes from MP-Manager's Sign Settings.
+  signature always comes from SB-Manager's Sign Settings.
 - Signature bypass levels 0–3 (level 3 instruments raw syscalls and can be
   detected — LSPatch docs recommend 2).
 - The engine loads `assets/public.xml`, the keystore and the loader assets via

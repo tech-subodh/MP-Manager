@@ -51,10 +51,10 @@ public class UpdateUtil {
     private static final Pattern VERSION_TAG =
             Pattern.compile("^v?(\\d+(?:\\.\\d+)*)$");
 
-    /** The app's own APK asset, e.g. MP-Manager.1.0.9.apk. */
-    private static final String APP_APK_PREFIX = "mp-manager.";
+    /** The app's own APK asset, e.g. SB-Manager.1.0.9.apk. */
+    private static final String APP_APK_PREFIX = "sb-manager.";
 
-    /** An MP-Manager release: newest first, tag, APK asset and changelog. */
+    /** An SB-Manager release: newest first, tag, APK asset and changelog. */
     private static final class AppRelease {
         String version;
         String apkName;
@@ -161,7 +161,7 @@ public class UpdateUtil {
                             })
                             .setNegativeButton("Go to GitHub Release", (dialog, which) -> context
                                     .startActivity(new Intent(Intent.ACTION_VIEW).setData(Uri.parse(
-                                            "https://github.com/tech-subodh/MP-Manager/releases/tag/" + release.version))))
+                                            "https://github.com/tech-subodh/SB-Manager/releases/tag/" + release.version))))
                             .setNeutralButton(rss.getString(android.R.string.cancel), null).create();
                     alertDialog.setOnDismissListener(dialog -> prefs.edit()
                             .putString(PREF_LAST_VER_CHECKED, release.version).apply());
@@ -184,7 +184,7 @@ public class UpdateUtil {
 
     /**
      * Newest release that is actually the app: a version tag plus an
-     * MP-Manager.*.apk asset. The repo also hosts distribution releases
+     * SB-Manager.*.apk asset. The repo also hosts distribution releases
      * (tool-packs, native-tools) that share this API but are not app
      * updates, so they must not be offered as one.
      */
@@ -265,7 +265,7 @@ public class UpdateUtil {
 
     @NonNull
     private static HttpURLConnection getHttpURLConnection() throws IOException {
-        HttpURLConnection conn = (HttpURLConnection) new URL("https://api.github.com/repos/tech-subodh/MP-Manager/releases").openConnection();
+        HttpURLConnection conn = (HttpURLConnection) new URL("https://api.github.com/repos/tech-subodh/SB-Manager/releases").openConnection();
         conn.setRequestMethod("GET");
         conn.setConnectTimeout(15_000);
         conn.setReadTimeout(15_000);

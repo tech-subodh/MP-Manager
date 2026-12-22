@@ -11,7 +11,7 @@ dependencyResolutionManagement {
         }
     }
 }
-rootProject.name = "MP Manager"
+rootProject.name = "SB Manager"
 
 // Explicit modules. Third-party plugin modules below are discovered
 // deterministically and never replace these entries.
