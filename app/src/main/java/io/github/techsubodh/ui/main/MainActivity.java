@@ -6562,8 +6562,6 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
         RecyclerView.Adapter a = getCurrentPane().getAdapter();
         PopupMenus.show(anchor, menu -> {
-            MenuItem sysItem = menu.add(0, 1, 0, getString(R.string.menu_show_system_hidden));
-            sysItem.setCheckable(true).setChecked(prefs.getBoolean("show_system_hidden", false));
             MenuItem manItem = menu.add(0, 2, 0, getString(R.string.menu_show_manual_hidden));
             manItem.setCheckable(true).setChecked(prefs.getBoolean("show_manually_hidden", false));
             if (a instanceof MainFilesArrayAdapter adapter) {
@@ -6573,13 +6571,6 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
             }
         }, item -> {
             switch (item.getItemId()) {
-                case 1: {
-                    boolean isChecked = !item.isChecked();
-                    item.setChecked(isChecked);
-                    prefs.edit().putBoolean("show_system_hidden", isChecked).apply();
-                    reloadCurrentFolder();
-                    break;
-                }
                 case 2: {
                     boolean isChecked = !item.isChecked();
                     item.setChecked(isChecked);

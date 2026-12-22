@@ -99,7 +99,6 @@ public class RightMenuAdapter extends RecyclerView.Adapter<RightMenuAdapter.View
     private boolean showMinimizedInRight;
     private boolean individualMinimized;
     private final List<MinimizedEditors.Item> minimizedItems = new ArrayList<>();
-    private boolean showSystemHidden;
     private boolean showManualHidden;
 
     public RightMenuAdapter(Context context, Callbacks callbacks) {
@@ -118,7 +117,6 @@ public class RightMenuAdapter extends RecyclerView.Adapter<RightMenuAdapter.View
                         boolean showMinimizedInRight,
                         boolean individualMinimized,
                         @Nullable List<MinimizedEditors.Item> minimized,
-                        boolean showSystemHidden,
                         boolean showManualHidden,
                         boolean hideSectionHeaders) {
         sectionOrder.clear();
@@ -145,7 +143,6 @@ public class RightMenuAdapter extends RecyclerView.Adapter<RightMenuAdapter.View
         this.individualMinimized = individualMinimized;
         minimizedItems.clear();
         if (minimized != null) minimizedItems.addAll(minimized);
-        this.showSystemHidden = showSystemHidden;
         this.showManualHidden = showManualHidden;
         this.hideSectionHeaders = hideSectionHeaders;
         rebuild();
@@ -162,9 +159,7 @@ public class RightMenuAdapter extends RecyclerView.Adapter<RightMenuAdapter.View
     }
 
     public void updateCheckboxValue(String id, boolean checked) {
-        if (RightMenuOrder.SHOW_SYSTEM_HIDDEN.equals(id)) {
-            this.showSystemHidden = checked;
-        } else if (RightMenuOrder.SHOW_MANUAL_HIDDEN.equals(id)) {
+        if (RightMenuOrder.SHOW_MANUAL_HIDDEN.equals(id)) {
             this.showManualHidden = checked;
         }
         for (int i = 0; i < entries.size(); i++) {
@@ -305,10 +300,6 @@ public class RightMenuAdapter extends RecyclerView.Adapter<RightMenuAdapter.View
                         }
                     }
                 }
-            } else if (RightMenuOrder.SHOW_SYSTEM_HIDDEN.equals(id)) {
-                out.add(new RightEntry(EntryType.ITEM, section, id,
-                        RightMenuOrder.labelFor(context, id), RightMenuOrder.iconFor(id),
-                        true, showSystemHidden, null));
             } else if (RightMenuOrder.SHOW_MANUAL_HIDDEN.equals(id)) {
                 out.add(new RightEntry(EntryType.ITEM, section, id,
                         RightMenuOrder.labelFor(context, id), RightMenuOrder.iconFor(id),

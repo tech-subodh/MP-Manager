@@ -111,7 +111,6 @@ public final class BottomBarItems {
             "select_all",
             "sort",
             "compare_folders",
-            "show_system_hidden",
             "show_manual_hidden",
             "show_folder_size",
             "add_bookmark",

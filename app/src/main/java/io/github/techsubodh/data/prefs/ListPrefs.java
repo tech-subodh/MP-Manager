@@ -63,10 +63,6 @@ public final class ListPrefs {
         editor.apply();
     }
 
-    public boolean showSystemHidden() {
-        return prefs().getBoolean("show_system_hidden", false);
-    }
-
     public boolean showManualHidden() {
         return prefs().getBoolean("show_manually_hidden", false);
     }

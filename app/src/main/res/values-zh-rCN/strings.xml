@@ -2389,7 +2389,6 @@
     <string name="menu_select_all">全选</string>
     <string name="menu_seq">使用菜单徽标上下滑动以更改菜单顺序</string>
     <string name="menu_show_manual_hidden">显示手动隐藏文件</string>
-    <string name="menu_show_system_hidden">显示系统隐藏文件</string>
     <string name="menu_swap_panes">交换窗格</string>
     <string name="merge_failed">合并失败：%1$s</string>
     <string name="merge_in_progress">正在合并分卷…</string>

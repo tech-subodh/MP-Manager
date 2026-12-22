@@ -197,33 +197,24 @@ public class SortFilterController {
 
     public boolean isNotHidden(File f) {
         if (f == null) return false;
-        String name = f.getName();
-        return (prefs.showSystemHidden() || name == null || !name.startsWith("."))
-                && (prefs.showManualHidden() || !prefs.manuallyHidden().contains(f.getPath()));
+        return prefs.showManualHidden() || !prefs.manuallyHidden().contains(f.getPath());
     }
 
     public File[] filterNotHidden(File[] raw) {
         if (raw == null) return null;
-        boolean showSys = prefs.showSystemHidden();
-        boolean showMan = prefs.showManualHidden();
-        if (showSys && showMan) return raw;
-        Set<String> manualHidden = showMan ? Collections.emptySet() : prefs.manuallyHidden();
+        if (prefs.showManualHidden()) return raw;
+        Set<String> manualHidden = prefs.manuallyHidden();
         List<File> out = new ArrayList<>(raw.length);
         for (File f : raw) {
             if (f == null) continue;
-            if (!showSys) {
-                String name = f.getName();
-                if (name != null && name.startsWith(".")) continue;
-            }
-            if (!showMan && manualHidden.contains(f.getPath())) continue;
+            if (manualHidden.contains(f.getPath())) continue;
             out.add(f);
         }
         return out.toArray(new File[0]);
     }
 
     public boolean isNotHidden(ZipEntryInfo e) {
-        return (prefs.showSystemHidden() || !e.getName().startsWith("."))
-                && (prefs.showManualHidden() || !prefs.manuallyHidden().contains(e.getFullPath()));
+        return prefs.showManualHidden() || !prefs.manuallyHidden().contains(e.getFullPath());
     }
 
     public void showSortDialog() {

@@ -25,7 +25,6 @@ public final class RightMenuOrder {
     public static final String TASKS = "tasks";
     public static final String SELECT_ALL = "select_all";
     public static final String SORT = "sort";
-    public static final String SHOW_SYSTEM_HIDDEN = "show_system_hidden";
     public static final String SHOW_MANUAL_HIDDEN = "show_manual_hidden";
     public static final String SHOW_FOLDER_SIZE = "show_folder_size";
     public static final String ADD_BOOKMARK = "add_bookmark";
@@ -60,7 +59,6 @@ public final class RightMenuOrder {
             SELECT_ALL,
             SORT,
             COMPARE_FOLDERS,
-            SHOW_SYSTEM_HIDDEN,
             SHOW_MANUAL_HIDDEN,
             SHOW_FOLDER_SIZE,
             ADD_BOOKMARK,
@@ -82,7 +80,9 @@ public final class RightMenuOrder {
             if (saved != null && !saved.isEmpty()) {
                 for (String id : saved.split(",")) {
                     id = id.trim();
-                    if (!id.isEmpty() && !order.contains(id)) order.add(id);
+                    if (!id.isEmpty() && !"show_system_hidden".equals(id) && !order.contains(id)) {
+                        order.add(id);
+                    }
                 }
             }
         } catch (Exception ignored) {}
@@ -136,7 +136,6 @@ public final class RightMenuOrder {
             case SELECT_ALL:
             case COMPARE_FOLDERS:
             case SHOW_FOLDER_SIZE:
-            case SHOW_SYSTEM_HIDDEN:
             case SHOW_MANUAL_HIDDEN:
                 return SECTION_VIEW;
             case MINIMIZED_PROCESSES:
@@ -243,7 +242,6 @@ public final class RightMenuOrder {
             case TASKS: return context.getString(R.string.tasks);
             case SELECT_ALL: return context.getString(R.string.menu_select_all);
             case SORT: return context.getString(R.string.sort);
-            case SHOW_SYSTEM_HIDDEN: return context.getString(R.string.menu_show_system_hidden);
             case SHOW_MANUAL_HIDDEN: return context.getString(R.string.menu_show_manual_hidden);
             case SHOW_FOLDER_SIZE: return context.getString(R.string.show_folder_size);
             case ADD_BOOKMARK: return context.getString(R.string.menu_add_bookmark);
@@ -271,7 +269,6 @@ public final class RightMenuOrder {
             case SELECT_ALL: return R.drawable.baseline_select_all_24;
             case SORT: return R.drawable.baseline_sort_24;
             case COMPARE_FOLDERS: return R.drawable.baseline_compare_24;
-            case SHOW_SYSTEM_HIDDEN:
             case SHOW_MANUAL_HIDDEN: return R.drawable.visibility_off_24px;
             case SHOW_FOLDER_SIZE: return R.drawable.folder_24px;
             case ADD_BOOKMARK: return R.drawable.baseline_bookmark_24;

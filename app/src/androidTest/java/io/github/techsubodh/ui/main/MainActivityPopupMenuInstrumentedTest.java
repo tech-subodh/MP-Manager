@@ -68,7 +68,6 @@ public class MainActivityPopupMenuInstrumentedTest {
         prefsBefore = new HashMap<>(prefs.getAll());
         shellRead("appops set " + context.getPackageName() + " MANAGE_EXTERNAL_STORAGE allow");
         instrumentation.runOnMainSync(() -> assertTrue(prefs.edit()
-                .putBoolean("show_system_hidden", false)
                 .putBoolean("show_manually_hidden", true).commit()));
         host = (MainActivity) instrumentation.startActivitySync(
                 new Intent(context, MainActivity.class)
@@ -99,21 +98,10 @@ public class MainActivityPopupMenuInstrumentedTest {
         View popup = pollPopup(30_000);
         assertNotNull("Hidden-files popup shown", popup);
         ListView list = popupList(popup);
-        assertTrue("System-hidden row rendered",
-                rowTexts(list).contains(host.getString(R.string.menu_show_system_hidden)));
         assertTrue("Manual-hidden row rendered",
                 rowTexts(list).contains(host.getString(R.string.menu_show_manual_hidden)));
 
-        clickRowContaining(list, host.getString(R.string.menu_show_system_hidden));
-        awaitDetached(popup);
-        assertTrue("System-hidden pref flipped on",
-                prefs.getBoolean("show_system_hidden", false));
-
-        instrumentation.runOnMainSync(() -> host.showHiddenFilesMenu(anchor));
-        popup = pollPopup(30_000);
-        assertNotNull("Hidden-files popup reshown", popup);
-        clickRowContaining(popupList(popup),
-                host.getString(R.string.menu_show_manual_hidden));
+        clickRowContaining(list, host.getString(R.string.menu_show_manual_hidden));
         awaitDetached(popup);
         assertFalse("Manual-hidden pref flipped off",
                 prefs.getBoolean("show_manually_hidden", false));

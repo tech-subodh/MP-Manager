@@ -103,10 +103,7 @@ public class RightMenuController {
             public void onCheckboxChanged(RightMenuAdapter.RightEntry entry, boolean checked) {
                 if (organizeMode || entry == null) return;
                 SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
-                if (RightMenuOrder.SHOW_SYSTEM_HIDDEN.equals(entry.id())) {
-                    adapter.updateCheckboxValue(entry.id(), checked);
-                    setHiddenPref(prefs, "show_system_hidden", checked);
-                } else if (RightMenuOrder.SHOW_MANUAL_HIDDEN.equals(entry.id())) {
+                if (RightMenuOrder.SHOW_MANUAL_HIDDEN.equals(entry.id())) {
                     adapter.updateCheckboxValue(entry.id(), checked);
                     setHiddenPref(prefs, "show_manually_hidden", checked);
                 }
@@ -440,7 +437,6 @@ public class RightMenuController {
                 showMinimizedInRight,
                 individualMinimized,
                 minimized,
-                prefs.getBoolean("show_system_hidden", false),
                 prefs.getBoolean("show_manually_hidden", false),
                 prefs.getBoolean("right_menu_hide_section_headers", false));
         updatePreferencesFooterVisibility(organizeMode);
@@ -534,9 +530,6 @@ public class RightMenuController {
                 return true;
             case RightMenuOrder.COMPARE_FOLDERS:
                 activity.performFolderCompare();
-                return true;
-            case RightMenuOrder.SHOW_SYSTEM_HIDDEN:
-                toggleHiddenPref(prefs, "show_system_hidden", R.string.menu_show_system_hidden);
                 return true;
             case RightMenuOrder.SHOW_MANUAL_HIDDEN:
                 toggleHiddenPref(prefs, "show_manually_hidden", R.string.menu_show_manual_hidden);
