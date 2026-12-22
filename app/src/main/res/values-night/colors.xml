@@ -17,6 +17,11 @@
     <color name="mp_dark_accent_highlight">#FF38BFFF</color>
     <color name="mp_dark_subtle_divider">#1FFFFFFF</color>
     <color name="mp_dark_selected">#343A40</color>
+    <color name="mp_dark_drawer_icon_badge">#FF151515</color>
+    <color name="mp_dark_drawer_icon_glyph">#FFCECECE</color>
+    <color name="mp_drawer_header_shadow">#4A000000</color>
+    <color name="mp_storage_progress_track">#2EFFFFFF</color>
+    <color name="mp_drawer_section_divider">#1FFFFFFF</color>
     <color name="mp_bottom_bar_shadow">#48000000</color>
     <color name="mp_folder_icon_background">#FF151515</color>
     <color name="mp_folder_icon_glyph">#FFCDCDCD</color>

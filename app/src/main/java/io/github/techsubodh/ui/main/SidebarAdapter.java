@@ -788,7 +788,7 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
         View view;
         if (viewType == 0) view = inflater.inflate(R.layout.item_sidebar_header, parent, false);
         else if (viewType == 1) view = inflater.inflate(R.layout.item_storage, parent, false);
-        else view = inflater.inflate(R.layout.item_dropdown_option, parent, false);
+        else view = inflater.inflate(R.layout.item_sidebar_option, parent, false);
         ViewHolder holder = new ViewHolder(view, viewType);
         view.setTag(holder);
         return holder;
@@ -845,6 +845,9 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
         int type = holder.viewType;
         if (type == 0) {
             holder.itemView.setElevation(0f);
+            if (holder.headerDivider != null) {
+                holder.headerDivider.setVisibility(position == 0 ? View.GONE : View.VISIBLE);
+            }
             MarqueeTextHelper.setTextPreservingMarquee(holder.headerTitle, entry.label, marqueeActive);
             holder.headerDragHandle.setVisibility(organizeMode ? View.VISIBLE : View.INVISIBLE);
             holder.headerDragHandle.setOnTouchListener((v, event) -> {
@@ -855,8 +858,12 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
             });
             boolean groupCollapsed = Boolean.TRUE.equals(this.collapsed.get(entry.section));
             Drawable d = ResourcesCompat.getDrawable(context.getResources(),
-                    groupCollapsed ? R.drawable.arrow_drop_up_24px : R.drawable.arrow_drop_down_24px, null);
+                    groupCollapsed ? R.drawable.ic_chevron_down_24 : R.drawable.ic_chevron_up_24,
+                    context.getTheme());
             if (d != null) holder.headerToggle.setImageDrawable(d.mutate());
+            ImageViewCompat.setImageTintList(holder.headerToggle,
+                    ColorStateList.valueOf(MaterialColors.getColor(
+                            holder.headerToggle, com.google.android.material.R.attr.colorOnSurfaceVariant)));
             holder.headerToggle.setContentDescription(context.getString(
                     groupCollapsed ? R.string.sidebar_expand : R.string.sidebar_collapse));
             ((View) holder.headerToggle.getParent()).setOnClickListener(v -> {
@@ -987,42 +994,44 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
             return true;
         });
         int surfaceColor = MaterialColors.getColor(view, com.google.android.material.R.attr.colorSurface, Color.TRANSPARENT);
-        if (view instanceof MaterialCardView card) card.setCardBackgroundColor(surfaceColor);
+        view.setBackgroundColor(surfaceColor);
     }
 
     private void styleFlatDrawerRow(View view) {
-        if (!(view instanceof MaterialCardView card)) return;
-        card.setRadius(0f);
-        card.setStrokeWidth(0);
-        card.setCardBackgroundColor(MaterialColors.getColor(
-                view, com.google.android.material.R.attr.colorSurface, Color.TRANSPARENT));
-        ViewGroup.LayoutParams rawParams = card.getLayoutParams();
+        int surfaceColor = MaterialColors.getColor(
+                view, com.google.android.material.R.attr.colorSurface, Color.TRANSPARENT);
+        if (view instanceof MaterialCardView card) {
+            card.setRadius(0f);
+            card.setStrokeWidth(0);
+            card.setCardElevation(0f);
+            card.setMaxCardElevation(0f);
+            card.setCardBackgroundColor(surfaceColor);
+        } else {
+            view.setBackgroundColor(surfaceColor);
+            view.setElevation(0f);
+        }
+        ViewGroup.LayoutParams rawParams = view.getLayoutParams();
         if (rawParams instanceof ViewGroup.MarginLayoutParams margins) {
             margins.setMargins(0, 0, 0, 0);
-            card.setLayoutParams(margins);
-        }
-        if (card.getChildAt(0) instanceof ViewGroup row) {
-            float density = context.getResources().getDisplayMetrics().density;
-            row.setMinimumHeight(Math.round(48 * density));
-            row.setPadding(Math.round(16 * density), 0, Math.round(12 * density), 0);
+            view.setLayoutParams(margins);
         }
     }
 
     private void styleSidebarOptionRow(View view, TextView text, ImageView icon) {
         styleFlatDrawerRow(view);
         float density = context.getResources().getDisplayMetrics().density;
-        if (view instanceof MaterialCardView card && card.getChildAt(0) instanceof ViewGroup row) {
-            row.setPadding(Math.round(12 * density), 0, Math.round(8 * density), 0);
-        }
-        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        view.setMinimumHeight(Math.round(46 * density));
+        view.setPadding(Math.round(16 * density), Math.round(4 * density),
+                Math.round(10 * density), Math.round(4 * density));
+        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         ViewGroup.LayoutParams iconParams = icon.getLayoutParams();
         if (iconParams instanceof ViewGroup.MarginLayoutParams margins) {
-            margins.setMarginEnd(Math.round(8 * density));
+            margins.setMarginEnd(Math.round(14 * density));
             icon.setLayoutParams(margins);
         }
         ViewGroup.LayoutParams textParams = text.getLayoutParams();
         if (textParams instanceof ViewGroup.MarginLayoutParams margins) {
-            margins.setMarginEnd(Math.round(4 * density));
+            margins.setMarginEnd(Math.round(6 * density));
             text.setLayoutParams(margins);
         }
     }
@@ -1030,11 +1039,11 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
     private void styleSidebarOptionIcon(ImageView icon, boolean showBadge) {
         float density = context.getResources().getDisplayMetrics().density;
         ViewGroup.LayoutParams params = icon.getLayoutParams();
-        int iconSize = showBadge ? 36 : 24;
+        int iconSize = 32;
         params.width = Math.round(iconSize * density);
         params.height = Math.round(iconSize * density);
         icon.setLayoutParams(params);
-        int iconPadding = showBadge ? Math.round(9 * density) : 0;
+        int iconPadding = Math.round((showBadge ? 7.5f : 2f) * density);
         icon.setPadding(iconPadding, iconPadding, iconPadding, iconPadding);
         icon.setBackground(showBadge
                 ? ResourcesCompat.getDrawable(context.getResources(), R.drawable.bg_drawer_icon_badge,
@@ -1055,6 +1064,7 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
 
     public static final class ViewHolder extends RecyclerView.ViewHolder {
         final int viewType;
+        final View headerDivider;
         final TextView headerTitle;
         final ImageView headerDragHandle;
         final ImageView headerToggle;
@@ -1071,6 +1081,7 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
             super(itemView);
             this.viewType = viewType;
             if (viewType == 0) {
+                headerDivider = itemView.findViewById(R.id.sidebarSectionDivider);
                 headerTitle = itemView.findViewById(R.id.sidebarSectionTitle);
                 MarqueeTextHelper.configure(headerTitle);
                 headerDragHandle = itemView.findViewById(R.id.sidebarSectionDragHandle);
@@ -1084,6 +1095,7 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
                 optionDragHandle = null;
                 optionHideButton = null;
             } else if (viewType == 1) {
+                headerDivider = null;
                 headerTitle = null;
                 headerDragHandle = null;
                 headerToggle = null;
@@ -1097,6 +1109,7 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
                 optionDragHandle = null;
                 optionHideButton = null;
             } else {
+                headerDivider = null;
                 headerTitle = null;
                 headerDragHandle = null;
                 headerToggle = null;

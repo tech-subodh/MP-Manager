@@ -1519,7 +1519,8 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
 //            sidebarDrawer.setBackground(sidebarBackground);
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            sidebarDrawer.setClipToOutline(true);
+            sidebarDrawer.setClipToOutline(false);
+            sidebarDrawer.setElevation(16f * getResources().getDisplayMetrics().density);
         }
         bottomSheetBehavior = BottomSheetBehavior.from(findViewById(R.id.bookmarks_drawer));
         bottomSheetBehavior.setPeekHeight(0, false); // animate=false, keeps it hidden

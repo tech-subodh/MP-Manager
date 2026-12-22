@@ -270,18 +270,6 @@ public class SidebarController {
         // adapter on first drawer open (async), keeping cold start free of
         // storage stats and PackageManager queries.
         sidebarList.setLayoutManager(new LinearLayoutManager(activity));
-        final int sectionGapPx = Math.round(2 * activity.getResources().getDisplayMetrics().density);
-        sidebarList.addItemDecoration(new RecyclerView.ItemDecoration() {
-            @Override
-            public void getItemOffsets(@NonNull android.graphics.Rect outRect, @NonNull View view,
-                    @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
-                int pos = parent.getChildAdapterPosition(view);
-                if (pos > 0 && pos < sidebarAdapter.getItemCount()
-                        && sidebarAdapter.getItemViewType(pos) == 0) {
-                    outRect.top = sectionGapPx;
-                }
-            }
-        });
         sidebarList.setAdapter(sidebarAdapter);
         attachSidebarTouchHelper();
         sidebarRefresh = activity.findViewById(R.id.sidebarRefresh);
