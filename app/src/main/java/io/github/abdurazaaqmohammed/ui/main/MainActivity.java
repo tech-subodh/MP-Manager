@@ -1362,7 +1362,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         if (!hasActiveThemePack) {
             WindowInsetsControllerCompat controller =
                     WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
-            controller.setAppearanceLightStatusBars(builtInLightAppearance);
+            controller.setAppearanceLightStatusBars(false);
             controller.setAppearanceLightNavigationBars(builtInLightAppearance);
         }
         if (builtInLightAppearance) {
