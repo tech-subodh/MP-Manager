@@ -17,21 +17,17 @@ import io.github.abdurazaaqmohammed.plugins.ext.SettingToggle;
 import io.github.abdurazaaqmohammed.plugins.ipc.ExternalActions;
 import io.github.abdurazaaqmohammed.plugins.ipc.PluginContracts;
 import io.github.abdurazaaqmohammed.plugins.ipc.PluginTrust;
-import io.github.abdurazaaqmohammed.plugins.themes.ThemePacks;
 import io.github.abdurazaaqmohammed.privilege.api.DeadManProtectionManager;
 import io.github.abdurazaaqmohammed.privilege.api.PrivilegeManager;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import io.github.abdurazaaqmohammed.ui.common.components.MpFeedback;
-import io.github.abdurazaaqmohammed.ui.common.theme.BuiltInThemes;
-import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
 import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
 import io.github.abdurazaaqmohammed.ui.common.util.DeadManWarningDialog;
 import androidx.appcompat.app.AlertDialog;
 import io.github.abdurazaaqmohammed.ui.common.util.ConfirmingSwitch;
 import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
 import io.github.abdurazaaqmohammed.ui.common.util.Haptics;
-import io.github.abdurazaaqmohammed.ui.common.util.ThemeDialogs;
 import io.github.abdurazaaqmohammed.ui.editor.FilePickerDialog;
 import io.github.abdurazaaqmohammed.ui.main.FileMenuCustomizer;
 import io.github.abdurazaaqmohammed.ui.main.FileMenuOrder;
@@ -154,81 +150,10 @@ public class SettingsController {
         this.externalSettingLauncher = externalSettingLauncher;
     }
 
-    private void refreshTheme() {
-        ThemeRegistry.reload(activity);
-    }
-
-    private void updateInstalledThemeButton(MaterialButton button, ThemePacks.Snapshot pack) {
-        button.setText(pack == null ? activity.getString(R.string.installed_themes)
-                : activity.getString(R.string.installed_theme_current, pack.name));
-    }
-
     // Inflated dialog title/message/buttons bypass the activity inflater's
     // app-font factory, so apply it explicitly. No-op without a custom font.
     private static void applyChrome(AlertDialog dialog) {
         DialogUtil.applyAppFont(dialog);
-    }
-
-    private void showInstalledThemes(MaterialButton button, MaterialButtonToggleGroup builtIns) {
-        button.setEnabled(false);
-        Context app = activity.getApplicationContext();
-        AppExecutors.io().execute(() -> {
-            var entries = ThemePacks.discover(app);
-            AppExecutors.runOnUiIfAlive(activity, () -> {
-                button.setEnabled(true);
-                if (activity.isFinishing() || activity.isDestroyed()) return;
-                var dialog = BaseDialog.builder(activity)
-                        .setTitle(R.string.installed_themes)
-                        .setNegativeButton(android.R.string.cancel, null);
-                if (entries.isEmpty()) {
-                    dialog.setMessage(R.string.installed_themes_empty);
-                    applyChrome(DialogUtil.showHorizontal(dialog));
-                    return;
-                }
-                ThemePacks.Snapshot active = ThemePacks.active(activity);
-                var adapter = new ArrayAdapter<ThemePacks.Entry>(activity,
-                        android.R.layout.simple_list_item_1, entries) {
-                    @Override
-                    public View getView(int position, View convertView, ViewGroup parent) {
-                        TextView row = (TextView) super.getView(position, convertView, parent);
-                        ThemePacks.Entry entry = getItem(position);
-                        boolean selected = active != null && active.packageName.equals(entry.packageName);
-                        row.setText(selected ? activity.getString(R.string.installed_theme_selected, entry.label)
-                                : entry.label);
-                        row.setContentDescription(activity.getString(R.string.installed_theme_description,
-                                row.getText(), entry.packageName));
-                        int size = Math.round(24 * row.getResources().getDisplayMetrics().density);
-                        var icon = entry.icon;
-                        if (icon != null) icon.setBounds(0, 0, size, size);
-                        row.setCompoundDrawablesRelative(icon, null, null, null);
-                        row.setCompoundDrawablePadding(size / 2);
-                        return row;
-                    }
-                };
-                AlertDialog themesDialog = DialogUtil.showHorizontal(dialog.setAdapter(adapter, (d, index) -> {
-                    button.setEnabled(false);
-                    builtIns.setSelectionRequired(false);
-                    for (int i = 0; i < builtIns.getChildCount(); i++) builtIns.getChildAt(i).setEnabled(false);
-                    AppExecutors.io().execute(() -> {
-                        boolean imported = ThemePacks.importAndSelect(app, entries.get(index));
-                        AppExecutors.runOnUiIfAlive(activity, () -> {
-                            if (activity.isFinishing() || activity.isDestroyed()) return;
-                            button.setEnabled(true);
-                            for (int i = 0; i < builtIns.getChildCount(); i++) builtIns.getChildAt(i).setEnabled(true);
-                            if (!imported) {
-                                builtIns.setSelectionRequired(ThemePacks.active(activity) == null);
-                                MpFeedback.show(activity, activity.getString(R.string.installed_theme_import_failed), null);
-                                return;
-                            }
-                            builtIns.clearChecked();
-                            updateInstalledThemeButton(button, ThemePacks.active(activity));
-                            refreshTheme();
-                        });
-                    });
-                }));
-                applyChrome(themesDialog);
-            });
-        });
     }
 
     public void attach(ViewFinder settingsDialog) {
@@ -259,106 +184,9 @@ public class SettingsController {
     }
 
     private void bindGeneralPage(ViewFinder settingsDialog, SharedPreferences settings) {
-        // Choose the color scheme: Automatic or one of five fixed M3 seeds.
-        // The scheme marker is applied through one static overlay path, shared
-        // by the theme manager and the accent setting.
-        View accentRow = settingsDialog.findViewById(R.id.accentColorRow);
-        TextView accentValue = settingsDialog.findViewById(R.id.accentColorValue);
-        View.OnClickListener accentClick = v ->
-                io.github.abdurazaaqmohammed.ui.common.theme.ColorSchemeDialog.show(
-                        activity, this::refreshTheme);
-        if (accentRow != null) accentRow.setOnClickListener(accentClick);
-        if (accentValue != null) {
-            Runnable refreshAccent = () -> accentValue.setText(
-                    ThemeRegistry.currentAccentLabel(activity));
-            refreshAccent.run();
-            if (accentRow != null) {
-                accentRow.setOnLongClickListener(v -> {
-                    refreshAccent.run();
-                    return true;
-                });
-            }
-        }
-
-        MaterialButtonToggleGroup themeButtons = settingsDialog.findViewById(R.id.themeToggleGroup);
-        String currentThemeId = ThemeRegistry.getCurrentId(activity);
-        MaterialButton installedThemes = settingsDialog.findViewById(R.id.installedThemesButton);
-        TextView themeTitle = settingsDialog.findViewById(R.id.themeCardTitle);
-        themeTitle.setText(ThemeRegistry.packLabel(activity, "settings.theme", themeTitle.getText()));
-        ThemePacks.Snapshot activePack = ThemePacks.active(activity);
-        updateInstalledThemeButton(installedThemes, activePack);
-        installedThemes.setOnClickListener(v -> showInstalledThemes(installedThemes, themeButtons));
-        View myThemes = settingsDialog.findViewById(R.id.myThemesButton);
-        if (myThemes != null) myThemes.setOnClickListener(v ->
-                io.github.abdurazaaqmohammed.ui.common.theme.ThemeEditorDialog.show(
-                        activity, externalSettingLauncher, () -> {
-                            ThemePacks.Snapshot selectedPack = ThemePacks.active(activity);
-                            themeButtons.setSelectionRequired(selectedPack == null);
-                            if (selectedPack != null) themeButtons.clearChecked();
-                            updateInstalledThemeButton(installedThemes, selectedPack);
-                            refreshTheme();
-                        }));
         View appIcon = settingsDialog.findViewById(R.id.appIconButton);
         if (appIcon != null) appIcon.setOnClickListener(v ->
                 io.github.abdurazaaqmohammed.ui.main.LauncherIconDialog.show(activity));
-        themeButtons.setSelectionRequired(activePack == null);
-        if (activePack != null) {
-            themeButtons.clearChecked();
-        } else if (BuiltInThemes.LIGHT_ID.equals(currentThemeId)) {
-            themeButtons.check(R.id.lightThemeButton);
-        } else if (BuiltInThemes.DARK_ID.equals(currentThemeId)) {
-            themeButtons.check(R.id.darkThemeButton);
-        } else if (BuiltInThemes.BLACK_ID.equals(currentThemeId)) {
-            themeButtons.check(R.id.blackThemeButton);
-        } else {
-            themeButtons.check(R.id.systemThemeButton);
-        }
-        for (int i = 0; i < themeButtons.getChildCount(); i++) {
-            View child = themeButtons.getChildAt(i);
-            if (child instanceof MaterialButton) {
-                child.setOnLongClickListener(v3 -> {
-                    int buttonId = v3.getId();
-                    if (buttonId == R.id.lightThemeButton) {
-                        MpFeedback.show(activity, activity.getString(R.string.light_theme), null);
-                    } else if (buttonId == R.id.darkThemeButton) {
-                        MpFeedback.show(activity, activity.getString(R.string.dark_theme), null);
-                    } else if (buttonId == R.id.blackThemeButton) {
-                        MpFeedback.show(activity, activity.getString(R.string.black_theme), null);
-                    } else if (buttonId == R.id.systemThemeButton) {
-                        MpFeedback.show(activity, activity.getString(R.string.system_theme), null);
-                    }
-                    return true;
-                });
-            }
-        }
-
-        themeButtons.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
-            if (isChecked) {
-                String pluginId;
-                boolean system = false;
-                if (checkedId == R.id.lightThemeButton) {
-                    themeButtons.check(R.id.lightThemeButton);
-                    pluginId = BuiltInThemes.LIGHT_ID;
-                } else if (checkedId == R.id.darkThemeButton) {
-                    themeButtons.check(R.id.darkThemeButton);
-                    pluginId = BuiltInThemes.DARK_ID;
-                } else if (checkedId == R.id.blackThemeButton) {
-                    themeButtons.check(R.id.blackThemeButton);
-                    pluginId = BuiltInThemes.BLACK_ID;
-                } else {
-                    system = true;
-                    themeButtons.check(R.id.systemThemeButton);
-                    pluginId = BuiltInThemes.SYSTEM_DEFAULT_ID;
-                }
-                ThemePacks.deactivate(activity);
-                group.setSelectionRequired(true);
-                updateInstalledThemeButton(installedThemes, null);
-                applySystemThemeFlag(system);
-                ThemeRegistry.setCurrentId(activity, pluginId);
-                settings.edit().putInt("theme", ThemeRegistry.currentStyleRes(activity)).apply();
-                refreshTheme();
-            }
-        });
 
         setupAppearanceSettings(settingsDialog, settings);
         setupPaneHighlightSettings(settingsDialog, settings);
@@ -975,8 +803,6 @@ public class SettingsController {
                         try {
                             if (result.getResultCode() != Activity.RESULT_OK
                                     || result.getData() == null) return;
-                            io.github.abdurazaaqmohammed.plugins.ipc.PluginThemeRequests
-                                    .handle(activity, e, result.getData());
                             if (isAction) return;
                             Bundle extras = result.getData().getExtras();
                             if (extras == null || !extras.containsKey(PluginContracts.EXTRA_VALUE)) return;
@@ -2388,10 +2214,6 @@ public class SettingsController {
             host.refreshRightMenuDrawer();
         } catch (Exception ignored) {
         }
-    }
-
-    private void applySystemThemeFlag(boolean system) {
-        if (host != null) host.setSystemTheme(system);
     }
 
     private boolean isLogEnabled() {

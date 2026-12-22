@@ -68,8 +68,6 @@ public final class FileIconArt {
             return;
         }
         boolean dark = ThemeRegistry.isDarkTheme(context);
-        Integer packFolder = ThemeRegistry.packColorOrNull(context, "folder_icon_bg");
-        Integer packFile = ThemeRegistry.packColorOrNull(context, "file_icon_bg");
         int save = canvas.save();
         float scale = sizePx / ARTBOARD;
         canvas.scale(scale, scale);
@@ -79,7 +77,7 @@ public final class FileIconArt {
             canvas.translate(10f, 10f);
             canvas.scale(0.8f, 0.8f);
         }
-        renderSpec(canvas, spec, parentUp, dark, packFolder, packFile);
+        renderSpec(canvas, spec, parentUp, dark, null, null);
         canvas.restoreToCount(save);
     }
 
@@ -88,14 +86,10 @@ public final class FileIconArt {
         float density = Math.max(1f, res.getDisplayMetrics().density);
         int sizePx = Math.min(192, Math.max(96, Math.round(48f * density)));
         boolean dark = ThemeRegistry.isDarkTheme(context);
-        Integer packFolder = ThemeRegistry.packColorOrNull(context, "folder_icon_bg");
-        Integer packFile = ThemeRegistry.packColorOrNull(context, "file_icon_bg");
 
         String key = kindKey(spec, parentUp)
                 + '|' + (dark ? 'D' : 'L')
-                + '|' + sizePx
-                + '|' + (packFolder == null ? "-" : Integer.toHexString(packFolder))
-                + '|' + (packFile == null ? "-" : Integer.toHexString(packFile));
+                + '|' + sizePx;
 
         Bitmap bitmap = BITMAP_CACHE.get(key);
         if (bitmap == null || bitmap.isRecycled()) {

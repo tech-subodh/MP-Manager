@@ -1,55 +1,59 @@
 package io.github.abdurazaaqmohammed.ui.common.theme;
 
-import android.app.Activity;
+import android.content.Context;
+import android.content.res.Configuration;
 
 import androidx.appcompat.app.AppCompatDelegate;
 
 import com.honey.product.R;
 
 /**
- * Bundled themes backed by styles.xml. Keeps theme choice out of
- * AndroidManifest hardcodes; manifest keeps one default, BaseActivity
- * overrides it per user selection.
+ * Defines the two built-in themes backed by styles.xml: Default Light and Default Dark.
  */
 public final class BuiltInThemes {
 
-    public static final String SYSTEM_DEFAULT_ID = "system_default";
     public static final String LIGHT_ID = "myapp_light";
     public static final String DARK_ID = "myapp_dark";
-    public static final String BLACK_ID = "myapp_black";
 
     private BuiltInThemes() {
     }
 
-    public static void registerAll() {
-        ThemeRegistry.register(new Simple(SYSTEM_DEFAULT_ID, "System default",
-                R.style.Theme_MyApp_System,
-                AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM));
-        ThemeRegistry.register(new Simple(LIGHT_ID, "Light",
-                R.style.Theme_MyApp_Light, AppCompatDelegate.MODE_NIGHT_NO));
-        ThemeRegistry.register(new Simple(DARK_ID, "Dark",
-                R.style.Theme_MyApp_Dark, AppCompatDelegate.MODE_NIGHT_YES));
-        ThemeRegistry.register(new Simple(BLACK_ID, "Black",
-                R.style.Theme_MyApp_Black, AppCompatDelegate.MODE_NIGHT_YES));
+    /** Returns true only for the two supported built-in theme IDs. */
+    public static boolean isSupported(String id) {
+        return LIGHT_ID.equals(id) || DARK_ID.equals(id);
     }
 
-    private static final class Simple implements ThemePlugin {
-        private final String id;
-        private final String name;
-        private final int style;
-        private final int mode;
+    /**
+     * Maps any saved or legacy theme ID to one of the two supported modes.
+     * Removed black theme falls back to Dark; unknown or removed IDs fall back
+     * to the current device night mode without crashing.
+     */
+    public static String normalize(Context context, String id) {
+        if (LIGHT_ID.equals(id)) return LIGHT_ID;
+        if (DARK_ID.equals(id)) return DARK_ID;
+        if ("myapp_black".equals(id)) return DARK_ID;
+        return isDeviceNight(context) ? DARK_ID : LIGHT_ID;
+    }
 
-        Simple(String id, String name, int style, int mode) {
-            this.id = id;
-            this.name = name;
-            this.style = style;
-            this.mode = mode;
+    /** Returns the style resource for a supported theme ID. */
+    public static int styleRes(String id) {
+        return DARK_ID.equals(id) ? R.style.Theme_MyApp_Dark : R.style.Theme_MyApp_Light;
+    }
+
+    /** Returns the AppCompat night mode for a supported theme ID. */
+    public static int nightMode(String id) {
+        return DARK_ID.equals(id)
+                ? AppCompatDelegate.MODE_NIGHT_YES
+                : AppCompatDelegate.MODE_NIGHT_NO;
+    }
+
+    private static boolean isDeviceNight(Context context) {
+        if (context == null) return false;
+        try {
+            int uiMode = context.getResources().getConfiguration().uiMode;
+            return (uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        } catch (Exception ignored) {
+            return false;
         }
-
-        @Override public String id() { return id; }
-        @Override public String displayName() { return name; }
-        @Override public int styleRes() { return style; }
-        @Override public int nightMode() { return mode; }
-        @Override public void apply(Activity activity) { }
     }
 }

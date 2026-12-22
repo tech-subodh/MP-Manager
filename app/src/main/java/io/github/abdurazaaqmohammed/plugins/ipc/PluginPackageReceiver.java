@@ -4,7 +4,6 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
-import io.github.abdurazaaqmohammed.plugins.themes.ThemePacks;
 import io.github.abdurazaaqmohammed.util.misc.PackageMetaCache;
 
 /**
@@ -26,10 +25,6 @@ public class PluginPackageReceiver extends BroadcastReceiver {
                     || Intent.ACTION_PACKAGE_FULLY_REMOVED.equals(action))
                     && !intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) {
                 PluginHost.removeTrust(context.getApplicationContext(), pkg);
-                ThemePacks.onPackageRemoved(context.getApplicationContext(), pkg);
-            } else if (Intent.ACTION_PACKAGE_ADDED.equals(action)
-                    || Intent.ACTION_PACKAGE_REPLACED.equals(action)) {
-                ThemePacks.onPackageReplaced(context.getApplicationContext(), pkg);
             }
             // Sidebar/file-menu entry caches (60s TTL) would otherwise show a
             // stale plugin list after installs/uninstalls/replacements.

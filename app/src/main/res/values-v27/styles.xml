@@ -1,27 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- API 27+: windowLightNavigationBar works, so light themes can keep the
+    <!-- API 27+: windowLightNavigationBar works, so light theme keeps the
          surface-colored navigation bar with dark system icons. -->
-    <style name="Theme.MyApp.System" parent="@style/Theme.MPManager.LightPalette">
-        <item name="mpTopBarSurface">@color/mp_light_status_bar</item>
-        <item name="mpTopBarContentColor">@android:color/white</item>
-        <item name="mpTopBarSubtitleColor">@color/mp_light_top_bar_subtitle</item>
-        <item name="mpDrawerIconBadgeColor">@color/mp_light_drawer_icon_badge</item>
-        <item name="mpDrawerIconGlyphColor">@color/mp_light_drawer_icon_glyph</item>
-        <item name="android:statusBarColor">@color/mp_light_status_bar</item>
-        <item name="android:navigationBarColor">?attr/colorSurface</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar">true</item>
-        <item name="android:windowActivityTransitions">true</item>
-        <item name="android:windowContentTransitions">true</item>
-        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.MPManager.Small</item>
-        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.MPManager.Medium</item>
-        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.MPManager.Large</item>
-        <item name="materialAlertDialogTheme">@style/ThemeOverlay.MPManager.MaterialAlertDialog</item>
-        <item name="alertDialogTheme">@style/ThemeOverlay.MPManager.AlertDialog</item>
-        <item name="materialButtonStyle">@style/Widget.MPManager.Button</item>
-        <item name="materialButtonOutlinedStyle">@style/Widget.MPManager.Button.Outlined</item>
-    </style>
     <style name="Theme.MyApp.Light" parent="@style/Theme.MPManager.LightPalette">
         <item name="android:statusBarColor">@color/mp_light_status_bar</item>
         <item name="android:navigationBarColor">@color/mp_light_bottom_bar</item>

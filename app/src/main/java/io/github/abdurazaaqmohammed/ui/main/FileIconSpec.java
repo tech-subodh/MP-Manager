@@ -2,7 +2,6 @@ package io.github.abdurazaaqmohammed.ui.main;
 
 import com.honey.product.R;
 import io.github.abdurazaaqmohammed.feature.apk.ApkIconHelper;
-import io.github.abdurazaaqmohammed.plugins.themes.ThemePacks;
 import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
 import io.github.abdurazaaqmohammed.util.io.FileUtils;
 
@@ -249,66 +248,27 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
         return "file";
     }
 
-    /**
-     * Resolves an optional pack icon for {@code key}, preferring the
-     * current dark/light variant and falling back to the base key. Returns
-     * null when no active pack supplies it (or the file is unusable).
-     */
+    /** Returns null now that theme packs are removed. */
     public static File packIconFile(Context context, String key) {
-        if (context == null || key == null) return null;
-        ThemePacks.Snapshot pack = ThemePacks.active(context);
-        if (pack == null || pack.iconFiles == null || pack.iconFiles.isEmpty()) return null;
-        String variant = ThemeRegistry.isDarkTheme(context) ? key + "_dark" : key + "_light";
-        File file = pack.iconFiles.get(variant);
-        if (file == null) file = pack.iconFiles.get(key);
-        return file != null && file.isFile() ? file : null;
+        return null;
     }
 
-    /** Cached immutable pack bitmaps keyed by absolute path + mtime. Never recycled. */
-    private static final LruCache<String, Bitmap> PACK_BITMAPS = new LruCache<>(24);
-
-    /** Decodes (and caches) an optional pack icon as a shared, immutable Bitmap, or null.
-     *  Public: bookmark-shortcut rendering lives in {@code feature.files}. */
+    /** Returns null now that theme packs are removed. */
     public static Bitmap packBitmap(Context context, String key) {
-        File file = packIconFile(context, key);
-        if (file == null) return null;
-        String cacheKey = file.getAbsolutePath() + '@' + file.lastModified();
-        Bitmap cached = PACK_BITMAPS.get(cacheKey);
-        if (cached != null) return cached;
-        try {
-            BitmapFactory.Options bounds = new BitmapFactory.Options();
-            bounds.inJustDecodeBounds = true;
-            BitmapFactory.decodeFile(file.getAbsolutePath(), bounds);
-            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null;
-            Bitmap bitmap = BitmapFactory.decodeFile(file.getAbsolutePath());
-            if (bitmap == null) return null;
-            PACK_BITMAPS.put(cacheKey, bitmap);
-            return bitmap;
-        } catch (Exception | OutOfMemoryError ignored) {
-            return null;
-        }
+        return null;
     }
 
-    /**
-     * Returns a fresh drawable from an active pack for {@code key}, or
-     * {@code fallback} when no pack supplies it. Consumers keep their exact
-     * built-in appearance by default while allowing an optional override.
-     * Each call creates a new drawable so shared bitmap state is never
-     * mutated.
-     */
+    /** Returns {@code fallback} directly now that theme packs are removed. */
     public static Drawable packOverlay(Context context, String key, Drawable fallback) {
-        Bitmap bitmap = packBitmap(context, key);
-        return bitmap != null ? new BitmapDrawable(context.getResources(), bitmap) : fallback;
+        return fallback;
     }
 
     /** Convenience overlay for a resource id fallback, resolved with the current theme. */
     public static Drawable packOverlay(Context context, String key, int fallbackRes) {
-        Drawable fallback = ResourcesCompat.getDrawable(context.getResources(), fallbackRes, context.getTheme());
-        return packOverlay(context, key, fallback);
+        return ResourcesCompat.getDrawable(context.getResources(), fallbackRes, context.getTheme());
     }
 
-    /** Drawable for this spec: a pack PNG when the active pack overrides this
-     *  key, otherwise the built-in 3D/flat rendering (preference-driven). */
+    /** Drawable for this spec using the built-in 3D/flat rendering. */
     public Drawable drawable(Context context) {
         if (this == JAR) {
             return ResourcesCompat.getDrawable(context.getResources(), R.drawable.ic_file_jar, context.getTheme());
@@ -316,33 +276,18 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
         if (this == ZIP) {
             return ResourcesCompat.getDrawable(context.getResources(), R.drawable.ic_file_zip, context.getTheme());
         }
-        Bitmap pack = packBitmap(context, iconKey());
-        if (pack != null) return new BitmapDrawable(context.getResources(), pack);
-        if (customTileColor(context) != null) return FileIconArt.drawable(context, this);
         int tile = standardTileDrawable(this);
         if (tile != 0) return ResourcesCompat.getDrawable(context.getResources(), tile, context.getTheme());
         return FileIconArt.drawable(context, this);
     }
 
-    /**
-     * Parent ("..") row icon: a pack may override with the "parent_folder"
-     * key; otherwise the built-in parent folder rendering applies.
-     */
+    /** Parent ("..") row icon using the built-in folder rendering. */
     public static Drawable parentDrawable(Context context) {
-        Bitmap pack = packBitmap(context, "parent_folder");
-        if (pack != null) return new BitmapDrawable(context.getResources(), pack);
         return FOLDER.drawable(context);
     }
 
     /** Classic flat vector tile drawable used when 3D icons preference is disabled. */
     public Drawable flatDrawable(Context context) {
-        Integer customTile = customTileColor(context);
-        if (customTile != null && this == FOLDER) {
-            return legacyFlatTile(context, R.drawable.ic_folder_mt, customTile, foreground);
-        }
-        if (customTile != null && this == FILE) {
-            return legacyFlatTile(context, R.drawable.baseline_insert_drive_file_24, customTile, foreground);
-        }
         int tile = standardTileDrawable(this);
         if (tile != 0) return ResourcesCompat.getDrawable(context.getResources(), tile, context.getTheme());
         float density = context.getResources().getDisplayMetrics().density;
@@ -357,12 +302,6 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
         int inset = Math.round(6 * density);
         layer.setLayerInset(1, inset, inset, inset, inset);
         return layer;
-    }
-
-    private Integer customTileColor(Context context) {
-        if (this == FOLDER) return ThemeRegistry.packColorOrNull(context, "folder_icon_bg");
-        if (this == FILE) return ThemeRegistry.packColorOrNull(context, "file_icon_bg");
-        return null;
     }
 
     private static Drawable legacyFlatTile(Context context, int glyph, int tileColor, int foreground) {

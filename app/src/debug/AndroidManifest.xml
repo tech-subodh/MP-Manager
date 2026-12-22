@@ -6,16 +6,6 @@
          screens before those screens have been reviewed. -->
     <application android:supportsRtl="true">
 
-        <!-- Debug-only lifecycle host for ThemePackPalette / ThemeRegistry
-             instrumented coverage. Declared in the debug source set (NOT the
-             androidTest manifest) because androidTest-manifest components
-             merge into the test APK's own package and cannot be resolved or
-             launched from the app process the instrumentation runs in.
-             exported=false; launched only by the in-process test. -->
-        <activity
-            android:name="io.github.abdurazaaqmohammed.ui.common.theme.ThemePackPaletteTestActivity"
-            android:exported="false" />
-
         <!-- Debug-only launch path for the AXML diff screen so it can be
              exercised from adb against local sample APKs. Release keeps the
              activity unexported. -->
@@ -29,21 +19,21 @@
         <activity
             android:name="io.github.abdurazaaqmohammed.ui.common.components.gallery.ComponentGalleryActivity"
             android:exported="true"
-            android:theme="@style/Theme.MyApp.System" />
+            android:theme="@style/Theme.MyApp.Light" />
 
         <!-- Debug-only reference form for FormPageScaffold. Reached from the
              gallery toolbar menu; no production settings or data. -->
         <activity
             android:name="io.github.abdurazaaqmohammed.ui.common.components.gallery.FormReferenceActivity"
             android:exported="true"
-            android:theme="@style/Theme.MyApp.System" />
+            android:theme="@style/Theme.MyApp.Light" />
 
         <!-- Debug-only reference list for ListPageScaffold. Reached from the
              gallery toolbar menu; no production settings or data. -->
         <activity
             android:name="io.github.abdurazaaqmohammed.ui.common.components.gallery.ListReferenceActivity"
             android:exported="true"
-            android:theme="@style/Theme.MyApp.System" />
+            android:theme="@style/Theme.MyApp.Light" />
 
     </application>
 

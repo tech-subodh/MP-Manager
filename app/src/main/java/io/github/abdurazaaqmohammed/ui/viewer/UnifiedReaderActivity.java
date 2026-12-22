@@ -91,7 +91,6 @@ import io.github.abdurazaaqmohammed.feature.reader.ReaderPackDownloader;
 import io.github.abdurazaaqmohammed.feature.reader.ReaderSettings;
 import io.github.abdurazaaqmohammed.feature.reader.ReaderStore;
 import io.github.abdurazaaqmohammed.feature.reader.TextBookEngine;
-import io.github.abdurazaaqmohammed.plugins.themes.ThemePacks;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;
 import io.github.abdurazaaqmohammed.ui.common.components.MpFeedback;
@@ -2191,17 +2190,7 @@ public class UnifiedReaderActivity extends BaseActivity {
     // ---------- Theme / window application ----------
 
     private ReaderSettings.Palette themePalette() {
-        ReaderSettings.Palette base = settings.palette(isSystemNight());
-        if (settings.themeMode() == ReaderSettings.ThemeMode.SYSTEM
-                && ThemePacks.active(this) != null) {
-            int bg = ThemeRegistry.packColor(this, "colorSurface", base.background);
-            int fg = ThemeRegistry.packColor(this, "colorOnSurface", base.foreground);
-            int muted = ThemeRegistry.packColor(this, "colorOnSurfaceVariant", base.muted);
-            int link = ThemeRegistry.packColor(this, "colorPrimary", base.link);
-            int selection = ThemeRegistry.packColor(this, "colorPrimaryContainer", base.selection);
-            return new ReaderSettings.Palette(bg, fg, muted, link, selection);
-        }
-        return base;
+        return settings.palette(isSystemNight());
     }
 
     private boolean isSystemNight() {
@@ -2229,24 +2218,6 @@ public class UnifiedReaderActivity extends BaseActivity {
     private void applyPalette(ReaderSettings.Palette palette) {
         if (contentContainer != null) contentContainer.setBackgroundColor(palette.background);
         if (webView != null) webView.setBackgroundColor(palette.background);
-        if (ThemePacks.active(this) != null) {
-            Integer packSurface = ThemeRegistry.packColorOrNull(this, "colorSurface");
-            Integer packOnSurface = ThemeRegistry.packColorOrNull(this, "colorOnSurface");
-            Integer packMuted = ThemeRegistry.packColorOrNull(this, "colorOnSurfaceVariant");
-            if (toolbar != null && packSurface != null) toolbar.setBackgroundColor(packSurface);
-            if (toolbar != null && packOnSurface != null) {
-                toolbar.setTitleTextColor(packOnSurface);
-                if (toolbar.getNavigationIcon() != null) {
-                    toolbar.getNavigationIcon().mutate().setTint(packOnSurface);
-                }
-                if (toolbar.getOverflowIcon() != null) {
-                    toolbar.getOverflowIcon().mutate().setTint(packOnSurface);
-                }
-            }
-            if (bottomBar != null && packSurface != null) bottomBar.setBackgroundColor(packSurface);
-            if (unitLabel != null && packOnSurface != null) unitLabel.setTextColor(packOnSurface);
-            if (percentLabel != null && packMuted != null) percentLabel.setTextColor(packMuted);
-        }
         if (brightnessOverlay != null) applyBrightnessOverlay();
     }
 

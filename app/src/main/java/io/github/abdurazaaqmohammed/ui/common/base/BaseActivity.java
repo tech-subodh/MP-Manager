@@ -106,9 +106,8 @@ public abstract class BaseActivity extends AppCompatActivity {
         // the plugin and accent overlays installed before super.onCreate.
         try {
             getDelegate().setLocalNightMode(
-                    ThemeRegistry.modeFor(base, ThemeRegistry.appliedBaseId(base)));
+                    ThemeRegistry.modeFor(base, ThemeRegistry.getCurrentId(base)));
         } catch (Exception ignored) {
-            // Keep applySaved's defensive handling of external theme plugins.
         }
         super.attachBaseContext(base);
         LanguagePacks.sync(this);
@@ -121,8 +120,6 @@ public abstract class BaseActivity extends AppCompatActivity {
         appliedLangGeneration = LanguagePacks.generation();
         // Theme must be set before super.onCreate so inflation uses it.
         ThemeRegistry.applySaved(this);
-        // Stacked accent overlay (also before super.onCreate).
-        ThemeRegistry.applyAccent(this);
         // Font factory must also wrap AppCompat's, so install before super.onCreate.
         AppFont.installFactory(this);
         appliedFontEpoch = AppFont.currentEpoch();
@@ -130,8 +127,8 @@ public abstract class BaseActivity extends AppCompatActivity {
         if (savedInstanceState == null) {
             pendingParkedState = MinimizedEditors.takePendingParkedState(getIntent());
         }
-        // Capture the shared theme revision once the theme is fully applied;
-        // later bumps (selection change, import/refresh, accent) recreate us.
+        // Capture the shared theme revision once the theme is applied;
+        // later toggles recreate us unless the activity overrides onThemeChanged.
         appliedThemeEpoch = ThemeRegistry.currentEpoch();
         // Weakly held by the registry; unregistered in onDestroy. The
         // listener only acts while foregrounded — backgrounded activities
@@ -152,13 +149,11 @@ public abstract class BaseActivity extends AppCompatActivity {
             });
             ViewCompat.requestApplyInsets(content);
         }
-        // System bars + scoped wallpaper background for every themed
-        // activity; activities with their own wrapper override
-        // themeAppliesSystemBars() (MainActivity keeps its wrapper).
+        // System bars for every themed activity; activities with their own
+        // wrapper override themeAppliesSystemBars() (MainActivity keeps its wrapper).
         if (themeAppliesSystemBars()) {
             ThemeRegistry.applySystemBars(this);
         }
-        ThemeRegistry.applyActivityBackgroundSmart(this);
     }
 
     @Override

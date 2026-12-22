@@ -49,7 +49,6 @@ import androidx.preference.PreferenceManager;
 
 import com.honey.product.R;
 import io.github.abdurazaaqmohammed.ui.common.util.UiButtons;
-import io.github.abdurazaaqmohammed.ui.common.util.ThemeDialogs;
 import io.github.abdurazaaqmohammed.ui.main.SidebarAdapter;
 import io.github.abdurazaaqmohammed.plugins.ipc.PluginContracts;
 import io.github.abdurazaaqmohammed.plugins.ipc.PluginHost;
@@ -96,8 +95,7 @@ public class ToolsHubActivity extends BaseActivity {
         toolbar.setTitle(R.string.sidebar_tools);
         toolbar.setNavigationIcon(androidx.appcompat.R.drawable.abc_ic_ab_back_material);
         toolbar.setNavigationOnClickListener(v -> finish());
-        toolbar.getMenu().add(0, 1, 0, R.string.tools_hub_theme).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER);
-        toolbar.getMenu().add(0, 3, 2, R.string.plugin_info).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER);
+        toolbar.getMenu().add(0, 3, 0, R.string.plugin_info).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER);
         toolbar.setOnMenuItemClickListener(item -> {
             if (item.getItemId() == 3) {
                 AlertDialog infoDialog = DialogUtil.showHorizontal(BaseDialog.builder(this)
@@ -107,8 +105,7 @@ public class ToolsHubActivity extends BaseActivity {
                 applyChrome(infoDialog);
                 return true;
             }
-            ThemeDialogs.showThemeChooser(ToolsHubActivity.this);
-            return true;
+            return false;
         });
         searchInput = findViewById(R.id.tools_search);
         emptyState = findViewById(R.id.tools_empty);

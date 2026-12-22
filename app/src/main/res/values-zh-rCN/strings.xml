@@ -8,20 +8,6 @@
     <string name="about_tap_for_license">点击项目查看其许可证和源码链接</string>
 
     <string name="about_version">版本 %1$s</string>
-    <string name="accent_color">编辑主题配色</string>
-    <string name="accent_custom">自定义</string>
-    <string name="accent_custom_value">自定义（%1$s）</string>
-    <string name="accent_follow_material">跟随 Material 颜色</string>
-    <string name="accent_follow_system">跟随系统</string>
-    <string name="accent_preset_amber">琥珀色</string>
-    <string name="accent_preset_blue">蓝色</string>
-    <string name="accent_preset_green">绿色</string>
-    <string name="accent_preset_orange">橙色</string>
-    <string name="accent_preset_pink">粉色</string>
-    <string name="accent_preset_purple">紫色</string>
-    <string name="accent_preset_red">红色</string>
-    <string name="accent_preset_teal">青色</string>
-    <string name="accent_preset_magenta">品红</string>
     <string name="color_scheme_title">配色方案</string>
     <string name="accessibility_permission_description">请为 %1$s 启用无障碍服务，以便使用 UI 分析</string>
     <string name="accessibility_permission_title">无障碍</string>
@@ -514,7 +500,6 @@
     <string name="bg_color_label">背景色</string>
     <string name="bg_format">背景：%s</string>
     <string name="big_endian">大端序</string>
-    <string name="black_theme">黑色主题</string>
     <string name="bold">粗体</string>
     <string name="bookmark">书签</string>
     <string name="bookmark_added_message">\'%s\' 已添加到书签</string>
@@ -949,7 +934,6 @@
     <string name="customize_right_menu">右侧菜单排序</string>
     <string name="customize_right_menu_hint">长按可拖动项目到任意位置</string>
     <string name="cut_line">剪切行</string>
-    <string name="dark_theme">深色主题</string>
     <string name="switch_to_dark_theme">切换到深色主题</string>
     <string name="data_dir">数据目录</string>
     <string name="data_type">数据类型</string>
@@ -1984,16 +1968,10 @@
     <string name="installation_complete">安装完成</string>
     <string name="installation_failed">安装失败</string>
     <string name="installed_successfully">%1$s 安装成功</string>
-    <string name="installed_theme_current">已安装的主题：%1$s</string>
-    <string name="installed_theme_description">%1$s（%2$s）</string>
 
     
 
     
-    <string name="installed_theme_import_failed">无法导入此主题。当前主题未更改。</string>
-    <string name="installed_theme_selected">%1$s（已选中）</string>
-    <string name="installed_themes">已安装的主题</string>
-    <string name="installed_themes_empty">安装兼容的主题 APK 后，它会显示在这里。</string>
     <string name="installed_version">已安装版本</string>
     <string name="installer">安装来源</string>
     <string name="installer_custom_pkg">自定义安装包</string>
@@ -2162,7 +2140,6 @@
     <string name="library_tool_title">书库</string>
     <string name="library_unfavorite">取消收藏</string>
     <string name="library_unknown_author">未知作者</string>
-    <string name="light_theme">浅色主题</string>
     <string name="switch_to_light_theme">切换到浅色主题</string>
     <string name="linebreak_type_set_to">换行类型已设置为 %1$s</string>
     <string name="link">打开链接</string>
@@ -3906,7 +3883,6 @@
     <string name="system_overlay_description">请允许 %1$s 显示在其他应用上层权限，以便使用 UI 分析</string>
     <string name="system_overlay_title">系统叠加层</string>
     <string name="system_settings">系统</string>
-    <string name="system_theme">系统主题</string>
     <string name="tab_files">文件</string>
     <string name="tab_shell">&gt;_ Shell</string>
     <string name="tap_action">点击操作</string>
@@ -3958,7 +3934,6 @@
     <string name="tools_hub_remove">移除</string>
     <string name="tools_hub_status">状态：</string>
     <string name="tools_hub_summary">%1$d 个工具</string>
-    <string name="tools_hub_theme">主题</string>
     <string name="tools_hub_trust">信任</string>
     <string name="tools_hub_trusted">已信任</string>
     <string name="tools_section">工具</string>

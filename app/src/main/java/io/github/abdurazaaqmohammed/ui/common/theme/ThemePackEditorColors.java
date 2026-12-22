@@ -376,30 +376,14 @@ public final class ThemePackEditorColors {
             if (context == null) return "0||0|0";
             int epoch = ThemeRegistry.currentEpoch();
             String themeId = ThemeRegistry.appliedBaseId(context);
-            Map<String, Integer> colors = activePackColors(context);
-            Map<String, Integer> syntax = ThemeRegistry.editorSyntax(context);
-            return signatureOf(epoch, themeId, colors, syntax);
+            return signatureOf(epoch, themeId, Collections.emptyMap(), Collections.emptyMap());
         } catch (Exception e) {
             return "error";
         }
     }
 
-    private static Map<String, Integer> activePackColors(Context context) {
-        try {
-            io.github.abdurazaaqmohammed.plugins.themes.ThemePacks.Snapshot pack =
-                    io.github.abdurazaaqmohammed.plugins.themes.ThemePacks.active(context);
-            return pack == null ? Collections.<String, Integer>emptyMap() : pack.colors;
-        } catch (Exception e) {
-            return Collections.emptyMap();
-        }
-    }
-
     /**
-     * Base editor theme asset name for the currently APPLIED theme:
-     * {@link ThemeRegistry#modeFor} on {@link ThemeRegistry#appliedBaseId};
-     * the configuration is consulted only when the mode follows the system
-     * (the applied id cannot answer by itself). Never reads the activity's
-     * possibly stale applied uiMode as the primary source.
+     * Base editor theme asset name for the currently applied Light or Dark theme.
      */
     public static String baseThemeAssetName(Context context) {
         try {
@@ -421,38 +405,19 @@ public final class ThemePackEditorColors {
         }
     }
 
-    /** True when the active pack ships the given editor surface token. */
+    /** Always false now that theme packs are removed. */
     public static boolean hasEditorToken(Context context, String token) {
-        return activePackColors(context).containsKey(token);
+        return false;
     }
 
-    /**
-     * Applies the pack's editor surface tokens and (non-TextMate) syntax
-     * category slots to the given scheme. Only present tokens produce
-     * {@code setColor} calls; the scheme instance must be per-editor. Returns
-     * the number of colors applied. Never throws.
-     */
+    /** Ensures indent guide colors stay visible against the active editor scheme. */
     public static int applyToScheme(Context context, EditorColorScheme scheme) {
         if (scheme == null || context == null) return 0;
-        int applied = 0;
-        boolean surfaceOverridden = false;
         try {
-            Map<Integer, Integer> colorOverrides = schemeColorOverrides(activePackColors(context));
-            surfaceOverridden = colorOverrides.containsKey(EditorColorScheme.WHOLE_BACKGROUND)
-                    || colorOverrides.containsKey(EditorColorScheme.TEXT_NORMAL);
-            for (Map.Entry<Integer, Integer> e : colorOverrides.entrySet()) {
-                scheme.setColor(e.getKey(), e.getValue());
-                applied++;
-            }
-            for (Map.Entry<Integer, Integer> e : syntaxSchemeOverrides(
-                    ThemeRegistry.editorSyntax(context)).entrySet()) {
-                scheme.setColor(e.getKey(), e.getValue());
-                applied++;
-            }
-            applyIndentGuideColors(scheme, surfaceOverridden);
+            applyIndentGuideColors(scheme, false);
         } catch (Exception ignored) {
         }
-        return applied;
+        return 0;
     }
 
     /**
@@ -541,76 +506,34 @@ public final class ThemePackEditorColors {
         return (0.299 * r + 0.587 * g + 0.114 * b) < 128.0;
     }
 
-    /** True when the active pack ships any syntax category at all. */
+    /** Always false now that theme packs are removed. */
     public static boolean hasEditorSyntax(Context context) {
-        try {
-            return !ThemeRegistry.editorSyntax(context).isEmpty();
-        } catch (Exception e) {
-            return false;
-        }
+        return false;
     }
 
-    private static final class CachedMergedTheme {
-        final String key;
-        final IThemeSource source;
-        CachedMergedTheme(String key, IThemeSource source) {
-            this.key = key;
-            this.source = source;
-        }
-    }
-
-    private static volatile CachedMergedTheme sMergedTheme;
-
-    /**
-     * Host-owned {@link IThemeSource} = base editor theme
-     * ({@code assets/themes/<baseThemeAssetName>}) with the pack's canonical
-     * syntax selectors merged in (see {@link #mergeThemeJson}). Cached by
-     * (base theme name, registry epoch) - the epoch is the theme revision,
-     * so a pack change always rebuilds. Returns null when no syntax is
-     * shipped or the asset is unreadable; callers then keep the plain global
-     * registry path (no pack = existing behavior).
-     */
+    /** Returns null when no pack syntax overrides exist. */
     public static IThemeSource mergedThemeSource(Context context) {
-        try {
-            if (context == null || !hasEditorSyntax(context)) return null;
-            String baseName = baseThemeAssetName(context);
-            String key = baseName + "#" + ThemeRegistry.currentEpoch();
-            CachedMergedTheme cached = sMergedTheme;
-            if (cached != null && cached.key.equals(key)) return cached.source;
-            String baseJson = readAssetTheme(context, baseName);
-            if (baseJson == null) return null;
-            String merged = mergeThemeJson(baseJson, ThemeRegistry.editorSyntax(context));
-            IThemeSource source = IThemeSource.fromString(
-                    IThemeSource.ContentType.JSON, merged);
-            sMergedTheme = new CachedMergedTheme(key, source);
-            return source;
-        } catch (Exception e) {
-            return null;
-        }
+        return null;
     }
 
     /**
-     * Builds a per-editor {@link IThemeSource} combining the active base theme,
-     * optional pack syntax overrides, and optional custom-syntax scope colors.
-     * Returns null when neither pack syntax nor custom scope colors apply.
+     * Builds a per-editor {@link IThemeSource} combining the active base theme
+     * and optional custom-syntax scope colors. Returns null when custom scope
+     * colors do not apply.
      */
     public static IThemeSource mergedThemeSource(
             Context context, Map<String, String> customSyntaxColors) {
-        if (customSyntaxColors == null || customSyntaxColors.isEmpty()) {
-            return mergedThemeSource(context);
+        if (customSyntaxColors == null || customSyntaxColors.isEmpty() || context == null) {
+            return null;
         }
-        if (context == null) return null;
         try {
             String baseName = baseThemeAssetName(context);
             String baseJson = readAssetTheme(context, baseName);
             if (baseJson == null) return null;
-            String merged = hasEditorSyntax(context)
-                    ? mergeThemeJson(baseJson, ThemeRegistry.editorSyntax(context))
-                    : baseJson;
-            merged = appendScopeColorRules(merged, customSyntaxColors);
+            String merged = appendScopeColorRules(baseJson, customSyntaxColors);
             return IThemeSource.fromString(IThemeSource.ContentType.JSON, merged);
         } catch (Exception e) {
-            return mergedThemeSource(context);
+            return null;
         }
     }
 

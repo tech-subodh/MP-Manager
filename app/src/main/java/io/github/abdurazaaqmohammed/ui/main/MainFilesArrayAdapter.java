@@ -26,7 +26,6 @@ import io.github.abdurazaaqmohammed.plugins.ext.ExtensionRegistry;
 import io.github.abdurazaaqmohammed.plugins.ext.FileMenuAction;
 import io.github.abdurazaaqmohammed.plugins.ipc.ExternalActions;
 import io.github.abdurazaaqmohammed.plugins.ipc.PluginContracts;
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginThemeRequests;
 import io.github.abdurazaaqmohammed.plugins.ipc.PluginTrust;
 import io.github.abdurazaaqmohammed.privilege.api.PrivilegeManager;
 import io.github.abdurazaaqmohammed.privilege.internal.RootFile;
@@ -765,9 +764,6 @@ public class MainFilesArrayAdapter extends RecyclerView.Adapter<MainFilesArrayAd
                     context.launchExternalFile(intent, result -> {
                         try {
                             Intent data = result == null ? null : result.getData();
-                            if (result != null && result.getResultCode() == Activity.RESULT_OK) {
-                                PluginThemeRequests.handle(context, entry, data);
-                            }
                             String msg = data == null ? null : data.getStringExtra(
                                     PluginContracts.EXTRA_MESSAGE);
                             if (msg == null || msg.isEmpty()) {

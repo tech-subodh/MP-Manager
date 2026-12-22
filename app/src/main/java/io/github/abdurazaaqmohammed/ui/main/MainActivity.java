@@ -47,9 +47,7 @@ import io.github.abdurazaaqmohammed.plugins.ipc.ExternalActions;
 import io.github.abdurazaaqmohammed.plugins.ipc.HookRegistry;
 import io.github.abdurazaaqmohammed.plugins.ipc.PluginContracts;
 import io.github.abdurazaaqmohammed.plugins.ipc.PluginEvents;
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginThemeRequests;
 import io.github.abdurazaaqmohammed.plugins.ipc.PluginTrust;
-import io.github.abdurazaaqmohammed.plugins.themes.ThemePacks;
 import io.github.abdurazaaqmohammed.privilege.api.PrivilegeManager;
 import io.github.abdurazaaqmohammed.privilege.api.ShellSession;
 import io.github.abdurazaaqmohammed.privilege.internal.RootFile;
@@ -308,7 +306,6 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
     private boolean storagePermissionCheckStarted;
     private boolean awaitingAllFilesSettings;
     private View statusBarInsetBackdrop;
-    private boolean systemTheme;
     public int theme;
     private boolean checkForUpdates;
     private File[] currentPane1Files;
@@ -438,14 +435,6 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
 
     public ActivityResultLauncher<String> permissionLauncher() {
         return requestPermissionLauncher;
-    }
-
-    public boolean isSystemTheme() {
-        return systemTheme;
-    }
-
-    public void setSystemTheme(boolean systemTheme) {
-        this.systemTheme = systemTheme;
     }
 
     public boolean isLogEnabled() {
@@ -637,7 +626,6 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         updates.unregister();
         SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(this);
         SharedPreferences.Editor editor = settings.edit()
-                .putBoolean("systemTheme", systemTheme)
                 .putBoolean("checkForUpdates", checkForUpdates)
                 .putInt("theme", theme);
         
@@ -1225,21 +1213,6 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
             } catch (Exception ignored) {
             }
         });
-        if (systemTheme) {
-            int currentNightMode = newConfig.uiMode & Configuration.UI_MODE_NIGHT_MASK;
-            if (currentNightMode == Configuration.UI_MODE_NIGHT_YES) {
-                if (theme != R.style.Theme_MyApp_Dark) {
-                    // BaseActivity re-applies the SYSTEM_DEFAULT plugin on recreate.
-                    theme = R.style.Theme_MyApp_Dark;
-                    recreate();
-                }
-            } else if (currentNightMode == Configuration.UI_MODE_NIGHT_NO) {
-                if (theme != R.style.Theme_MyApp_Light) {
-                    theme = R.style.Theme_MyApp_Light;
-                    recreate();
-                }
-            }
-        }
     }
 
     private ActivityResultLauncher<String> requestPermissionLauncher;
@@ -1356,26 +1329,17 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
     private void setupSystemBars() {
         ThemeRegistry.applySystemBars(this);
         Window window = getWindow();
-        String appliedTheme = ThemeRegistry.appliedBaseId(this);
-        boolean hasActiveThemePack = ThemePacks.active(this) != null;
-        boolean builtInLightAppearance = BuiltInThemes.LIGHT_ID.equals(appliedTheme)
-                || (BuiltInThemes.SYSTEM_DEFAULT_ID.equals(appliedTheme)
-                    && !ThemeRegistry.isDarkTheme(this)
-                    && !hasActiveThemePack);
+        boolean lightAppearance = !ThemeRegistry.isDarkTheme(this);
         WindowInsetsControllerCompat controller =
                 WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
         controller.setAppearanceLightStatusBars(false);
-        if (!hasActiveThemePack) {
-            controller.setAppearanceLightNavigationBars(builtInLightAppearance);
-        }
+        controller.setAppearanceLightNavigationBars(lightAppearance);
         int topBarColor = MaterialColors.getColor(this, R.attr.mpTopBarSurface,
                 window.getStatusBarColor());
         window.setStatusBarColor(topBarColor);
         updateStatusBarInsetBackdrop(topBarColor);
-        if (builtInLightAppearance) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
-                window.setNavigationBarColor(ContextCompat.getColor(this, R.color.mp_light_bottom_bar));
-            }
+        if (lightAppearance && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            window.setNavigationBarColor(ContextCompat.getColor(this, R.color.mp_light_bottom_bar));
         }
         DrawerLayout rootDrawer = findViewById(R.id.drawer_layout);
         if (rootDrawer != null) {
@@ -1422,23 +1386,17 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
 
     private void setupSidebarHeaderActions() {
         ImageView themeButton = findViewById(R.id.sidebarThemeToggleButton);
-        boolean darkTheme = ThemeRegistry.isDarkTheme(this);
-        themeButton.setImageResource(darkTheme ? R.drawable.ic_sun_24 : R.drawable.ic_moon_24);
-        themeButton.setContentDescription(getString(
-                darkTheme ? R.string.switch_to_light_theme : R.string.switch_to_dark_theme));
-        themeButton.setOnClickListener(v -> applyDrawerTheme(ThemeRegistry.isDarkTheme(this)));
+        updateSidebarThemeIcon(themeButton, ThemeRegistry.isDarkTheme(this));
+        themeButton.setOnClickListener(v -> {
+            boolean nextDark = !ThemeRegistry.isDarkTheme(this);
+            applyDrawerTheme(!nextDark);
+            updateSidebarThemeIcon(themeButton, nextDark);
+        });
 
         View overflowButton = findViewById(R.id.sidebarOverflowButton);
-        overflowButton.setOnClickListener(v -> PopupMenus.show(v, menu -> {
-            menu.add(0, R.string.system_theme, 0, R.string.system_theme)
-                    .setIcon(R.drawable.ic_night_mode);
-            menu.add(0, R.string.preferences, 1, R.string.preferences)
-                    .setIcon(R.drawable.baseline_settings_24);
-        }, item -> {
-            if (item.getItemId() == R.string.system_theme) {
-                applyDrawerThemeToSystem();
-                return true;
-            }
+        overflowButton.setOnClickListener(v -> PopupMenus.show(v, menu ->
+                menu.add(0, R.string.preferences, 0, R.string.preferences)
+                        .setIcon(R.drawable.baseline_settings_24), item -> {
             if (item.getItemId() == R.string.preferences) {
                 runFromDrawer(GravityCompat.START, this::showSettingsDialog);
                 return true;
@@ -1447,13 +1405,17 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         }));
     }
 
+    private void updateSidebarThemeIcon(ImageView themeButton, boolean darkTheme) {
+        if (themeButton == null) return;
+        themeButton.setImageResource(darkTheme ? R.drawable.ic_sun_24 : R.drawable.ic_moon_24);
+        themeButton.setContentDescription(getString(
+                darkTheme ? R.string.switch_to_light_theme : R.string.switch_to_dark_theme));
+    }
+
     private void applyDrawerTheme(boolean lightTheme) {
-        ThemePacks.deactivate(this);
-        setSystemTheme(false);
         int style = lightTheme ? R.style.Theme_MyApp_Light : R.style.Theme_MyApp_Dark;
         theme = style;
         PreferenceManager.getDefaultSharedPreferences(this).edit()
-                .putBoolean("systemTheme", false)
                 .putInt("theme", style)
                 .apply();
         ThemeRegistry.setCurrentId(this,
@@ -1461,33 +1423,25 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         setupSystemBars();
     }
 
-    private void applyDrawerThemeToSystem() {
-        ThemePacks.deactivate(this);
-        setSystemTheme(true);
-        theme = ThemeRegistry.currentStyleRes(this);
-        PreferenceManager.getDefaultSharedPreferences(this).edit()
-                .putBoolean("systemTheme", true)
-                .apply();
-        ThemeRegistry.setCurrentId(this, BuiltInThemes.SYSTEM_DEFAULT_ID);
-        setupSystemBars();
-    }
-
     /**
-     * One-time upgrade from legacy theme storage (boolean "systemTheme" +
-     * int style-res "theme") to ThemeRegistry's string id. Runs before
-     * BaseActivity applies the theme so first launch after update is correct.
+     * One-time upgrade from legacy theme storage to Light or Dark ID.
+     * Any removed theme ID falls back cleanly via BuiltInThemes.normalize.
      */
     private void upgradeThemePrefsIfNeeded() {
         try {
             SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
-            if (prefs.contains(ThemeRegistry.PREF_KEY)) return;
-            String id;
-            if (prefs.getBoolean("systemTheme", true)) {
-                id = BuiltInThemes.SYSTEM_DEFAULT_ID;
-            } else {
+            if (prefs.contains(ThemeRegistry.PREF_KEY)) {
+                String saved = prefs.getString(ThemeRegistry.PREF_KEY, null);
+                if (!BuiltInThemes.isSupported(saved)) {
+                    ThemeRegistry.setCurrentId(this, BuiltInThemes.normalize(this, saved));
+                }
+                return;
+            }
+            String id = BuiltInThemes.normalize(this, null);
+            if (!prefs.getBoolean("systemTheme", true)) {
                 int legacy = prefs.getInt("theme", 0);
                 if (legacy == R.style.Theme_MyApp_Light) id = BuiltInThemes.LIGHT_ID;
-                else if (legacy == R.style.Theme_MyApp_Black) id = BuiltInThemes.BLACK_ID;
+                else if (legacy == R.style.Theme_MyApp_Dark) id = BuiltInThemes.DARK_ID;
                 else id = BuiltInThemes.DARK_ID;
             }
             ThemeRegistry.setCurrentId(this, id);
@@ -1499,10 +1453,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
     protected void onCreate(Bundle savedInstanceState) {
         upgradeThemePrefsIfNeeded();
         super.onCreate(savedInstanceState);
-        // BaseActivity applied the ThemeRegistry plugin; sync legacy fields for
-        // status-bar tinting, icon colors and intent extras during transition.
         theme = ThemeRegistry.currentStyleRes(this);
-        systemTheme = BuiltInThemes.SYSTEM_DEFAULT_ID.equals(ThemeRegistry.appliedBaseId(this));
         SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(this);
         PrivilegeManager.Shizuku.init(this);
         DirSizeCache.init(this);
@@ -1709,7 +1660,6 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         uiHelper = new UIHelper(this);
 
         logEnabled = settings.getBoolean("logEnabled", false);
-        systemTheme = BuiltInThemes.SYSTEM_DEFAULT_ID.equals(ThemeRegistry.appliedBaseId(this));
         String homeDir1Path = settings.getString("home1", null);
         homeDir1 = TextUtils.isEmpty(homeDir1Path) ? Environment.getExternalStorageDirectory() : new File(homeDir1Path);
         String homeDir2Path = settings.getString("home2", null);
@@ -4964,11 +4914,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         try {
             Intent intent = ExternalActions.intent(this, entry, PluginContracts.ACTION_HOOK);
             PluginTrust.ensureTrusted(this, entry.plugin, () ->
-                    launchExternalFile(intent, result -> {
-                        if (result != null && result.getResultCode() == RESULT_OK) {
-                            PluginThemeRequests.handle(this, entry, result.getData());
-                        }
-                    }));
+                    launchExternalFile(intent, result -> { }));
         } catch (Exception ignored) {
         }
     }

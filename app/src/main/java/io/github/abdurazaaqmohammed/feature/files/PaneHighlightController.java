@@ -53,11 +53,7 @@ public class PaneHighlightController {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         lp.addRule(RelativeLayout.BELOW, R.id.topBar);
         lp.addRule(RelativeLayout.ABOVE, R.id.bottomBarContainer);
-        View wallpaper = new View(activity);
-        if (ThemeRegistry.applyPaneWallpaper(wallpaper)) {
-            main.addView(wallpaper, 0, new RelativeLayout.LayoutParams(lp));
-        }
-        main.addView(fillLayer, wallpaper.getParent() == null ? 0 : 1, lp);                    // behind the pane row
+        main.addView(fillLayer, 0, lp);                    // behind the pane row
         main.addView(overlayLayer, main.getChildCount(), lp); // on top, pass-through touches
 
         reload();

@@ -16,7 +16,6 @@ import io.github.abdurazaaqmohammed.plugins.ext.ApkMoreAction;
 import io.github.abdurazaaqmohammed.plugins.ext.ExtensionRegistry;
 import io.github.abdurazaaqmohammed.plugins.ipc.ExternalActions;
 import io.github.abdurazaaqmohammed.plugins.ipc.PluginContracts;
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginThemeRequests;
 import io.github.abdurazaaqmohammed.plugins.ipc.PluginTrust;
 import io.github.abdurazaaqmohammed.privilege.api.PrivilegeManager;
 import io.github.abdurazaaqmohammed.re.apk.ApkDeepOptimizer;
@@ -1177,11 +1176,7 @@ public class ApkInfoDialogs {
                                         File outFile = null;
                                         try {
                                             Intent data = result == null ? null : result.getData();
-                                            // The plugin result may carry its own
-                                            // installed theme; the parent handler
-                                            // gates on trust and asks before use.
                                             if (result != null && result.getResultCode() == Activity.RESULT_OK) {
-                                                PluginThemeRequests.handle(context, found, data);
                                                 String outName = data == null ? null : data.getStringExtra(
                                                         PluginContracts.EXTRA_OUTPUT_NAME);
                                                 if (outName == null || outName.isEmpty()

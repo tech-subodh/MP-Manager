@@ -13,8 +13,6 @@ import androidx.interpolator.view.animation.FastOutSlowInInterpolator;
 
 import com.google.android.material.color.MaterialColors;
 import com.honey.product.R;
-
-import io.github.abdurazaaqmohammed.ui.common.theme.BuiltInThemes;
 import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
 
 /**
@@ -70,25 +68,17 @@ public class PaneHighlightView extends View {
         borderStroke = 2 * density;
         cornerRadius = 10 * density;
         fillColor = resolveFillColor(context);
-        int defaultIndicator = ThemeRegistry.isDarkTheme(context)
+        accentColor = ThemeRegistry.isDarkTheme(context)
                 ? MaterialColors.getColor(context, android.R.attr.colorPrimary, 0xFF607D8B)
                 : ContextCompat.getColor(context, R.color.mp_light_pane_indicator);
-        accentColor = ThemeRegistry.packColor(context, "list_highlight", defaultIndicator);
     }
 
     private static int resolveFillColor(Context context) {
-        Integer pack = ThemeRegistry.packColorOrNull(context, "list_highlight");
-        if (pack != null) return pack;
         if (ThemeRegistry.isDarkTheme(context)) {
-            int surface = MaterialColors.getColor(
-                    context, com.google.android.material.R.attr.colorSurface, 0xFF141218);
             int onSurface = MaterialColors.getColor(
                     context, com.google.android.material.R.attr.colorOnSurface, 0xFFE6E1E5);
-            boolean amoled = BuiltInThemes.BLACK_ID.equals(ThemeRegistry.getCurrentId(context))
-                    || (Color.red(surface) <= 18 && Color.green(surface) <= 18 && Color.blue(surface) <= 18);
-            // Keep both Background color and Background + underline subtle on Dark/AMOLED surfaces.
-            int alpha = amoled ? 15 : 18;
-            return (onSurface & 0x00FFFFFF) | (alpha << 24);
+            // Keep both Background color and Background + underline subtle on Dark surfaces.
+            return (onSurface & 0x00FFFFFF) | (18 << 24);
         }
         return MaterialColors.getColor(
                 context, com.google.android.material.R.attr.colorSurfaceContainerHigh, 0x33808080);

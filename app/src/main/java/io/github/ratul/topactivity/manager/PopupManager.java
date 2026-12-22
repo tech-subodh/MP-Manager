@@ -344,7 +344,7 @@ public class PopupManager {
 
         Context bubbleBase = overlayContext != null ? overlayContext : context;
         // Blue circular control is a fixed recognition cue over arbitrary apps.
-        Context bubbleContext = new ContextThemeWrapper(bubbleBase, R.style.ThemeOverlay_Accent_Blue_Light);
+        Context bubbleContext = bubbleBase;
         MaterialButton bubble = UiButtons.createIcon(bubbleContext, R.drawable.ic_overlay_inspect,
                 R.string.ui_analysis_minimized_bubble);
         bubble.setId(R.id.minimizedBubble);
@@ -358,10 +358,8 @@ public class PopupManager {
         bubble.setPadding(0, 0, 0, 0);
         bubble.setCornerRadius(dp(28));
         bubble.setIconSize(dp(28));
-        int primary = MaterialColors.getColor(bubbleContext,
-                com.google.android.material.R.attr.colorPrimary, 0xFF1565C0);
-        int onPrimary = MaterialColors.getColor(bubbleContext,
-                com.google.android.material.R.attr.colorOnPrimary, Color.WHITE);
+        int primary = 0xFF0B57D0;
+        int onPrimary = Color.WHITE;
         bubble.setBackgroundTintList(ColorStateList.valueOf(primary));
         bubble.setIconTint(ColorStateList.valueOf(onPrimary));
 

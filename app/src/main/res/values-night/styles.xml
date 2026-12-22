@@ -1,13 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.MyApp.System" parent="@style/Theme.MyApp.Dark">
-        <item name="mpDrawerIconBadgeColor">@color/mp_dark_drawer_icon_badge</item>
-        <item name="mpDrawerIconGlyphColor">@color/mp_dark_drawer_icon_glyph</item>
-        <item name="android:statusBarColor">@color/mp_dark_status_bar</item>
-        <item name="android:navigationBarColor">@color/mp_dark_bottom_bar</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar">false</item>
-    </style>
     <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.Material3">
         <item name="android:colorBackground">?attr/colorSurfaceVariant</item>
         <item name="colorSurface">?attr/colorSurfaceVariant</item>

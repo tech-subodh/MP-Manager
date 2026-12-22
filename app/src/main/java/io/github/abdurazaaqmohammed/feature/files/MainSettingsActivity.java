@@ -48,7 +48,6 @@ import java.util.function.Consumer;
 
 import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
 import io.github.abdurazaaqmohammed.ui.common.components.SettingsPageScaffold;
-import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
 import com.honey.product.R;
 
@@ -90,7 +89,6 @@ public class MainSettingsActivity extends BaseActivity {
     /** Tab index shown on open (General, the middle tab). */
     private static final int DEFAULT_TAB = 2;
 
-    private static final String[] TAB_THEME_KEYS = {"tab.files", "tab.root", "tab.general", "tab.behavior", "tab.other"};
     private static final int[] TAB_TITLE_RES = {
             R.string.files, R.string.root, R.string.general, R.string.behavior, R.string.other};
 
@@ -249,10 +247,6 @@ public class MainSettingsActivity extends BaseActivity {
         // page XML lazily (visible tab immediately, remaining tabs staggered).
         pager.setOffscreenPageLimit(PAGE_LAYOUTS.length - 1);
 
-        for (int i = 0; i < TAB_THEME_KEYS.length; i++) {
-            var item = nav.getMenu().getItem(i);
-            item.setTitle(ThemeRegistry.packLabel(this, TAB_THEME_KEYS[i], item.getTitle()));
-        }
         nav.setOnItemSelectedListener(item -> {
             if (syncingFromPager) return true;
             for (int i = 0; i < nav.getMenu().size(); i++) {
@@ -346,9 +340,7 @@ public class MainSettingsActivity extends BaseActivity {
     }
 
     private CharSequence tabTitle(int pageIndex) {
-        String fallback = getString(TAB_TITLE_RES[pageIndex]);
-        CharSequence labeled = ThemeRegistry.packLabel(this, TAB_THEME_KEYS[pageIndex], fallback);
-        return labeled != null ? labeled : fallback;
+        return getString(TAB_TITLE_RES[pageIndex]);
     }
 
     // ------------------------------------------------------------ page wiring

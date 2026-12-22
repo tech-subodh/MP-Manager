@@ -77,7 +77,6 @@ import io.github.abdurazaaqmohammed.plugins.ext.ExtensionIcons;
 import io.github.abdurazaaqmohammed.plugins.ext.ExtensionRegistry;
 import io.github.abdurazaaqmohammed.plugins.ipc.ExternalActions;
 import io.github.abdurazaaqmohammed.plugins.ipc.PluginContracts;
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginThemeRequests;
 import io.github.abdurazaaqmohammed.plugins.ipc.PluginTrust;
 import io.github.abdurazaaqmohammed.ui.common.components.MpFeedback;
 import modder.hub.dexeditor.activity.*;
@@ -750,14 +749,8 @@ public class TextActionWindow extends EditorTextActionWindow implements View.OnL
 	public void applyExternalEditorResult(int resultCode, Intent data) {
 		try {
 			Context ctx = codeEditor.getContext();
-			ExternalActions.Entry source = pendingExternalEntry;
 			pendingExternalEntry = null;
-			// The plugin result may request its own installed theme; the
-			// parent handler gates on trust and asks before importing.
             if (resultCode != Activity.RESULT_OK || data == null) return;
-            if (ctx instanceof Activity && source != null) {
-                PluginThemeRequests.handle((Activity) ctx, source, data);
-            }
 
 			CodeEditorHandle handle = new CodeEditorHandle(this.codeEditor);
 			if (data.hasExtra(PluginContracts.EXTRA_REPLACE_SELECTION)) {
