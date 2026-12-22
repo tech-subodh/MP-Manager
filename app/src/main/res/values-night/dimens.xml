@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <item name="mp_main_pane_divider_alpha" format="float" type="dimen">1.0</item>
+    <item name="mp_main_pane_divider_alpha" format="float" type="dimen">0.35</item>
 </resources>

@@ -3,8 +3,10 @@ package io.github.techsubodh.ui.main;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.view.View;
 import android.view.animation.Interpolator;
 
@@ -19,8 +21,8 @@ import io.github.techsubodh.ui.common.theme.ThemeRegistry;
  * Draws the "selected pane" highlight for the dual-pane file list. Two instances
  * are stacked around the pane row: a fill layer placed BEHIND the lists (so the
  * background tint never covers file names) and an overlay layer placed on top
- * (underline / border). Both are driven from the same animator fraction so the
- * highlight visibly slides from one pane to the other when selection changes.
+ * (depth shadow / underline / border). Both are driven from the same animator
+ * fraction so the highlight smoothly transitions between panes on selection change.
  *
  * All transition geometry is derived from {@code pos} (0 = pane 1, 1 = pane 2),
  * so interrupting an animation mid-way stays visually continuous.
@@ -32,20 +34,26 @@ public class PaneHighlightView extends View {
     public static final int MODE_UNDERLINE = 2;
     public static final int MODE_BORDER = 3;
     public static final int MODE_BACKGROUND_UNDERLINE = 4;
+    public static final int MODE_SHADOW = 5;
 
     public static final String PREF_KEY = "pane_highlight_style";
-    public static final String DEFAULT_STYLE = "underline";
+    public static final String DEFAULT_STYLE = "shadow";
 
     private static final Interpolator EASE = new FastOutSlowInInterpolator();
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint shadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
     private final boolean fillLayer;
     private final int accentColor;
     private final int fillColor;
+    private final int topShadowColor;
+    private final int sideShadowColor;
     private final float underlineHeight;
     private final float borderStroke;
     private final float cornerRadius;
+    private final float topShadowHeight;
+    private final float sideShadowWidth;
 
     private View row, pane1, pane2;
     private int mode = MODE_NONE;
@@ -67,8 +75,13 @@ public class PaneHighlightView extends View {
         underlineHeight = 3 * density;
         borderStroke = 2 * density;
         cornerRadius = 10 * density;
+        topShadowHeight = 6 * density;
+        sideShadowWidth = 6 * density;
         fillColor = resolveFillColor(context);
-        accentColor = ThemeRegistry.isDarkTheme(context)
+        boolean dark = ThemeRegistry.isDarkTheme(context);
+        topShadowColor = dark ? 0x5C000000 : 0x4D000000;
+        sideShadowColor = dark ? 0x54000000 : 0x42000000;
+        accentColor = dark
                 ? MaterialColors.getColor(context, android.R.attr.colorPrimary, 0xFF607D8B)
                 : ContextCompat.getColor(context, R.color.mp_light_pane_indicator);
     }
@@ -86,10 +99,11 @@ public class PaneHighlightView extends View {
 
     public static int modeFromString(String value) {
         if ("background".equals(value)) return MODE_BACKGROUND;
+        if ("underline".equals(value)) return MODE_UNDERLINE;
         if ("border".equals(value)) return MODE_BORDER;
         if ("background_underline".equals(value)) return MODE_BACKGROUND_UNDERLINE;
         if ("none".equals(value)) return MODE_NONE;
-        return MODE_UNDERLINE;
+        return MODE_SHADOW;
     }
 
     public void setTargets(View row, View pane1, View pane2) {
@@ -108,7 +122,8 @@ public class PaneHighlightView extends View {
 
     private boolean hasContent() {
         if (fillLayer) return mode == MODE_BACKGROUND || mode == MODE_BACKGROUND_UNDERLINE;
-        return mode == MODE_UNDERLINE || mode == MODE_BORDER || mode == MODE_BACKGROUND_UNDERLINE;
+        return mode == MODE_SHADOW || mode == MODE_UNDERLINE
+                || mode == MODE_BORDER || mode == MODE_BACKGROUND_UNDERLINE;
     }
 
     public float getPos() {
@@ -186,7 +201,9 @@ public class PaneHighlightView extends View {
             return;
         }
 
-        if (mode == MODE_UNDERLINE || mode == MODE_BACKGROUND_UNDERLINE) {
+        if (mode == MODE_SHADOW) {
+            drawInactiveShadows(canvas, l1, r1, l2, r2, top, bottom);
+        } else if (mode == MODE_UNDERLINE || mode == MODE_BACKGROUND_UNDERLINE) {
             paint.setStyle(Paint.Style.FILL);
             paint.setColor(accentColor);
             rect.set(lerp(l1, l2, underlineLeftT), bottom - underlineHeight,
@@ -205,6 +222,40 @@ public class PaneHighlightView extends View {
                 canvas.drawRoundRect(rect, cornerRadius, cornerRadius, paint);
             }
         }
+    }
+
+    private void drawInactiveShadows(Canvas canvas, float l1, float r1,
+                                     float l2, float r2, float top, float bottom) {
+        // Active pane (0 = left, 1 = right) sits elevated with clean edges;
+        // inactive pane sits recessed beneath the toolbar and active pane seam.
+        float leftAlpha = clamp01(pos);
+        float rightAlpha = clamp01(1f - pos);
+        if (leftAlpha > 0.01f) {
+            shadowPaint.setAlpha((int) (255 * leftAlpha));
+            shadowPaint.setShader(new LinearGradient(
+                    0f, top, 0f, top + topShadowHeight,
+                    topShadowColor, Color.TRANSPARENT, Shader.TileMode.CLAMP));
+            canvas.drawRect(l1, top, r1, top + topShadowHeight, shadowPaint);
+
+            shadowPaint.setShader(new LinearGradient(
+                    r1, 0f, r1 - sideShadowWidth, 0f,
+                    sideShadowColor, Color.TRANSPARENT, Shader.TileMode.CLAMP));
+            canvas.drawRect(r1 - sideShadowWidth, top, r1, bottom, shadowPaint);
+        }
+        if (rightAlpha > 0.01f) {
+            shadowPaint.setAlpha((int) (255 * rightAlpha));
+            shadowPaint.setShader(new LinearGradient(
+                    0f, top, 0f, top + topShadowHeight,
+                    topShadowColor, Color.TRANSPARENT, Shader.TileMode.CLAMP));
+            canvas.drawRect(l2, top, r2, top + topShadowHeight, shadowPaint);
+
+            shadowPaint.setShader(new LinearGradient(
+                    l2, 0f, l2 + sideShadowWidth, 0f,
+                    sideShadowColor, Color.TRANSPARENT, Shader.TileMode.CLAMP));
+            canvas.drawRect(l2, top, l2 + sideShadowWidth, bottom, shadowPaint);
+        }
+        shadowPaint.setShader(null);
+        shadowPaint.setAlpha(255);
     }
 
     private void drawBorderFold(Canvas canvas, float l1, float r1, float l2, float r2,

@@ -313,14 +313,20 @@ new AboutLibrary("Apache Log4j 2", "Apache Software Foundation", "https://loggin
 
     public void applyFolderPath(TextView textView, String fullPath) {
         String resolved = fullPath != null ? fullPath : "";
+        String display = (!resolved.isEmpty()
+                && resolved.startsWith("/")
+                && !resolved.endsWith("/")
+                && !resolved.contains("!"))
+                ? resolved + "/"
+                : resolved;
         textView.setTag(R.id.compress_path_full, resolved);
         clearPendingCompressListener(textView);
         if (PreferenceManager.getDefaultSharedPreferences(context)
                 .getBoolean("compress_path_display", false)) {
-            compressPath(textView, resolved);
+            compressPath(textView, display);
             return;
         }
-        textView.setText(resolved);
+        textView.setText(display);
         scrollTextView(textView);
     }
 

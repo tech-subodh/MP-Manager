@@ -619,6 +619,7 @@
     <string name="opt_done">Optimization complete</string>
     <string name="permissions_none">None</string>
     <string name="folders_files_x">Folders: %1$d Files: %2$d</string>
+    <string name="folders_files_disk_x">Folders: %1$d Files: %2$d Disk: %3$s</string>
     
     <string name="root">Root</string>
     <string name="root_channel">Root channel</string>
@@ -1319,6 +1320,7 @@ Layout Inspector
     <string name="highlight_underline">Underline</string>
     <string name="highlight_border">Border</string>
     <string name="highlight_background_underline">Background + underline</string>
+    <string name="highlight_shadow">Depth shadow</string>
     <string name="folder_transition">Folder animation</string>
     <string name="folder_anim_off">Off</string>
     <string name="folder_anim_slide">Slide</string>

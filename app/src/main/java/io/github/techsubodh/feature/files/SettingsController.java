@@ -1197,8 +1197,9 @@ public class SettingsController {
 
     private void setupPaneHighlightSettings(ViewFinder root, SharedPreferences settings) {
         AutoCompleteTextView highlightTv = root.findViewById(R.id.paneHighlightTv);
-        String[] values = {"none", "background", "underline", "border", "background_underline"};
+        String[] values = {"shadow", "none", "background", "underline", "border", "background_underline"};
         String[] labels = {
+                activity.getString(R.string.highlight_shadow),
                 activity.getString(R.string.highlight_none),
                 activity.getString(R.string.highlight_background),
                 activity.getString(R.string.highlight_underline),

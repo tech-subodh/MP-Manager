@@ -50,8 +50,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:maxLines="1"
-                        android:textSize="16sp"
-                        android:textStyle="bold"
+                        android:textSize="16.5sp"
+                        android:fontFamily="sans-serif-medium"
+                        android:textStyle="normal"
                         android:textColor="?attr/mpTopBarContentColor"
                         android:textDirection="ltr"
                         android:contentDescription="@string/current_folder_path"/>
@@ -60,7 +61,10 @@
                         android:id="@+id/folderCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textSize="12sp"
+                        android:layout_marginTop="1dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:textSize="11.5sp"
                         android:textColor="?attr/mpTopBarSubtitleColor"
                         android:layout_marginEnd="8dp"/>
                 </LinearLayout>
@@ -369,13 +373,21 @@
                     app:elevation="8dp" />
             </LinearLayout>
 
+            <View
+                android:id="@+id/bottomBarShadow"
+                android:layout_width="match_parent"
+                android:layout_height="5dp"
+                android:layout_above="@id/bottomBarContainer"
+                android:background="@drawable/bg_mp_bottom_bar_shadow"
+                android:importantForAccessibility="no" />
+
             <LinearLayout
                 android:id="@+id/bottomBarContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_alignParentBottom="true"
                 android:background="@drawable/bg_mp_bottom_bar"
-                android:elevation="@dimen/mp_elevation"
+                android:elevation="0dp"
                 android:orientation="vertical">
 
                 <LinearLayout
@@ -404,10 +416,10 @@
                         android:id="@+id/bottomBar"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:minHeight="48dp"
+                        android:minHeight="54dp"
                         android:orientation="horizontal"
-                        android:paddingStart="12dp"
-                        android:paddingEnd="12dp"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp"
                         android:paddingTop="4dp"
                         android:paddingBottom="4dp"
                         android:gravity="center">
@@ -416,65 +428,65 @@
                         android:id="@+id/backButton"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:layout_width="0dp"
-                        android:layout_height="44dp"
+                        android:layout_height="46dp"
                         android:layout_weight="1"
                         android:scaleType="centerInside"
                         app:tint="@color/mp_bottom_bar_icon_tint"
                         android:src="@drawable/chevron_left_24px"
                         android:contentDescription="@string/back"
-                        android:padding="8dp"
+                        android:padding="11dp"
                         android:layout_gravity="center"/>
 
                     <ImageView
                         android:id="@+id/forwardButton"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:layout_width="0dp"
-                        android:layout_height="44dp"
+                        android:layout_height="46dp"
                         android:layout_weight="1"
                         android:scaleType="centerInside"
                         app:tint="@color/mp_bottom_bar_icon_tint"
                         android:src="@drawable/chevron_right_24px"
                         android:contentDescription="@string/forward"
-                        android:padding="8dp"
+                        android:padding="11dp"
                         android:layout_gravity="center"/>
 
                     <ImageView
                         android:id="@+id/addButton"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:layout_width="0dp"
-                        android:layout_height="44dp"
+                        android:layout_height="46dp"
                         android:layout_weight="1"
                         android:scaleType="centerInside"
                         app:tint="@color/mp_bottom_bar_icon_tint"
                         android:src="@drawable/add_24px"
                         android:contentDescription="@string/newFileOrFolder"
-                        android:padding="8dp"
+                        android:padding="11dp"
                         android:layout_gravity="center" />
 
                     <ImageView
                         android:id="@+id/syncPaneButton"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:layout_width="0dp"
-                        android:layout_height="44dp"
+                        android:layout_height="46dp"
                         android:layout_weight="1"
                         android:scaleType="centerInside"
                         app:tint="@color/mp_bottom_bar_icon_tint"
                         android:src="@drawable/baseline_swap_horiz_24"
                         android:contentDescription="@string/sync"
-                        android:padding="8dp"
+                        android:padding="11dp"
                         android:layout_gravity="center" />
 
                     <ImageView
                         android:id="@+id/upButton"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:layout_width="0dp"
-                        android:layout_height="44dp"
+                        android:layout_height="46dp"
                         android:layout_weight="1"
                         android:scaleType="centerInside"
                         app:tint="@color/mp_bottom_bar_icon_tint"
-                        android:src="@drawable/arrow_drop_up_24px"
+                        android:src="@drawable/ic_arrow_up_mt"
                         android:contentDescription="@string/parent_dir"
-                        android:padding="8dp"
+                        android:padding="12dp"
                         android:layout_gravity="center"/>
                     </LinearLayout>
                 </io.github.techsubodh.ui.main.BottomBarGestureScrollView>

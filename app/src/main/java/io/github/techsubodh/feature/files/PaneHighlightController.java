@@ -68,6 +68,13 @@ public class PaneHighlightController {
                 prefs.getString(PaneHighlightView.PREF_KEY, PaneHighlightView.DEFAULT_STYLE));
         fillLayer.setMode(mode);
         overlayLayer.setMode(mode);
+        View topBar = activity.findViewById(R.id.topBar);
+        if (topBar != null) {
+            float elev = mode == PaneHighlightView.MODE_SHADOW
+                    ? 0f
+                    : activity.getResources().getDimension(R.dimen.mp_elevation);
+            topBar.setElevation(elev);
+        }
         animateEnabled = prefs.getBoolean(ANIMATE_PREF_KEY, true);
     }
 

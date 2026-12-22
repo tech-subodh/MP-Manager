@@ -146,16 +146,16 @@ public final class UiPrefs {
     }
 
     public static float nameSize(int scale) {
-        return 13.5f * scale / 100f;
+        return 13.0f * scale / 100f;
     }
 
     public static float dateSize(int scale) {
-        return 10.5f * scale / 100f;
+        return 10.0f * scale / 100f;
     }
 
     public static int iconDp(Context context, int scale) {
         float density = context.getResources().getDisplayMetrics().density;
-        return (int) (34f * scale / 100f * density + 0.5f);
+        return (int) (28f * scale / 100f * density + 0.5f);
     }
 
     public static String startupMode(Context context, boolean pane1) {

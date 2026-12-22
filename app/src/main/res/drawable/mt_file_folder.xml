@@ -1,12 +1,12 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="32dp"
-    android:height="32dp"
+    android:width="28dp"
+    android:height="28dp"
     android:viewportWidth="48"
     android:viewportHeight="48">
     <path
         android:fillColor="@color/mp_folder_icon_background"
-        android:pathData="M10,0H38C43.523,0 48,4.477 48,10V38C48,43.523 43.523,48 38,48H10C4.477,48 0,43.523 0,38V10C0,4.477 4.477,0 10,0Z" />
+        android:pathData="M7.5,0H40.5C44.642,0 48,3.358 48,7.5V40.5C48,44.642 44.642,48 40.5,48H7.5C3.358,48 0,44.642 0,40.5V7.5C0,3.358 3.358,0 7.5,0Z" />
     <path
         android:fillColor="@color/mp_folder_icon_glyph"
-        android:pathData="M12,15H19L21,17H35C36.105,17 37,17.895 37,19V32C37,33.105 36.105,34 35,34H13C11.895,34 11,33.105 11,32V17C11,15.895 11.895,15 13,15Z" />
+        android:pathData="M13,14H19.5L22,17H35C36.657,17 38,18.343 38,20V32C38,33.657 36.657,35 35,35H13C11.343,35 10,33.657 10,32V17C10,15.343 11.343,14 13,14Z" />
 </vector>

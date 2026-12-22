@@ -125,6 +125,7 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.Process;
+import android.os.StatFs;
 import android.provider.Settings;
 import android.sun.security.provider.JavaKeyStoreProvider;
 import android.text.TextUtils;
@@ -5651,12 +5652,49 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
                 : (curr instanceof RemoteFile remote ? remote.displayPath()
                 : (curr instanceof FTPFileWrapper ftpFolder ? ftpFolder.displayPath()
                 : (curr instanceof SafFile ? ((SafFile) curr).getDisplayPath() : curr.getPath())));
+        final String disk = (Looper.myLooper() == Looper.getMainLooper())
+                ? null : formatDiskUsage(curr);
         handler.post(() -> {
             if (headerGeneration != folderHeaderGeneration.get()) return;
             uiHelper.applyFolderPath(currentFolderPath, path);
-            this.<TextView>findViewById(R.id.folderCount)
-                    .setText(rss.getString(R.string.folders_files_x, finalFoldersCount, finalTotalCount));
+            String subtitle = disk != null
+                    ? rss.getString(R.string.folders_files_disk_x, finalFoldersCount, finalTotalCount, disk)
+                    : rss.getString(R.string.folders_files_x, finalFoldersCount, finalTotalCount);
+            this.<TextView>findViewById(R.id.folderCount).setText(subtitle);
         });
+    }
+
+    private static String formatDiskUsage(File curr) {
+        if (curr == null
+                || curr instanceof RemoteFile
+                || curr instanceof FTPFileWrapper
+                || curr instanceof SafFile) {
+            return null;
+        }
+        String p = curr.getPath();
+        if (p == null || p.isEmpty() || !p.startsWith("/")) return null;
+        try {
+            StatFs stat = new StatFs(p);
+            long total = stat.getTotalBytes();
+            if (total <= 0) return null;
+            long avail = stat.getAvailableBytes();
+            long used = Math.max(0L, total - avail);
+            return formatCompactBytes(used) + "/" + formatCompactBytes(total);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static String formatCompactBytes(long bytes) {
+        double kb = 1024.0;
+        double mb = kb * 1024.0;
+        double gb = mb * 1024.0;
+        double tb = gb * 1024.0;
+        if (bytes >= tb) return String.format(Locale.US, "%.2fT", bytes / tb);
+        if (bytes >= gb) return String.format(Locale.US, "%.2fG", bytes / gb);
+        if (bytes >= mb) return String.format(Locale.US, "%.1fM", bytes / mb);
+        if (bytes >= kb) return String.format(Locale.US, "%.0fK", bytes / kb);
+        return bytes + "B";
     }
 
     private void addBreadcrumbChip(com.google.android.material.chip.ChipGroup chips,
