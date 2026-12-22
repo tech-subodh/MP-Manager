@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Resource shrinking: some drawables are resolved at runtime through
-     Resources.getIdentifier (plugin icon names via ExtensionIcons,
-     ToolRegistry icon names), which the shrinker cannot see as references. -->
+<!-- Resource shrinking: keep only resources resolved by name at runtime.
+     Dynamic drawable lookups come from packs/* and ExtensionIcons.
+     Mipmap entries cover all manifest activity-alias launcher icons. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@drawable/*,@mipmap/*" />
+    tools:shrinkMode="safe"
+    tools:keep="@drawable/add_24px,@drawable/baseline_search_24,@drawable/baseline_swap_horiz_24,@drawable/code_24px,@drawable/hex_keyboard_24px,@drawable/ic_grid,@drawable/lock_24px,@drawable/music_24px,@drawable/queue_music_24px,@drawable/screen_ocr_24px,@drawable/search_24px,@drawable/shuffle_24px,@drawable/tag_24px,@drawable/tools_24px,@drawable/video_24px,@drawable/wifi_24px,@mipmap/ic_launcher,@mipmap/ic_launcher_amber,@mipmap/ic_launcher_crimson,@mipmap/ic_launcher_emerald,@mipmap/ic_launcher_mono,@mipmap/ic_launcher_violet" />
