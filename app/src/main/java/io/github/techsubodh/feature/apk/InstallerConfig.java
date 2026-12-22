@@ -207,6 +207,24 @@ public final class InstallerConfig {
         prefs(context).edit().putString("install_info_mode", v).apply();
     }
 
+    private static final String KEY_APK_INSTALL_VERIFICATION = "apk_install_verification";
+
+    /** Enabled by default: compares APK signature against the installed app before installing. */
+    public static boolean isApkInstallVerificationEnabled(Context context) {
+        try {
+            return prefs(context).getBoolean(KEY_APK_INSTALL_VERIFICATION, true);
+        } catch (Exception ignored) {
+            return true;
+        }
+    }
+
+    public static void setApkInstallVerificationEnabled(Context context, boolean enabled) {
+        try {
+            prefs(context).edit().putBoolean(KEY_APK_INSTALL_VERIFICATION, enabled).apply();
+        } catch (Exception ignored) {
+        }
+    }
+
     private static SharedPreferences prefs(Context context) {
         return PreferenceManager.getDefaultSharedPreferences(context);
     }

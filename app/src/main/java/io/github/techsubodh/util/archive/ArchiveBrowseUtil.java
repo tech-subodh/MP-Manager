@@ -630,6 +630,13 @@ public final class ArchiveBrowseUtil {
 
     /** Extracts one entry into {@code outFile} using an optional password, restoring its mtime. */
     public static void extractEntry(File archive, String entryPath, File outFile, @Nullable char[] password) throws IOException {
+        extractEntryWithProgress(archive, entryPath, outFile, password, -1L, null);
+    }
+
+    /** Extracts one entry with optional streaming progress updates for ZIP archives. */
+    public static void extractEntryWithProgress(File archive, String entryPath, File outFile,
+                                                @Nullable char[] password, long expectedSize,
+                                                @Nullable ZipCompat.ProgressListener listener) throws IOException {
         ArchiveType type = detectArchiveType(archive);
         if (type == ArchiveType.ZIP) {
             String[] nested = splitNestedPayloadPath(entryPath);
@@ -637,7 +644,7 @@ public final class ArchiveBrowseUtil {
                 extractNestedPayloadEntry(archive, nested[0], nested[1], outFile, password);
                 return;
             }
-            ZipCompat.extractEntry(archive, entryPath, outFile, password);
+            ZipCompat.extractEntryWithProgress(archive, entryPath, outFile, password, expectedSize, listener);
             return;
         }
         String want = stripSlash(normalize(entryPath));

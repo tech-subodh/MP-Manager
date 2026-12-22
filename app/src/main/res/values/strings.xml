@@ -4256,4 +4256,13 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="apk_preparing_install">Preparing...</string>
     <string name="apk_installing">Installing...</string>
     <string name="apk_successful_installation">Successful installation</string>
+    <string name="apk_detecting">Detecting...</string>
+    <string name="zip_extracting_title">Extracting...</string>
+    <string name="copied_value">Copied: %1$s</string>
+    <string name="apk_copied_to_clipboard">Copied to clipboard</string>
+    <string name="apk_sig_warning_title">Warning</string>
+    <string name="apk_sig_warning_message">The signature of the APK is inconsistent with the installed application. Do you want to uninstall the application first? (You can disable APK installation verification in preferences)</string>
+    <string name="apk_install_directly">Install directly</string>
+    <string name="apk_install_verification">APK installation verification</string>
+    <string name="apk_install_verification_summary">Verify APK signature against the installed app before installing</string>
 </resources>

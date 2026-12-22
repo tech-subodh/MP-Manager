@@ -385,16 +385,46 @@ public final class ZipCompat {
         extractEntry(zip, entryName, outFile, null);
     }
 
+    /** Callback reporting extracted byte progress during single-entry streaming. */
+    public interface ProgressListener {
+        void onProgress(long bytesCopied, long totalBytes);
+    }
+
     /** Extracts a single entry using an optional password, deleting incomplete output on failure. */
     public static void extractEntry(File zip, String entryName, File outFile, char[] password) throws IOException {
+        extractEntryWithProgress(zip, entryName, outFile, password, -1L, null);
+    }
+
+    /**
+     * Streams a single entry to {@code outFile} with buffered I/O and throttled
+     * byte progress callbacks so large entries never exhaust memory.
+     */
+    public static void extractEntryWithProgress(File zip, String entryName, File outFile,
+                                                char[] password, long expectedSize,
+                                                ProgressListener listener) throws IOException {
         File parent = outFile.getParentFile();
         if (parent != null) //noinspection ResultOfMethodCallIgnored
             parent.mkdirs();
         try (InputStream in = openEntry(zip, entryName, password);
              OutputStream out = new BufferedOutputStream(new FileOutputStream(outFile), COPY_BUFFER)) {
             byte[] buf = new byte[COPY_BUFFER];
+            long copied = 0L;
+            long lastNotify = 0L;
             int n;
-            while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+            while ((n = in.read(buf)) != -1) {
+                out.write(buf, 0, n);
+                copied += n;
+                if (listener != null) {
+                    long now = System.currentTimeMillis();
+                    if (now - lastNotify >= 60L) {
+                        lastNotify = now;
+                        listener.onProgress(copied, expectedSize);
+                    }
+                }
+            }
+            if (listener != null) {
+                listener.onProgress(copied, expectedSize);
+            }
         } catch (IOException | RuntimeException e) {
             //noinspection ResultOfMethodCallIgnored
             outFile.delete();

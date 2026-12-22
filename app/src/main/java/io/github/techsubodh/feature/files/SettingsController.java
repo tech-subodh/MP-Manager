@@ -2121,6 +2121,17 @@ public class SettingsController {
             else if (picked.equals(labelNever)) InstallerConfig.setInstallInfoMode(activity, InstallerConfig.INFO_MODE_NEVER);
             else InstallerConfig.setInstallInfoMode(activity, InstallerConfig.INFO_MODE_WHEN_SIGNATURE_DIFFERS);
         });
+        com.google.android.material.materialswitch.MaterialSwitch verifySwitch =
+                root.findViewById(R.id.apkInstallVerificationSwitch);
+        if (verifySwitch != null) {
+            verifySwitch.setChecked(InstallerConfig.isApkInstallVerificationEnabled(activity));
+            verifySwitch.setOnCheckedChangeListener((buttonView, isChecked) ->
+                    InstallerConfig.setApkInstallVerificationEnabled(activity, isChecked));
+            View verifyRow = root.findViewById(R.id.apkInstallVerificationRow);
+            if (verifyRow != null) {
+                verifyRow.setOnClickListener(v -> verifySwitch.toggle());
+            }
+        }
     }
 
     private void requestShizukuPerm(Runnable onResult) {

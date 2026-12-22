@@ -136,12 +136,18 @@ public final class FileMenuDialog {
             }
             list.setAdapter(adapter);
             if (grid) {
-                int backgroundInset = Math.round(24 * activity.getResources()
-                        .getDisplayMetrics().density);
-                builder.setBackgroundInsetTop(backgroundInset)
-                        .setBackgroundInsetBottom(backgroundInset);
-                AlertDialog dialog = DialogUtil.showHorizontal(builder.setView(view));
-                dismiss[0] = dialog::dismiss;
+                AlertDialog dialog = builder.setView(view).create();
+                io.github.techsubodh.feature.apk.ApkInstallDialogHelper.applyMtDialogWindow(dialog);
+                if (!activity.isFinishing() && !activity.isDestroyed()) {
+                    dialog.show();
+                    DialogUtil.keepButtonsHorizontal(dialog);
+                }
+                dismiss[0] = () -> {
+                    try {
+                        if (dialog.isShowing()) dialog.dismiss();
+                    } catch (IllegalArgumentException | IllegalStateException ignored) {
+                    }
+                };
                 applyChrome(dialog);
             } else {
                 sheet.setContentView(view);

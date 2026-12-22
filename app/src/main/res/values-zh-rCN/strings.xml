@@ -4442,5 +4442,14 @@
     <string name="apk_preparing_install">准备中...</string>
     <string name="apk_installing">正在安装...</string>
     <string name="apk_successful_installation">安装成功</string>
+    <string name="apk_detecting">检测中...</string>
+    <string name="zip_extracting_title">解压中...</string>
+    <string name="copied_value">已复制：%1$s</string>
+    <string name="apk_copied_to_clipboard">已复制到剪贴板</string>
+    <string name="apk_sig_warning_title">警告</string>
+    <string name="apk_sig_warning_message">APK 签名与已安装的应用不一致，是否先卸载原应用？（可在设置中关闭 APK 安装校验）</string>
+    <string name="apk_install_directly">直接安装</string>
+    <string name="apk_install_verification">APK 安装校验</string>
+    <string name="apk_install_verification_summary">安装前对比 APK 与已安装应用的签名</string>
 
     </resources>

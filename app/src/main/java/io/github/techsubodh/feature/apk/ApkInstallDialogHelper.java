@@ -119,10 +119,33 @@ public class ApkInstallDialogHelper {
 
     /**
      * Shizuku-aware single APK install flow triggered from the APK Info dialog.
-     * Keeps the caller's APK Info dialog open underneath so progressive dark
-     * dimming layers cleanly across Shizuku permission, progress, and result popups.
+     * Verifies signing certificate consistency against any installed copy first
+     * (when enabled in preferences), and keeps the APK Info dialog open
+     * underneath so progressive dark dimming layers cleanly across Warning,
+     * Shizuku permission, progress, and result popups.
      */
     public void installSingleApkStacked(File apkFile, @Nullable Runnable onInstalledSuccess) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed() || apkFile == null) {
+            return;
+        }
+        if (!InstallerConfig.isApkInstallVerificationEnabled(activity)) {
+            proceedWithShizukuOrSystemInstall(apkFile, onInstalledSuccess);
+            return;
+        }
+        final Context appCtx = activity.getApplicationContext();
+        AppExecutors.io().execute(() -> {
+            String mismatchPkg = findSignatureMismatchPackage(appCtx, apkFile);
+            AppExecutors.runOnUiIfAlive(activity, () -> {
+                if (mismatchPkg != null) {
+                    showSignatureMismatchWarningDialog(apkFile, mismatchPkg, onInstalledSuccess);
+                } else {
+                    proceedWithShizukuOrSystemInstall(apkFile, onInstalledSuccess);
+                }
+            });
+        });
+    }
+
+    private void proceedWithShizukuOrSystemInstall(File apkFile, @Nullable Runnable onInstalledSuccess) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed() || apkFile == null) {
             return;
         }
@@ -138,6 +161,133 @@ public class ApkInstallDialogHelper {
         }
         // Case A: Shizuku is running, permission not granted yet -> prompt on top of APK Info.
         requestShizukuPermissionThenInstall(apkFile, onInstalledSuccess);
+    }
+
+    @Nullable
+    private static String findSignatureMismatchPackage(Context context, File apkFile) {
+        if (context == null || apkFile == null || !apkFile.isFile()) return null;
+        try {
+            PackageManager pm = context.getPackageManager();
+            int flags = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+                    ? PackageManager.GET_SIGNING_CERTIFICATES
+                    : PackageManager.GET_SIGNATURES;
+            PackageInfo archiveInfo = pm.getPackageArchiveInfo(apkFile.getAbsolutePath(), flags);
+            if (archiveInfo == null || archiveInfo.packageName == null || archiveInfo.packageName.isEmpty()) {
+                return null;
+            }
+            PackageInfo installedInfo;
+            try {
+                installedInfo = pm.getPackageInfo(archiveInfo.packageName, flags);
+            } catch (PackageManager.NameNotFoundException notInstalled) {
+                return null;
+            }
+            Set<String> archiveHashes = extractCertSha256Set(archiveInfo);
+            Set<String> installedHashes = extractCertSha256Set(installedInfo);
+            if (archiveHashes.isEmpty() || installedHashes.isEmpty()) {
+                return null;
+            }
+            for (String h : archiveHashes) {
+                if (installedHashes.contains(h)) {
+                    return null;
+                }
+            }
+            return archiveInfo.packageName;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static Set<String> extractCertSha256Set(PackageInfo info) {
+        Set<String> hashes = new HashSet<>();
+        if (info == null) return hashes;
+        android.content.pm.Signature[] sigs = null;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && info.signingInfo != null) {
+            sigs = info.signingInfo.hasMultipleSigners()
+                    ? info.signingInfo.getApkContentsSigners()
+                    : info.signingInfo.getSigningCertificateHistory();
+        } else {
+            sigs = info.signatures;
+        }
+        if (sigs == null) return hashes;
+        try {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            for (android.content.pm.Signature sig : sigs) {
+                if (sig == null) continue;
+                byte[] digest = md.digest(sig.toByteArray());
+                md.reset();
+                StringBuilder sb = new StringBuilder(digest.length * 2);
+                for (byte b : digest) {
+                    sb.append(Character.forDigit((b >> 4) & 0xF, 16));
+                    sb.append(Character.forDigit(b & 0xF, 16));
+                }
+                hashes.add(sb.toString());
+            }
+        } catch (Throwable ignored) {
+        }
+        return hashes;
+    }
+
+    private void showSignatureMismatchWarningDialog(File apkFile, String packageName,
+                                                    @Nullable Runnable onInstalledSuccess) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+        MaterialAlertDialogBuilder builder = BaseDialog.builder(activity);
+        View view = LayoutInflater.from(builder.getContext())
+                .inflate(R.layout.dialog_apk_signature_warning, null, false);
+        TextView titleTv = view.findViewById(R.id.apkSigWarningTitle);
+        TextView msgTv = view.findViewById(R.id.apkSigWarningMessage);
+        MaterialButton okBtn = view.findViewById(R.id.apkSigWarningOkButton);
+        MaterialButton cancelBtn = view.findViewById(R.id.apkSigWarningCancelButton);
+        MaterialButton directBtn = view.findViewById(R.id.apkSigWarningDirectButton);
+        AppFont.applyTo(titleTv);
+        AppFont.applyTo(msgTv);
+        AppFont.applyTo(okBtn);
+        AppFont.applyTo(cancelBtn);
+        AppFont.applyTo(directBtn);
+
+        AlertDialog warningDialog = builder.setView(view).create();
+        applyMtDialogWindow(warningDialog);
+
+        okBtn.setOnClickListener(v -> {
+            dismissDialogSafely(warningDialog);
+            uninstallThenInstall(apkFile, packageName, onInstalledSuccess);
+        });
+        cancelBtn.setOnClickListener(v -> dismissDialogSafely(warningDialog));
+        directBtn.setOnClickListener(v -> {
+            dismissDialogSafely(warningDialog);
+            proceedWithShizukuOrSystemInstall(apkFile, onInstalledSuccess);
+        });
+
+        if (!activity.isFinishing() && !activity.isDestroyed()) {
+            warningDialog.show();
+        }
+    }
+
+    private void uninstallThenInstall(File apkFile, String packageName,
+                                      @Nullable Runnable onInstalledSuccess) {
+        AppExecutors.io().execute(() -> {
+            boolean removed = false;
+            if (isShizukuRunning() && isShizukuGranted()) {
+                try {
+                    String cmd = "pm uninstall " + io.github.techsubodh.util.text.ShellQuote.escapeShellArg(packageName);
+                    io.github.techsubodh.privilege.internal.ShizukuShell.Result res =
+                            io.github.techsubodh.privilege.internal.ShizukuShell.exec(cmd, 60);
+                    if (res != null && res.success && res.stdout != null
+                            && res.stdout.toLowerCase(Locale.ROOT).contains("success")) {
+                        removed = true;
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+            final boolean silentDone = removed;
+            AppExecutors.runOnUiIfAlive(activity, () -> {
+                if (silentDone) {
+                    proceedWithShizukuOrSystemInstall(apkFile, onInstalledSuccess);
+                } else {
+                    AppReinstaller.uninstall(activity, packageName, () ->
+                            proceedWithShizukuOrSystemInstall(apkFile, onInstalledSuccess));
+                }
+            });
+        });
     }
 
     private static boolean isShizukuRunning() {

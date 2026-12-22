@@ -1055,97 +1055,268 @@ public class DexTools {
         }
     }
 
+    private static final java.util.concurrent.ConcurrentHashMap<String, java.util.List<File>> ZIP_TEMP_CACHE =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Deletes temporary files extracted while browsing {@code zipFile}. */
+    public static void cleanZipEntryTempCache(File zipFile) {
+        if (zipFile == null) return;
+        java.util.List<File> dirs = ZIP_TEMP_CACHE.remove(zipFile.getAbsolutePath());
+        if (dirs == null || dirs.isEmpty()) return;
+        AppExecutors.io().execute(() -> {
+            for (File dir : dirs) {
+                deleteTempRecursive(dir);
+            }
+        });
+    }
+
+    private static void deleteTempRecursive(File f) {
+        if (f == null || !f.exists()) return;
+        if (f.isDirectory()) {
+            File[] children = f.listFiles();
+            if (children != null) {
+                for (File child : children) deleteTempRecursive(child);
+            }
+        }
+        try {
+            //noinspection ResultOfMethodCallIgnored
+            f.delete();
+        } catch (Exception ignored) {
+        }
+    }
+
+    private static void trackZipTempDir(File zipFile, File tempDir) {
+        if (zipFile == null || tempDir == null) return;
+        ZIP_TEMP_CACHE.computeIfAbsent(zipFile.getAbsolutePath(),
+                k -> java.util.Collections.synchronizedList(new ArrayList<>())).add(tempDir);
+    }
+
+    private static void dismissDialogSafely(AlertDialog dialog) {
+        if (dialog == null) return;
+        try {
+            if (dialog.isShowing()) dialog.dismiss();
+        } catch (IllegalArgumentException | IllegalStateException ignored) {
+        }
+    }
+
     public void handleZipEntryClick(ZipEntryInfo zipEntry) {
         File zipFile = zipEntry.getZipFile();
         String fullPath = zipEntry.getFullPath();
-        if(zipEntry.isDirectory()) context.loadZipFolderInPane(zipFile, fullPath, pane1, false);
-        else {
-            final String name = zipEntry.getName();
-            AppExecutors.io().execute(() -> {
-                try {
-                    if (ArchiveBrowseUtil.isZipLike(zipFile) && ArchiveBrowseUtil.isPayloadFileName(name)) {
-                        boolean isPayload = false;
-                        try (InputStream in = io.github.techsubodh.util.archive.ZipCompat.openEntry(zipFile, fullPath)) {
-                            isPayload = io.github.techsubodh.feature.payload.PayloadParser.isPayload(in);
-                        } catch (Exception ignored) {
-                        }
-                        if (isPayload) {
-                            context.uiHandler().post(() -> context.loadZipFolderInPane(zipFile, fullPath, pane1, true));
-                            return;
-                        }
+        if (zipEntry.isDirectory()) {
+            context.loadZipFolderInPane(zipFile, fullPath, pane1, false);
+            return;
+        }
+        final String name = zipEntry.getName();
+        final boolean isApkEntry = name != null && name.toLowerCase(java.util.Locale.ROOT).endsWith(".apk");
+        final long expectedSize = zipEntry.getSize();
+        final android.app.Activity activity = context.context() instanceof android.app.Activity
+                ? (android.app.Activity) context.context() : null;
+
+        final AlertDialog[] extractDialogHolder = new AlertDialog[1];
+        final com.google.android.material.progressindicator.LinearProgressIndicator[] barHolder =
+                new com.google.android.material.progressindicator.LinearProgressIndicator[1];
+        final AlertDialog[] loadingDialogHolder = new AlertDialog[1];
+        final AtomicBoolean extractCancelled = new AtomicBoolean(false);
+
+        final Runnable dismissExtract = () -> {
+            AlertDialog d = extractDialogHolder[0];
+            extractDialogHolder[0] = null;
+            dismissDialogSafely(d);
+        };
+        final Runnable dismissLoading = () -> {
+            AlertDialog d = loadingDialogHolder[0];
+            loadingDialogHolder[0] = null;
+            dismissDialogSafely(d);
+        };
+
+        // Show MT Manager-style "Extracting..." dialog immediately on UI thread.
+        if (activity != null && !activity.isFinishing() && !activity.isDestroyed()) {
+            try {
+                MaterialAlertDialogBuilder builder = BaseDialog.builder(activity);
+                android.view.View view = android.view.LayoutInflater.from(builder.getContext())
+                        .inflate(R.layout.dialog_zip_extract_progress, null, false);
+                TextView titleTv = view.findViewById(R.id.zipExtractTitle);
+                TextView fileTv = view.findViewById(R.id.zipExtractFilename);
+                com.google.android.material.progressindicator.LinearProgressIndicator bar =
+                        view.findViewById(R.id.zipExtractProgressBar);
+                fileTv.setText(name);
+                AppFont.applyTo(titleTv);
+                AppFont.applyTo(fileTv);
+                if (expectedSize > 0L) {
+                    bar.setIndeterminate(false);
+                    bar.setMax(100);
+                    bar.setProgress(0);
+                } else {
+                    bar.setIndeterminate(true);
+                }
+                AlertDialog dlg = builder.setView(view).setCancelable(true).create();
+                dlg.setOnCancelListener(di -> extractCancelled.set(true));
+                io.github.techsubodh.feature.apk.ApkInstallDialogHelper.applyMtDialogWindow(dlg);
+                extractDialogHolder[0] = dlg;
+                barHolder[0] = bar;
+                if (!activity.isFinishing() && !activity.isDestroyed()) {
+                    dlg.show();
+                }
+            } catch (Exception ignored) {
+            }
+        }
+
+        final io.github.techsubodh.util.archive.ZipCompat.ProgressListener progressListener =
+                (copied, total) -> {
+                    if (extractCancelled.get() || activity == null) return;
+                    if (total > 0L) {
+                        int pct = (int) Math.min(100L, Math.max(0L, (copied * 100L) / total));
+                        AppExecutors.runOnUiIfAlive(activity, () -> {
+                            com.google.android.material.progressindicator.LinearProgressIndicator bar = barHolder[0];
+                            if (bar != null && extractDialogHolder[0] != null && extractDialogHolder[0].isShowing()) {
+                                bar.setIndeterminate(false);
+                                bar.setProgressCompat(pct, false);
+                            }
+                        });
                     }
-                    String outputDir = context.context().getCacheDir() + File.separator + UUID.randomUUID();
-                    File tempFolder = new File(outputDir);
-                    tempFolder.mkdir();
-                    File tempFile = new File(tempFolder, name);
-                    tempFile.createNewFile();
-                    // One generic stage covers every browsable archive format; if there is
-                    // an un-committed edit/add/rename in ArchiveStagingStore, serve it directly.
-                    ArchiveStagingSession stagedSession = ArchiveStagingStore.getSession(zipFile);
-                    if (stagedSession != null && !stagedSession.isEmpty()) {
-                        List<ArchiveBrowseUtil.RawEntry> baseEntries = ArchiveBrowseUtil.listEntries(
-                                zipFile, ArchiveBrowseUtil.getCachedPassword(zipFile));
-                        ArchiveStagingSession.ResolvedEntry resolved = ArchiveStagingStore.resolveEntry(stagedSession, baseEntries, fullPath);
-                        if (resolved != null && resolved.stagedPayloadFile() != null && resolved.stagedPayloadFile().isFile()) {
-                            FileUtils.copyFile(resolved.stagedPayloadFile(), tempFile);
-                        } else if (resolved != null && resolved.originBasePath() != null) {
-                            ArchivePasswordPrompt.extractEntry((android.app.Activity) context.context(),
-                                    zipFile, resolved.originBasePath(), tempFile);
-                        } else {
-                            ArchivePasswordPrompt.extractEntry((android.app.Activity) context.context(), zipFile, fullPath, tempFile);
-                        }
-                    } else {
-                        ArchivePasswordPrompt.extractEntry((android.app.Activity) context.context(), zipFile, fullPath, tempFile);
+                };
+
+        AppExecutors.io().execute(() -> {
+            File tempFolder = null;
+            try {
+                if (ArchiveBrowseUtil.isZipLike(zipFile) && ArchiveBrowseUtil.isPayloadFileName(name)) {
+                    boolean isPayload = false;
+                    try (InputStream in = io.github.techsubodh.util.archive.ZipCompat.openEntry(zipFile, fullPath)) {
+                        isPayload = io.github.techsubodh.feature.payload.PayloadParser.isPayload(in);
+                    } catch (Exception ignored) {
                     }
-                    if (isNonBaseSplitApkInBundle(context.context(), zipFile, name, tempFile)) {
+                    if (isPayload) {
                         context.uiHandler().post(() -> {
-                            context.noteArchiveParent(tempFile, zipFile, fullPath);
-                            context.loadZipFolderInPane(tempFile, "", pane1, true);
+                            dismissExtract.run();
+                            context.loadZipFolderInPane(zipFile, fullPath, pane1, true);
                         });
                         return;
                     }
-                    context.uiHandler().post(() -> openWith.openWithDefaults(tempFile, name, zipFile, fullPath, () -> {
-                    if(name.endsWith(".dex")) {
-                        if (ArchiveBrowseUtil.isZipLike(zipFile))
-                            preExtractAllDex(context.context(), zipFile, false);
-                        context.uiHandler().post(() -> showDexOptionsDialog(tempFile, zipFile, fullPath, name));
-                    } else if (name.endsWith(".xml")) {
-                        if (ApkDrawableRenderer.isDrawableXmlEntry(zipFile, fullPath)) {
-                            // res/drawable* / res/mipmap* / res/color* XMLs are
-                            // pictures, not documents: show the rendered preview and
-                            // keep the AXML editor one button away.
-                            context.uiHandler().post(() -> DrawablePreviewDialog.show(
-                                    (android.app.Activity) context.context(), zipFile, fullPath,
-                                    () -> openXmlInEditor(tempFile, zipFile, fullPath)));
-                        } else {
-                            openXmlInEditor(tempFile, zipFile, fullPath);
-                        }
-                    } else if (name.endsWith(".smali")) {
-                        context.startActivityForResult(new Intent(context.context(), TextEditorActivity.class)
-                                .putExtra("zf", zipFile.getPath())
-                                .putExtra("zipEntryPath", fullPath)
-                                .putExtra("path", tempFile.getPath()), 757);
-                    } else if (name.equals("resources.arsc")) {
-                        context.uiHandler().post(() -> showArscOpenWith(tempFile, zipFile, fullPath));
-                    } else if (HashUtil.isChecksumFile(name)) {
-                        // Tapping a .sfv/.md5 entry verifies it against its sibling
-                        // archive entries instead of falling through to open-with.
-                        context.uiHandler().post(() -> new ChecksumDialogs((android.app.Activity) context.context(), dialogUtil)
-                                .showZipChecksumVerifyDialog(zipFile, fullPath));
-                    } else if (io.github.techsubodh.feature.files.FileOpener.isCompareDiffName(name)) {
-                        context.uiHandler().post(() -> context.context().startActivity(
-                                io.github.techsubodh.re.compare.CompareDexActivity.intentForDiffFile(context.context(), tempFile)));
-                    } else {
-                        openWith.open(tempFile, name, zipFile, fullPath);
-                    }
-                    }));
-                } catch (Exception e) {
-                    if (!TransferCancelledException.isCancellation(e)) {
-                        new ErrorUtil((android.app.Activity) context.context()).showError(e);
-                    }
                 }
-            });
-        }
+                File cacheRoot = new File(context.context().getCacheDir(), "zip_entry_cache");
+                tempFolder = new File(cacheRoot, UUID.randomUUID().toString());
+                //noinspection ResultOfMethodCallIgnored
+                tempFolder.mkdirs();
+                File tempFile = new File(tempFolder, name);
+                trackZipTempDir(zipFile, tempFolder);
+
+                // One generic stage covers every browsable archive format; if there is
+                // an un-committed edit/add/rename in ArchiveStagingStore, serve it directly.
+                ArchiveStagingSession stagedSession = ArchiveStagingStore.getSession(zipFile);
+                if (stagedSession != null && !stagedSession.isEmpty()) {
+                    List<ArchiveBrowseUtil.RawEntry> baseEntries = ArchiveBrowseUtil.listEntries(
+                            zipFile, ArchiveBrowseUtil.getCachedPassword(zipFile));
+                    ArchiveStagingSession.ResolvedEntry resolved = ArchiveStagingStore.resolveEntry(stagedSession, baseEntries, fullPath);
+                    if (resolved != null && resolved.stagedPayloadFile() != null && resolved.stagedPayloadFile().isFile()) {
+                        FileUtils.copyFile(resolved.stagedPayloadFile(), tempFile);
+                    } else if (resolved != null && resolved.originBasePath() != null) {
+                        ArchivePasswordPrompt.extractEntryWithProgress(activity,
+                                zipFile, resolved.originBasePath(), tempFile, expectedSize, progressListener);
+                    } else {
+                        ArchivePasswordPrompt.extractEntryWithProgress(activity,
+                                zipFile, fullPath, tempFile, expectedSize, progressListener);
+                    }
+                } else {
+                    ArchivePasswordPrompt.extractEntryWithProgress(activity,
+                            zipFile, fullPath, tempFile, expectedSize, progressListener);
+                }
+
+                if (extractCancelled.get()) {
+                    deleteTempRecursive(tempFolder);
+                    context.uiHandler().post(dismissExtract);
+                    return;
+                }
+
+                if (isNonBaseSplitApkInBundle(context.context(), zipFile, name, tempFile)) {
+                    final File finalTmp = tempFile;
+                    context.uiHandler().post(() -> {
+                        dismissExtract.run();
+                        context.noteArchiveParent(finalTmp, zipFile, fullPath);
+                        context.loadZipFolderInPane(finalTmp, "", pane1, true);
+                    });
+                    return;
+                }
+
+                // Transition to compact "Loading..." dialog while parsing APK metadata.
+                if (isApkEntry && activity != null && !activity.isFinishing() && !activity.isDestroyed()) {
+                    final java.util.concurrent.CountDownLatch shownLatch = new java.util.concurrent.CountDownLatch(1);
+                    AppExecutors.runOnUiIfAlive(activity, () -> {
+                        dismissExtract.run();
+                        try {
+                            MaterialAlertDialogBuilder lb = BaseDialog.builder(activity);
+                            android.view.View lv = android.view.LayoutInflater.from(lb.getContext())
+                                    .inflate(R.layout.dialog_loading_compact, null, false);
+                            AppFont.applyTo(lv.findViewById(R.id.loadingCompactText));
+                            AlertDialog ld = lb.setView(lv).setCancelable(false).create();
+                            io.github.techsubodh.feature.apk.ApkInstallDialogHelper.applyMtDialogWindow(ld);
+                            loadingDialogHolder[0] = ld;
+                            if (!activity.isFinishing() && !activity.isDestroyed()) {
+                                ld.show();
+                            }
+                        } catch (Exception ignored) {
+                        } finally {
+                            shownLatch.countDown();
+                        }
+                    });
+                    try {
+                        shownLatch.await(300, java.util.concurrent.TimeUnit.MILLISECONDS);
+                    } catch (InterruptedException ignored) {
+                        Thread.currentThread().interrupt();
+                    }
+                    try {
+                        PackageManager pm = context.context().getPackageManager();
+                        pm.getPackageArchiveInfo(tempFile.getAbsolutePath(), 0);
+                    } catch (Throwable ignored) {
+                    }
+                } else {
+                    context.uiHandler().post(dismissExtract);
+                }
+
+                final File finalTempFile = tempFile;
+                context.uiHandler().post(() -> {
+                    dismissLoading.run();
+                    openWith.openWithDefaults(finalTempFile, name, zipFile, fullPath, () -> {
+                        if (name.endsWith(".dex")) {
+                            if (ArchiveBrowseUtil.isZipLike(zipFile))
+                                preExtractAllDex(context.context(), zipFile, false);
+                            context.uiHandler().post(() -> showDexOptionsDialog(finalTempFile, zipFile, fullPath, name));
+                        } else if (name.endsWith(".xml")) {
+                            if (ApkDrawableRenderer.isDrawableXmlEntry(zipFile, fullPath)) {
+                                context.uiHandler().post(() -> DrawablePreviewDialog.show(
+                                        activity, zipFile, fullPath,
+                                        () -> openXmlInEditor(finalTempFile, zipFile, fullPath)));
+                            } else {
+                                openXmlInEditor(finalTempFile, zipFile, fullPath);
+                            }
+                        } else if (name.endsWith(".smali")) {
+                            context.startActivityForResult(new Intent(context.context(), TextEditorActivity.class)
+                                    .putExtra("zf", zipFile.getPath())
+                                    .putExtra("zipEntryPath", fullPath)
+                                    .putExtra("path", finalTempFile.getPath()), 757);
+                        } else if (name.equals("resources.arsc")) {
+                            context.uiHandler().post(() -> showArscOpenWith(finalTempFile, zipFile, fullPath));
+                        } else if (HashUtil.isChecksumFile(name)) {
+                            context.uiHandler().post(() -> new ChecksumDialogs(activity, dialogUtil)
+                                    .showZipChecksumVerifyDialog(zipFile, fullPath));
+                        } else if (io.github.techsubodh.feature.files.FileOpener.isCompareDiffName(name)) {
+                            context.uiHandler().post(() -> context.context().startActivity(
+                                    io.github.techsubodh.re.compare.CompareDexActivity.intentForDiffFile(context.context(), finalTempFile)));
+                        } else {
+                            openWith.open(finalTempFile, name, zipFile, fullPath);
+                        }
+                    });
+                });
+            } catch (Exception e) {
+                if (tempFolder != null) deleteTempRecursive(tempFolder);
+                context.uiHandler().post(() -> {
+                    dismissExtract.run();
+                    dismissLoading.run();
+                });
+                if (!extractCancelled.get() && !TransferCancelledException.isCancellation(e) && activity != null) {
+                    AppExecutors.runOnUiIfAlive(activity, () -> new ErrorUtil(activity).showError(e));
+                }
+            }
+        });
     }
 
     /**

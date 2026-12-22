@@ -239,6 +239,14 @@ public final class ArchivePasswordPrompt {
                 pw -> ArchiveBrowseUtil.extractEntry(archive, entryPath, outFile, pw));
     }
 
+    /** Extracts a single archive entry with password support and streaming progress updates. */
+    public static void extractEntryWithProgress(Activity activity, File archive, String entryPath,
+                                                File outFile, long expectedSize,
+                                                @Nullable io.github.techsubodh.util.archive.ZipCompat.ProgressListener listener) throws IOException {
+        runWithPassword(activity, archive, false, null,
+                pw -> ArchiveBrowseUtil.extractEntryWithProgress(archive, entryPath, outFile, pw, expectedSize, listener));
+    }
+
     /** Extracts multiple entries in one batch with password prompt/retry and session caching. */
     public static void extractEntries(Activity activity, File archive, Map<String, File> targets,
                                       @Nullable FileUtils.TransferListener listener) throws IOException {

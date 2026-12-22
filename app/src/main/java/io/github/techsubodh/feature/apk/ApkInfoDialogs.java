@@ -1731,7 +1731,7 @@ public class ApkInfoDialogs {
         apkVersionName.setText(R.string.loading);
         verCode.setText(R.string.loading);
         pkgName.setText(R.string.loading);
-        signaturesInApk.setText(R.string.loading);
+        signaturesInApk.setText(R.string.apk_detecting);
         protectedDisplay.setText(R.string.loading);
         apkFilePath.setText(filePath);
 
@@ -1757,6 +1757,8 @@ public class ApkInfoDialogs {
         adBuilder.setView(display);
         AlertDialog ad = adBuilder.create();
         setupPermissionsSection(display, ad, filePath, dialogContext);
+        bindApkDetailCopy(apkTitle, apkTitle, ad);
+        bindApkDetailCopy(apkVersionName, apkVersionName, ad);
         bindApkDetailCopy(display.findViewById(R.id.rowPkgName), pkgName, ad);
         bindApkDetailCopy(display.findViewById(R.id.rowVersionCode), verCode, ad);
         bindApkDetailCopy(display.findViewById(R.id.rowFileSize), fileSize, ad);
@@ -2205,9 +2207,24 @@ public class ApkInfoDialogs {
 
     private void bindApkDetailCopy(View row, TextView value, AlertDialog dialog) {
         row.setOnClickListener(v -> {
-            CharSequence text = value.getText();
-            if (TextUtils.isEmpty(text) || text.equals(context.getString(R.string.loading))) return;
-            CopyUtil.copyToClipboard(dialog, text, R.string.apk_detail_copied);
+            CharSequence raw = value.getText();
+            if (TextUtils.isEmpty(raw)) return;
+            String text = raw.toString().trim();
+            if (text.isEmpty()
+                    || text.equals("—")
+                    || text.equals(context.getString(R.string.loading))
+                    || text.equals(context.getString(R.string.apk_detecting))) {
+                return;
+            }
+            android.content.ClipboardManager cm =
+                    (android.content.ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null) {
+                cm.setPrimaryClip(ClipData.newPlainText("apk_detail", text));
+                String feedback = text.length() <= 60 && !text.contains("\n")
+                        ? context.getString(R.string.copied_value, text)
+                        : context.getString(R.string.apk_copied_to_clipboard);
+                android.widget.Toast.makeText(context, feedback, android.widget.Toast.LENGTH_SHORT).show();
+            }
         });
     }
 
