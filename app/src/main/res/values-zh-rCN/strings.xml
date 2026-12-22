@@ -939,6 +939,7 @@
     <string name="customize_right_menu_hint">长按可拖动项目到任意位置</string>
     <string name="cut_line">剪切行</string>
     <string name="dark_theme">深色主题</string>
+    <string name="switch_to_dark_theme">切换到深色主题</string>
     <string name="data_dir">数据目录</string>
     <string name="data_type">数据类型</string>
     <string name="database_add_class">添加类</string>
@@ -2151,6 +2152,7 @@
     <string name="library_unfavorite">取消收藏</string>
     <string name="library_unknown_author">未知作者</string>
     <string name="light_theme">浅色主题</string>
+    <string name="switch_to_light_theme">切换到浅色主题</string>
     <string name="linebreak_type_set_to">换行类型已设置为 %1$s</string>
     <string name="link">打开链接</string>
     <string name="load_external_subtitles">加载外部文件…</string>

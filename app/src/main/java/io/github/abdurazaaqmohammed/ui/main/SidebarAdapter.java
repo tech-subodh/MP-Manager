@@ -880,6 +880,7 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
         }
         View view = holder.itemView;
         if (type == 1) {
+            styleFlatDrawerRow(view);
             StorageUtil.StorageInfo info = entry.storage;
             MarqueeTextHelper.setTextPreservingMarquee(holder.storageName, info.name, marqueeActive);
             Drawable glyph = null;
@@ -935,6 +936,8 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
         boolean hidden = isHidden(entry);
         boolean isPinFolder = entry.type == EntryType.PIN && (entry.file != null || entry.icon == R.drawable.folder_24px);
         boolean useFileArt = !hidden && ((entry.type == EntryType.BOOKMARK && entry.file != null) || isPinFolder);
+        styleFlatDrawerRow(view);
+        styleSidebarOptionIcon(holder.optionIcon, !useFileArt);
         if (useFileArt) {
             ImageViewCompat.setImageTintList(holder.optionIcon, null);
             FileIconSpec spec = isPinFolder
@@ -967,8 +970,8 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
         });
         if (!useFileArt) {
             TypedValue value = new TypedValue();
-            Resources.Theme theme = context.getTheme();
-            theme.resolveAttribute(android.R.attr.colorPrimary, value, true);
+            value.data = MaterialColors.getColor(holder.optionIcon,
+                    R.attr.mpDrawerIconGlyphColor, Color.WHITE);
             ImageViewCompat.setImageTintList(holder.optionIcon, ColorStateList.valueOf(value.data));
             Drawable drawable = holder.optionIcon.getDrawable();
             if (drawable != null) {
@@ -984,8 +987,42 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
             if (callbacks != null) callbacks.onEntryLongPressed(entry, v);
             return true;
         });
-        int surfaceColor = MaterialColors.getColor(view, com.google.android.material.R.attr.colorSurfaceContainer, Color.TRANSPARENT);
+        int surfaceColor = MaterialColors.getColor(view, com.google.android.material.R.attr.colorSurface, Color.TRANSPARENT);
         if (view instanceof MaterialCardView card) card.setCardBackgroundColor(surfaceColor);
+    }
+
+    private void styleFlatDrawerRow(View view) {
+        if (!(view instanceof MaterialCardView card)) return;
+        card.setCardCornerRadius(0f);
+        card.setStrokeWidth(0);
+        card.setCardBackgroundColor(MaterialColors.getColor(
+                view, com.google.android.material.R.attr.colorSurface, Color.TRANSPARENT));
+        ViewGroup.LayoutParams rawParams = card.getLayoutParams();
+        if (rawParams instanceof ViewGroup.MarginLayoutParams margins) {
+            margins.setMargins(0, 0, 0, 0);
+            card.setLayoutParams(margins);
+        }
+        if (card.getChildAt(0) instanceof ViewGroup row) {
+            float density = context.getResources().getDisplayMetrics().density;
+            row.setMinimumHeight(Math.round(48 * density));
+            row.setPadding(Math.round(16 * density), 0, Math.round(12 * density), 0);
+        }
+    }
+
+    private void styleSidebarOptionIcon(ImageView icon, boolean showBadge) {
+        float density = context.getResources().getDisplayMetrics().density;
+        ViewGroup.LayoutParams params = icon.getLayoutParams();
+        int iconSize = showBadge ? 36 : 24;
+        params.width = Math.round(iconSize * density);
+        params.height = Math.round(iconSize * density);
+        icon.setLayoutParams(params);
+        int iconPadding = showBadge ? Math.round(9 * density) : 0;
+        icon.setPadding(iconPadding, iconPadding, iconPadding, iconPadding);
+        icon.setBackground(showBadge
+                ? ResourcesCompat.getDrawable(context.getResources(), R.drawable.bg_drawer_icon_badge,
+                        context.getTheme())
+                : null);
+        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
     }
 
     /** Legacy row-binding helper retained for direct instrumentation callers. */

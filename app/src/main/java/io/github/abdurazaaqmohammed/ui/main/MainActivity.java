@@ -49,6 +49,7 @@ import io.github.abdurazaaqmohammed.plugins.ipc.PluginContracts;
 import io.github.abdurazaaqmohammed.plugins.ipc.PluginEvents;
 import io.github.abdurazaaqmohammed.plugins.ipc.PluginThemeRequests;
 import io.github.abdurazaaqmohammed.plugins.ipc.PluginTrust;
+import io.github.abdurazaaqmohammed.plugins.themes.ThemePacks;
 import io.github.abdurazaaqmohammed.privilege.api.PrivilegeManager;
 import io.github.abdurazaaqmohammed.privilege.api.ShellSession;
 import io.github.abdurazaaqmohammed.privilege.internal.RootFile;
@@ -140,6 +141,8 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.ViewGroup;
+import android.view.ViewOutlineProvider;
+import android.view.Window;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
@@ -160,6 +163,8 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.GestureDetectorCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.core.widget.NestedScrollView;
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
@@ -1303,10 +1308,91 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         }});
 
     private void setupSystemBars() {
-        // Global insets are applied in BaseActivity; status/navigation bar
-        // tinting and light-icon appearance come from the shared ThemeRegistry
-        // implementation so every activity renders bars identically.
         ThemeRegistry.applySystemBars(this);
+        Window window = getWindow();
+        String appliedTheme = ThemeRegistry.appliedBaseId(this);
+        boolean builtInLightAppearance = BuiltInThemes.LIGHT_ID.equals(appliedTheme)
+                || (BuiltInThemes.SYSTEM_DEFAULT_ID.equals(appliedTheme)
+                    && !ThemeRegistry.isDarkTheme(this)
+                    && ThemePacks.active(this) == null);
+        if (builtInLightAppearance) {
+            int statusBarColor = ContextCompat.getColor(this, R.color.mp_light_status_bar);
+            window.setStatusBarColor(statusBarColor);
+            WindowInsetsControllerCompat controller =
+                    WindowCompat.getInsetsController(window, window.getDecorView());
+            controller.setAppearanceLightStatusBars(false);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+                window.setNavigationBarColor(ContextCompat.getColor(this, R.color.mp_light_bottom_bar));
+                controller.setAppearanceLightNavigationBars(true);
+            }
+        }
+        DrawerLayout rootDrawer = findViewById(R.id.drawer_layout);
+        if (rootDrawer != null) {
+            rootDrawer.setScrimColor(ContextCompat.getColor(this, R.color.mp_drawer_scrim));
+            rootDrawer.setStatusBarBackgroundColor(window.getStatusBarColor());
+        }
+        View rightDrawer = findViewById(R.id.right_menu_drawer);
+        if (rightDrawer != null) {
+            rightDrawer.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
+            rightDrawer.setClipToOutline(true);
+            rightDrawer.setElevation(12f * getResources().getDisplayMetrics().density);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                rightDrawer.setOutlineSpotShadowColor(
+                        ContextCompat.getColor(this, R.color.mp_popup_spot_shadow));
+                rightDrawer.setOutlineAmbientShadowColor(
+                        ContextCompat.getColor(this, R.color.mp_popup_ambient_shadow));
+            }
+        }
+    }
+
+    private void setupSidebarHeaderActions() {
+        ImageView themeButton = findViewById(R.id.sidebarThemeToggleButton);
+        boolean darkTheme = ThemeRegistry.isDarkTheme(this);
+        themeButton.setImageResource(darkTheme ? R.drawable.ic_sun_24 : R.drawable.ic_moon_24);
+        themeButton.setContentDescription(getString(
+                darkTheme ? R.string.switch_to_light_theme : R.string.switch_to_dark_theme));
+        themeButton.setOnClickListener(v -> applyDrawerTheme(ThemeRegistry.isDarkTheme(this)));
+
+        View overflowButton = findViewById(R.id.sidebarOverflowButton);
+        overflowButton.setOnClickListener(v -> PopupMenus.show(v, menu -> {
+            menu.add(0, R.string.system_theme, 0, R.string.system_theme)
+                    .setIcon(R.drawable.ic_night_mode);
+            menu.add(0, R.string.preferences, 1, R.string.preferences)
+                    .setIcon(R.drawable.baseline_settings_24);
+        }, item -> {
+            if (item.getItemId() == R.string.system_theme) {
+                applyDrawerThemeToSystem();
+                return true;
+            }
+            if (item.getItemId() == R.string.preferences) {
+                runFromDrawer(GravityCompat.START, this::showSettingsDialog);
+                return true;
+            }
+            return false;
+        }));
+    }
+
+    private void applyDrawerTheme(boolean lightTheme) {
+        ThemePacks.deactivate(this);
+        setSystemTheme(false);
+        int style = lightTheme ? R.style.Theme_MyApp_Light : R.style.Theme_MyApp_Dark;
+        theme = style;
+        PreferenceManager.getDefaultSharedPreferences(this).edit()
+                .putBoolean("systemTheme", false)
+                .putInt("theme", style)
+                .apply();
+        ThemeRegistry.setCurrentId(this,
+                lightTheme ? BuiltInThemes.LIGHT_ID : BuiltInThemes.DARK_ID);
+    }
+
+    private void applyDrawerThemeToSystem() {
+        ThemePacks.deactivate(this);
+        setSystemTheme(true);
+        theme = ThemeRegistry.currentStyleRes(this);
+        PreferenceManager.getDefaultSharedPreferences(this).edit()
+                .putBoolean("systemTheme", true)
+                .apply();
+        ThemeRegistry.setCurrentId(this, BuiltInThemes.SYSTEM_DEFAULT_ID);
     }
 
     /**
@@ -1447,6 +1533,13 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
 
         drawerLayout.addDrawerListener(new DrawerLayout.SimpleDrawerListener() {
             @Override
+            public void onDrawerSlide(View drawerView, float slideOffset) {
+                int scrimColor = drawerView.getId() == R.id.right_menu_drawer
+                        ? R.color.mp_popup_scrim : R.color.mp_drawer_scrim;
+                drawerLayout.setScrimColor(ContextCompat.getColor(MainActivity.this, scrimColor));
+            }
+
+            @Override
             public void onDrawerStateChanged(int newState) {
                 // A drawer can consume the stream without cancelling the Activity's copy.
                 if (newState != DrawerLayout.STATE_IDLE) touchedPane = 0;
@@ -1510,6 +1603,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
 
         findViewById(R.id.sidebarTitle).setOnClickListener(v -> uiHelper.showAboutDialog());
         setupSidebar();
+        setupSidebarHeaderActions();
         // Right (more) menu builds ~13 rows of views on the UI thread; prebuild it shortly
         // after startup, off the cold-start path, so the first open is instant (the left
         // sidebar follows the same deferred pattern via ensureSidebarReady()).

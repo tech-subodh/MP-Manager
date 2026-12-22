@@ -7,6 +7,8 @@
     <color name="mp_nav_bar_legacy">#FF1C1B1F</color>
 
     <style name="Theme.MyApp.Black" parent="Theme.Material3.DynamicColors.Dark.NoActionBar">
+        <item name="mpDrawerIconBadgeColor">@color/mp_dark_drawer_icon_badge</item>
+        <item name="mpDrawerIconGlyphColor">@color/mp_dark_drawer_icon_glyph</item>
         <item name="colorSurface">@android:color/black</item>
         <item name="android:windowBackground">@android:color/black</item>
         <item name="colorSurfaceVariant">@android:color/black</item>
@@ -25,6 +27,8 @@
         <item name="materialButtonOutlinedStyle">@style/Widget.MPManager.Button.Outlined</item>
     </style>
     <style name="Theme.MPManager.DarkPalette" parent="Theme.Material3.DynamicColors.Dark.NoActionBar">
+        <item name="mpDrawerIconBadgeColor">@color/mp_dark_drawer_icon_badge</item>
+        <item name="mpDrawerIconGlyphColor">@color/mp_dark_drawer_icon_glyph</item>
         <item name="mpTopBarSurface">@color/mp_dark_status_bar</item>
         <item name="mpBottomBarSurface">@color/mp_dark_bottom_bar</item>
         <item name="colorPrimary">@color/mp_dark_accent</item>
@@ -75,6 +79,8 @@
         <item name="android:colorAccent">@color/mp_dark_accent</item>
     </style>
     <style name="ThemeOverlay.MPManager.DarkPalette" parent="android:ThemeOverlay">
+        <item name="mpDrawerIconBadgeColor">@color/mp_dark_drawer_icon_badge</item>
+        <item name="mpDrawerIconGlyphColor">@color/mp_dark_drawer_icon_glyph</item>
         <item name="mpTopBarSurface">@color/mp_dark_status_bar</item>
         <item name="mpBottomBarSurface">@color/mp_dark_bottom_bar</item>
         <item name="colorPrimary">@color/mp_dark_accent</item>
@@ -147,6 +153,11 @@
          keeps the white system icons visible; values-v27 restores the
          surface-colored bar with dark icons. -->
     <style name="Theme.MyApp.System" parent="Theme.Material3.DynamicColors.Light.NoActionBar">
+        <item name="mpTopBarSurface">@color/mp_light_status_bar</item>
+        <item name="mpTopBarContentColor">@android:color/white</item>
+        <item name="mpTopBarSubtitleColor">@color/mp_light_top_bar_subtitle</item>
+        <item name="mpDrawerIconBadgeColor">@color/mp_light_drawer_icon_badge</item>
+        <item name="mpDrawerIconGlyphColor">@color/mp_light_drawer_icon_glyph</item>
         <item name="android:statusBarColor">?attr/colorSurface</item>
         <item name="android:navigationBarColor">@color/mp_nav_bar_legacy</item>
         <item name="android:windowLightStatusBar">true</item>
@@ -162,6 +173,8 @@
         <item name="materialButtonOutlinedStyle">@style/Widget.MPManager.Button.Outlined</item>
     </style>
     <style name="Theme.MPManager.LightPalette" parent="Theme.Material3.DynamicColors.Light.NoActionBar">
+        <item name="mpDrawerIconBadgeColor">@color/mp_light_drawer_icon_badge</item>
+        <item name="mpDrawerIconGlyphColor">@color/mp_light_drawer_icon_glyph</item>
         <item name="mpTopBarSurface">@color/mp_light_status_bar</item>
         <item name="mpTopBarContentColor">@android:color/white</item>
         <item name="mpTopBarSubtitleColor">@color/mp_light_top_bar_subtitle</item>
@@ -202,8 +215,15 @@
         <item name="materialButtonOutlinedStyle">@style/Widget.MPManager.Button.Outlined</item>
     </style>
     <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.Material3">
+        <item name="android:colorBackground">?attr/colorSurface</item>
+        <item name="colorSurface">?attr/colorSurface</item>
+        <item name="popupMenuStyle">@style/Widget.MPManager.PopupMenu</item>
         <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="tint">?attr/colorOnSurface</item>
+    </style>
+    <style name="Widget.MPManager.PopupMenu" parent="Widget.AppCompat.PopupMenu">
+        <item name="android:popupBackground">@drawable/bg_popup_window</item>
+        <item name="android:elevation">12dp</item>
     </style>
     <style name="text_action_popup_animation">
         <item name="android:windowEnterAnimation">@anim/anim_text_action_popup_enter</item>
@@ -241,6 +261,8 @@
     </style>
 
     <style name="ThemeOverlay.MPManager.MaterialAlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.MPManager.Dialog</item>
+        <item name="android:backgroundDimAmount">0.32</item>
         <item name="buttonBarPositiveButtonStyle">@style/Widget.MPManager.Dialog.PositiveButton</item>
         <item name="buttonBarNegativeButtonStyle">@style/Widget.MPManager.Dialog.SecondaryButton</item>
         <item name="buttonBarNeutralButtonStyle">@style/Widget.MPManager.Dialog.SecondaryButton</item>
@@ -248,6 +270,8 @@
     </style>
 
     <style name="ThemeOverlay.MPManager.AlertDialog" parent="ThemeOverlay.Material3.Dialog.Alert">
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.MPManager.Dialog</item>
+        <item name="android:backgroundDimAmount">0.32</item>
         <item name="buttonBarPositiveButtonStyle">@style/Widget.MPManager.Dialog.PositiveButton</item>
         <item name="buttonBarNegativeButtonStyle">@style/Widget.MPManager.Dialog.SecondaryButton</item>
         <item name="buttonBarNeutralButtonStyle">@style/Widget.MPManager.Dialog.SecondaryButton</item>
@@ -802,6 +826,10 @@
     <style name="ShapeAppearance.MPManager.Medium" parent="ShapeAppearance.Material3.MediumComponent">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">16dp</item>
+    </style>
+    <style name="ShapeAppearance.MPManager.Dialog" parent="ShapeAppearance.Material3.MediumComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">8dp</item>
     </style>
     <style name="ShapeAppearance.MPManager.Large" parent="ShapeAppearance.Material3.LargeComponent">
         <item name="cornerFamily">rounded</item>

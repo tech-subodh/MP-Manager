@@ -42,4 +42,6 @@
     <attr name="mpBottomBarDivider" format="color|reference" />
     <attr name="mpBottomBarEnabledIconColor" format="color|reference" />
     <attr name="mpBottomBarDisabledIconColor" format="color|reference" />
+    <attr name="mpDrawerIconBadgeColor" format="color|reference" />
+    <attr name="mpDrawerIconGlyphColor" format="color|reference" />
 </resources>

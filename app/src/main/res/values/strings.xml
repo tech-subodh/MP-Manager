@@ -49,6 +49,8 @@
     <string name="black_theme">Black theme</string>
     <string name="dark_theme">Dark theme</string>
     <string name="light_theme">Light theme</string>
+    <string name="switch_to_dark_theme">Switch to dark theme</string>
+    <string name="switch_to_light_theme">Switch to light theme</string>
     <string name="system_theme">System theme</string>
     <string name="func">Functionality</string>
     <string name="pkg_name_save">Save files with package name instead of app name</string>

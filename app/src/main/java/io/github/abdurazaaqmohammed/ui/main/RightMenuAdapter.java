@@ -544,14 +544,13 @@ public class RightMenuAdapter extends RecyclerView.Adapter<RightMenuAdapter.View
 
         boolean hidden = isHidden(entry);
         holder.optionIcon.setImageResource(hidden ? R.drawable.visibility_off_24px : entry.icon);
-        TypedValue primaryValue = new TypedValue();
-        Resources.Theme theme = context.getTheme();
-        theme.resolveAttribute(android.R.attr.colorPrimary, primaryValue, true);
-        ImageViewCompat.setImageTintList(holder.optionIcon, ColorStateList.valueOf(primaryValue.data));
+        int iconColor = MaterialColors.getColor(holder.optionIcon,
+                com.google.android.material.R.attr.colorOnSurface, Color.WHITE);
+        ImageViewCompat.setImageTintList(holder.optionIcon, ColorStateList.valueOf(iconColor));
         Drawable drawable = holder.optionIcon.getDrawable();
         if (drawable != null) {
             drawable = drawable.mutate();
-            ColorUtil.changeImageColor(drawable, primaryValue.data);
+            ColorUtil.changeImageColor(drawable, iconColor);
             holder.optionIcon.setImageDrawable(drawable);
         }
 
@@ -563,7 +562,7 @@ public class RightMenuAdapter extends RecyclerView.Adapter<RightMenuAdapter.View
         holder.itemView.setAlpha(hidden ? 0.7f : 1f);
 
         int surfaceColor = MaterialColors.getColor(
-                holder.itemView, com.google.android.material.R.attr.colorSurfaceContainer, Color.TRANSPARENT);
+                holder.itemView, com.google.android.material.R.attr.colorSurface, Color.TRANSPARENT);
         if (holder.itemView instanceof MaterialCardView card) {
             card.setCardBackgroundColor(surfaceColor);
         }
