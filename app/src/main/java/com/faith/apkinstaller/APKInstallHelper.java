@@ -19,8 +19,8 @@ import java.io.OutputStream;
 import java.util.List;
 import java.util.UUID;
 
-import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.util.io.FileUtils;
+import io.github.techsubodh.ui.main.MainActivity;
+import io.github.techsubodh.util.io.FileUtils;
 
 @TargetApi(21)
 public class APKInstallHelper {

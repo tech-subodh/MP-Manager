@@ -29,9 +29,9 @@ import androidx.core.content.ContextCompat;
 
 import com.google.android.material.snackbar.Snackbar;
 
-import io.github.abdurazaaqmohammed.ui.main.MainActivity;
+import io.github.techsubodh.ui.main.MainActivity;
 import com.honey.product.R;
-import io.github.abdurazaaqmohammed.util.misc.ErrorUtil;
+import io.github.techsubodh.util.misc.ErrorUtil;
 
 public final class Extensions {
 

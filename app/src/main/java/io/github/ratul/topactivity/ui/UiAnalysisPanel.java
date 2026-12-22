@@ -56,12 +56,12 @@ import java.util.List;
 import java.util.Set;
 
 import com.honey.product.R;
-import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;
-import io.github.abdurazaaqmohammed.ui.common.components.MpFields;
-import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
-import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
-import io.github.abdurazaaqmohammed.ui.common.util.UiButtons;
-import io.github.abdurazaaqmohammed.ui.common.views.ResponsiveButtonBar;
+import io.github.techsubodh.ui.common.base.BaseDialog;
+import io.github.techsubodh.ui.common.components.MpFields;
+import io.github.techsubodh.ui.common.theme.ThemeRegistry;
+import io.github.techsubodh.ui.common.util.AppFont;
+import io.github.techsubodh.ui.common.util.UiButtons;
+import io.github.techsubodh.ui.common.views.ResponsiveButtonBar;
 import io.github.ratul.topactivity.analysis.UiAnalysis;
 import io.github.ratul.topactivity.analysis.UiAnalysisEngine;
 import io.github.ratul.topactivity.analysis.UiNode;

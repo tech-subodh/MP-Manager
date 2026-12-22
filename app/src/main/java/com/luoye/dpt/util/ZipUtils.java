@@ -584,7 +584,7 @@ public class ZipUtils {
         int align = 4;
         if (name.equals("resources.arsc")) {
             align = 4;
-        } else if (io.github.abdurazaaqmohammed.utils.ApkZipAlignUtil.requiresMmapAlignment(name)) {
+        } else if (io.github.techsubodh.utils.ApkZipAlignUtil.requiresMmapAlignment(name)) {
             align = 16384;
         }
         int nameLen = name.getBytes(java.nio.charset.StandardCharsets.UTF_8).length;

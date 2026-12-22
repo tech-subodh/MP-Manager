@@ -23,9 +23,9 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 import com.honey.product.R;
-import io.github.abdurazaaqmohammed.ui.common.components.gallery.ComponentGalleryActivity;
-import io.github.abdurazaaqmohammed.ui.common.theme.BuiltInThemes;
-import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
+import io.github.techsubodh.ui.common.components.gallery.ComponentGalleryActivity;
+import io.github.techsubodh.ui.common.theme.BuiltInThemes;
+import io.github.techsubodh.ui.common.theme.ThemeRegistry;
 
 /**
  * Activity-info overlay F6 triage (§8.66-adjacent, §8.113): the floating

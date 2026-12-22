@@ -2,10 +2,10 @@ param(
     [string]$Cache = "$env:USERPROFILE/.gradle/caches/modules-2/files-2.1",
     [string]$Output = "$env:LOCALAPPDATA/Temp/opencode/mp-storage-host",
     [string[]]$TestClasses = @(
-        'io.github.abdurazaaqmohammed.feature.files.network.s3.S3SignerTest',
-        'io.github.abdurazaaqmohammed.feature.files.network.s3.S3RemoteClientTest',
-        'io.github.abdurazaaqmohammed.feature.files.network.NetworkProtocolRegistryTest',
-        'io.github.abdurazaaqmohammed.util.archive.ArchiveEntryCreationTest'
+        'io.github.techsubodh.feature.files.network.s3.S3SignerTest',
+        'io.github.techsubodh.feature.files.network.s3.S3RemoteClientTest',
+        'io.github.techsubodh.feature.files.network.NetworkProtocolRegistryTest',
+        'io.github.techsubodh.util.archive.ArchiveEntryCreationTest'
     )
 )
 $ErrorActionPreference = 'Stop'
@@ -39,8 +39,8 @@ $classpath = @(
     (CachedJar 'com.github.mwiede/jsch' '2.28.8' 'jsch-2.28.8.jar')
     (CachedJar 'org.slf4j/slf4j-api' '2.0.17' 'slf4j-api-2.0.17.jar')
 ) -join [IO.Path]::PathSeparator
-$main = Join-Path $repo 'app/src/main/java/io/github/abdurazaaqmohammed'
-$tests = Join-Path $repo 'app/src/test/java/io/github/abdurazaaqmohammed'
+$main = Join-Path $repo 'app/src/main/java/io/github/techsubodh'
+$tests = Join-Path $repo 'app/src/test/java/io/github/techsubodh'
 $sources = @(
     "$repo/app/src/test/java/android/util/Log.java"
     "$main/feature/files/network/RemoteClient.java"
@@ -118,5 +118,5 @@ public class StorageSourceParser {
     "$main/ui/main/FileOperationsHelper.java" `
     "$main/ui/main/MainActivity.java" `
     "$main/feature/files/network/NetworkConnectionsDialog.java" `
-    "$repo/app/src/androidTest/java/io/github/abdurazaaqmohammed/ui/main/ArchiveEntryCreationInstrumentedTest.java"
+    "$repo/app/src/androidTest/java/io/github/techsubodh/ui/main/ArchiveEntryCreationInstrumentedTest.java"
 if ($LASTEXITCODE -ne 0) { throw "Android source parse failed: $LASTEXITCODE" }

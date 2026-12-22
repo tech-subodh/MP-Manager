@@ -29,8 +29,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 
-import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
-import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
+import io.github.techsubodh.ui.common.theme.ThemeRegistry;
+import io.github.techsubodh.ui.common.util.AppFont;
 import modder.hub.dexeditor.activity.SettingsActivity;
 
 /**

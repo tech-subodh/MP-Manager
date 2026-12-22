@@ -4,9 +4,9 @@ Standalone Android library with the wire contracts and runtime helpers for
 out-of-process MP-Manager plugins. Zero third-party dependencies: no
 Material, no ZXing, no ViewPager — plugins render their own framework UI.
 
-- Coordinate: `io.github.abdurazaaqmohammed:mpmanager-plugin-sdk:1.0.0`
-- Package: `io.github.abdurazaaqmohammed.plugins.ipc`
-  (theme wire contract: `io.github.abdurazaaqmohammed.plugins.themes`)
+- Coordinate: `io.github.techsubodh:mpmanager-plugin-sdk:1.0.0`
+- Package: `io.github.techsubodh.plugins.ipc`
+  (theme wire contract: `io.github.techsubodh.plugins.themes`)
 - minSdk 19, compileSdk 36, Java 17, AGP 9.2.1, Gradle 9.4.1
 
 ## Modules
@@ -39,7 +39,7 @@ sources via composite substitution only need a local Android SDK
 ```groovy
 dependencies {
     // Published artifact (bundles contracts + helpers into the plugin APK):
-    implementation 'io.github.abdurazaaqmohammed:mpmanager-plugin-sdk:1.0.0'
+    implementation 'io.github.techsubodh:mpmanager-plugin-sdk:1.0.0'
     // ...or, inside the MP-Manager repo, the module directly:
     // implementation project(':plugin-sdk')
 }
@@ -52,7 +52,7 @@ repositories {
     google()
     mavenCentral()
     mavenLocal {
-        content { includeGroup 'io.github.abdurazaaqmohammed' }
+        content { includeGroup 'io.github.techsubodh' }
     }
 }
 ```

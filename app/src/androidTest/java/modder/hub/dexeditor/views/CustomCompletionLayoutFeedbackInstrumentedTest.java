@@ -23,9 +23,9 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
-import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
-import io.github.abdurazaaqmohammed.ui.main.MainActivity;
+import io.github.techsubodh.ui.common.theme.ThemeRegistry;
+import io.github.techsubodh.ui.common.util.AppFont;
+import io.github.techsubodh.ui.main.MainActivity;
 
 /**
  * CustomCompletionLayout feedback routing (Wave E): the single raw

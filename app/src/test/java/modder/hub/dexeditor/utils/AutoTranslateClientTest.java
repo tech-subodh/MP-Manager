@@ -14,8 +14,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import io.github.abdurazaaqmohammed.plugins.api.TranslationEnginePlugin;
-import io.github.abdurazaaqmohammed.plugins.api.TranslationPluginRegistry;
+import io.github.techsubodh.plugins.api.TranslationEnginePlugin;
+import io.github.techsubodh.plugins.api.TranslationPluginRegistry;
 
 public class AutoTranslateClientTest {
 

@@ -27,7 +27,7 @@ All of it is static. Inputs are parsed and lifted; nothing is executed.
 - JNI surface: `nativeApiVersion()` and
   `nativeDecompile(path, symbol, address, specsDir, maxInstructions)` in
   `GhidraDecompiler`. The symbol is
-  `Java_io_github_abdurazaaqmohammed_feature_re_decompile_GhidraDecompiler_nativeDecompile`.
+  `Java_io_github_techsubodh_feature_re_decompile_GhidraDecompiler_nativeDecompile`.
 
 ### Rebuild outline
 

@@ -45,9 +45,9 @@ import android.content.Context;
 import android.view.WindowManager;
 import android.widget.TextView;
 
-import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;
-import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
-import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
+import io.github.techsubodh.ui.common.base.BaseDialog;
+import io.github.techsubodh.ui.common.util.AppFont;
+import io.github.techsubodh.ui.common.util.DialogUtil;
 
 /*
 Author @developer-krushna

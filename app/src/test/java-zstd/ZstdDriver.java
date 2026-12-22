@@ -1,5 +1,5 @@
-import io.github.abdurazaaqmohammed.util.archive.MpZstdInputStream;
-import io.github.abdurazaaqmohammed.util.archive.MpZstdOutputStream;
+import io.github.techsubodh.util.archive.MpZstdInputStream;
+import io.github.techsubodh.util.archive.MpZstdOutputStream;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;

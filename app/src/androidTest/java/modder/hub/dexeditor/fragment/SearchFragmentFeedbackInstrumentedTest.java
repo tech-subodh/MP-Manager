@@ -37,7 +37,7 @@ import java.util.Map;
 import java.util.Set;
 
 import com.honey.product.R;
-import io.github.abdurazaaqmohammed.ui.main.MainActivity;
+import io.github.techsubodh.ui.main.MainActivity;
 import modder.hub.dexeditor.activity.DexEditorActivity;
 
 /**

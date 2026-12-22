@@ -1,0 +1,146 @@
+package io.github.techsubodh.re.api;
+
+import android.content.Context;
+import android.content.Intent;
+
+import com.reandroid.apk.APKLogger;
+
+import java.io.File;
+import java.io.IOException;
+
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
+
+import io.github.techsubodh.util.io.ProgressManager;
+
+/**
+ * The seam between the host application (file manager shell) and the
+ * reverse-engineering domain (`re/`). This is the only symbol host code may
+ * import from the domain — see {@code DOMAIN_BOUNDARIES_PLAN.md} and
+ * {@code ArchRulesTest}.
+ *
+ * <p>Intent-returning methods (or {@code null} when the domain does not
+ * handle the request) instead of {@code startActivity} calls keep the host in
+ * control of result codes and {@code startActivityForResult} flows — the
+ * request code ({@link ReContract#REQUEST_CODE_MODIFIED_FILE}) and the
+ * archive-update handling stay host-owned, so adopting the gateway is a
+ * zero-behavior change.</p>
+ *
+ * <p>Implementations live inside the domain and are bound in
+ * {@link ReGatewayHolder} by the application's composition root.</p>
+ */
+public interface ReGateway {
+
+    /** Intent opening the native RE tool, or {@code null} when unavailable. */
+    @Nullable
+    Intent nativeReIntent(Context context, File file, @Nullable File originalFile,
+                          @Nullable File archive, @Nullable String entry);
+
+    /** Intent opening the ARM64 disassembler, or {@code null} when unavailable. */
+    @Nullable
+    Intent arm64DisassemblerIntent(Context context, File file, @Nullable File originalFile,
+                                   @Nullable File archive, @Nullable String entry);
+
+    /**
+     * Intent opening the dex translation screen for an extracted
+     * {@code resources.arsc}, or {@code null} when unavailable.
+     */
+    @Nullable
+    Intent arscTranslationIntent(Context context, File arscFile, @Nullable File apkFile,
+                                 @Nullable String entryPath, @Nullable String sourceFilePath);
+
+    /**
+     * Intent opening the ARSC editor family in {@code mode} (one of the
+     * {@link ReContract#ARSC_MODE_*} values), or {@code null} when the mode is
+     * unknown or the screen unavailable.
+     */
+    @Nullable
+    Intent arscEditorIntent(Context context, String mode, File arscFile, @Nullable File apkFile,
+                            @Nullable String entryPath, @Nullable String sourceFilePath);
+
+    /** Intent opening the dex comparison tool, or {@code null} when unavailable. */
+    @Nullable
+    Intent compareDexIntent(Context context, File file);
+
+    /**
+     * Archive an edited staged file was originally extracted from, or
+     * {@code null} when the path does not belong to a staging directory.
+     */
+    @Nullable
+    File archiveForStagedFile(String stagedPath);
+
+    /**
+     * Pre-extracts every dex from {@code zipFile} into a work directory and
+     * returns an awaitable handle, or {@code null} when the domain is
+     * unavailable. Used by the ARSC-to-dex editor switch flow.
+     */
+    @Nullable
+    DexPreExtractHandle preExtractAllDex(Context context, File zipFile, boolean force);
+
+    /** Shows the Flutter library analysis dialog for {@code libFile}. */
+    void showFlutterToolsDialog(android.app.Activity activity, File libFile, String fileName);
+
+    /**
+     * Builds the dex tool-session facade the host drives from its file
+     * operations helper, or {@code null} when the domain is unavailable.
+     * The host capability slice ({@link ReHost}) is supplied by the caller.
+     */
+    @Nullable
+    DexToolsFacade newDexTools(android.content.Context host, ReHost capabilities,
+                               boolean pane1, DexToolsFacade.OpenWith openWith);
+
+    /** Assembles a smali directory into a temporary mini DEX file. */
+    File assembleMiniDex(File smaliDir, int apiLevel, @Nullable APKLogger logger)
+            throws IOException;
+
+    /**
+     * Starts the signing-key authentication flow. The callback receives a
+     * ready signing session after the user authenticates.
+     */
+    void requireSigningAuth(AppCompatActivity activity, SigningCallback callback);
+
+    /** Awaitable result of {@link #preExtractAllDex}. */
+    interface DexPreExtractHandle {
+        /** Blocks until extraction finishes (or fails). */
+        void await() throws InterruptedException;
+
+        /** Waits up to {@code timeout} for extraction to finish; returns {@code true} if finished. */
+        default boolean await(long timeout, java.util.concurrent.TimeUnit unit) throws InterruptedException {
+            await();
+            return true;
+        }
+
+        /** Number of DEX files extracted so far. */
+        default int extracted() {
+            return 0;
+        }
+
+        /** Total DEX files discovered for extraction, or 0 if not yet known. */
+        default int total() {
+            return 0;
+        }
+
+        /** Error message when extraction failed, {@code null} on success. */
+        @Nullable
+        String error();
+
+        /** Directory holding the extracted dex files. */
+        File outputDir();
+    }
+
+    /** A ready APK signing session after key authentication. */
+    interface SigningSession {
+        /** Signs an aligned APK without a new alignment pass. */
+        void signApkPreAligned(File inputApk, File output) throws Exception;
+
+        /** Signs an aligned APK and reports progress from startPct to endPct. */
+        void signApkPreAligned(File inputApk, File output, ProgressManager pm,
+                               int startPct, int endPct) throws Exception;
+    }
+
+    /** Receives the signing session after authentication succeeds. */
+    interface SigningCallback {
+        /** Delivers the ready signing session. */
+        void onAuthenticated(SigningSession session);
+    }
+}

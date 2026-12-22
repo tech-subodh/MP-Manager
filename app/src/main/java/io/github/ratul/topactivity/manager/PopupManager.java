@@ -52,12 +52,12 @@ import com.google.android.material.slider.Slider;
 import java.lang.ref.WeakReference;
 
 import com.honey.product.R;
-import io.github.abdurazaaqmohammed.privilege.api.PrivilegeManager;
-import io.github.abdurazaaqmohammed.ui.common.components.MpFields;
-import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
-import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
-import io.github.abdurazaaqmohammed.ui.common.util.UiButtons;
-import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
+import io.github.techsubodh.privilege.api.PrivilegeManager;
+import io.github.techsubodh.ui.common.components.MpFields;
+import io.github.techsubodh.ui.common.theme.ThemeRegistry;
+import io.github.techsubodh.ui.common.util.AppFont;
+import io.github.techsubodh.ui.common.util.UiButtons;
+import io.github.techsubodh.util.misc.AppExecutors;
 import io.github.ratul.topactivity.App;
 import io.github.ratul.topactivity.extensions.GenericExtensions;
 import io.github.ratul.topactivity.repository.DataRepository;

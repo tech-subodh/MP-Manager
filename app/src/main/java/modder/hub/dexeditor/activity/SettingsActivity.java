@@ -46,9 +46,9 @@ import com.google.android.material.appbar.MaterialToolbar;
 import java.util.Objects;
 
 import com.honey.product.R;
-import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
-import io.github.abdurazaaqmohammed.ui.common.components.SettingsPageScaffold;
-import io.github.abdurazaaqmohammed.ui.common.util.UiButtons;
+import io.github.techsubodh.ui.common.base.BaseActivity;
+import io.github.techsubodh.ui.common.components.SettingsPageScaffold;
+import io.github.techsubodh.ui.common.util.UiButtons;
 import modder.hub.dexeditor.fragment.SettingsFragment;
 
 /*

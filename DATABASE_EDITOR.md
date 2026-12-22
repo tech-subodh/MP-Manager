@@ -164,11 +164,11 @@ Instrumented coverage (real files for every claim above):
 ```
 .\gradlew.bat :app:connectedLiteDebugAndroidTest \
   -Pandroid.testInstrumentationRunnerArguments.class=\
-io.github.abdurazaaqmohammed.feature.database.SqliteToolsEditorTest,\
-io.github.abdurazaaqmohammed.feature.database.DatabaseFormatTest,\
-io.github.abdurazaaqmohammed.feature.database.RealmEditorTest,\
-io.github.abdurazaaqmohammed.feature.database.KeyValueEditorTest,\
-io.github.abdurazaaqmohammed.feature.database.H2EditorTest
+io.github.techsubodh.feature.database.SqliteToolsEditorTest,\
+io.github.techsubodh.feature.database.DatabaseFormatTest,\
+io.github.techsubodh.feature.database.RealmEditorTest,\
+io.github.techsubodh.feature.database.KeyValueEditorTest,\
+io.github.techsubodh.feature.database.H2EditorTest
 ```
 
 The instrumented suite runs on an API 35 (`android-35/google_apis/x86_64`)

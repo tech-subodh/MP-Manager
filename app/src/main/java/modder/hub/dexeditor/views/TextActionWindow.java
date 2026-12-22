@@ -69,16 +69,16 @@ import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
 import com.honey.product.R;
-import io.github.abdurazaaqmohammed.ui.common.theme.ThemePackEditorColors;
-import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
-import io.github.abdurazaaqmohammed.plugins.ext.CodeEditorHandle;
-import io.github.abdurazaaqmohammed.plugins.ext.EditorAction;
-import io.github.abdurazaaqmohammed.plugins.ext.ExtensionIcons;
-import io.github.abdurazaaqmohammed.plugins.ext.ExtensionRegistry;
-import io.github.abdurazaaqmohammed.plugins.ipc.ExternalActions;
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginContracts;
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginTrust;
-import io.github.abdurazaaqmohammed.ui.common.components.MpFeedback;
+import io.github.techsubodh.ui.common.theme.ThemePackEditorColors;
+import io.github.techsubodh.ui.common.theme.ThemeRegistry;
+import io.github.techsubodh.plugins.ext.CodeEditorHandle;
+import io.github.techsubodh.plugins.ext.EditorAction;
+import io.github.techsubodh.plugins.ext.ExtensionIcons;
+import io.github.techsubodh.plugins.ext.ExtensionRegistry;
+import io.github.techsubodh.plugins.ipc.ExternalActions;
+import io.github.techsubodh.plugins.ipc.PluginContracts;
+import io.github.techsubodh.plugins.ipc.PluginTrust;
+import io.github.techsubodh.ui.common.components.MpFeedback;
 import modder.hub.dexeditor.activity.*;
 
 /*

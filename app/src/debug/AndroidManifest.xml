@@ -10,28 +10,28 @@
              exercised from adb against local sample APKs. Release keeps the
              activity unexported. -->
         <activity
-            android:name="io.github.abdurazaaqmohammed.re.compare.CompareAxmlActivity"
+            android:name="io.github.techsubodh.re.compare.CompareAxmlActivity"
             android:exported="true"
             tools:replace="android:exported" />
 
         <!-- Debug-only reference page for the shared Material control layer.
              No launcher icon: start it from adb or instrumentation. -->
         <activity
-            android:name="io.github.abdurazaaqmohammed.ui.common.components.gallery.ComponentGalleryActivity"
+            android:name="io.github.techsubodh.ui.common.components.gallery.ComponentGalleryActivity"
             android:exported="true"
             android:theme="@style/Theme.MyApp.Light" />
 
         <!-- Debug-only reference form for FormPageScaffold. Reached from the
              gallery toolbar menu; no production settings or data. -->
         <activity
-            android:name="io.github.abdurazaaqmohammed.ui.common.components.gallery.FormReferenceActivity"
+            android:name="io.github.techsubodh.ui.common.components.gallery.FormReferenceActivity"
             android:exported="true"
             android:theme="@style/Theme.MyApp.Light" />
 
         <!-- Debug-only reference list for ListPageScaffold. Reached from the
              gallery toolbar menu; no production settings or data. -->
         <activity
-            android:name="io.github.abdurazaaqmohammed.ui.common.components.gallery.ListReferenceActivity"
+            android:name="io.github.techsubodh.ui.common.components.gallery.ListReferenceActivity"
             android:exported="true"
             android:theme="@style/Theme.MyApp.Light" />
 

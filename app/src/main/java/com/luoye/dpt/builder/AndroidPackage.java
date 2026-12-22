@@ -46,7 +46,7 @@ import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import io.github.abdurazaaqmohammed.utils.ApkZipAlignUtil;
+import io.github.techsubodh.utils.ApkZipAlignUtil;
 
 /**
  * Ported from luoyesiqiu/dpt-shell v2.23.0 (MIT) for on-device APK protection.

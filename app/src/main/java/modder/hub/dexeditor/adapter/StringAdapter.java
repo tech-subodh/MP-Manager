@@ -52,8 +52,8 @@
     import java.util.regex.PatternSyntaxException;
 
     import com.honey.product.R;
-    import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
-    import io.github.abdurazaaqmohammed.ui.common.util.Haptics;
+    import io.github.techsubodh.ui.common.util.AppFont;
+    import io.github.techsubodh.ui.common.util.Haptics;
     import modder.hub.dexeditor.utils.RegexGuard;
 
     /*

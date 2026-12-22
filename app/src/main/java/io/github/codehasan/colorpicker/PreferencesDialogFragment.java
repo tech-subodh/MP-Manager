@@ -12,10 +12,10 @@ import androidx.preference.PreferenceFragmentCompat;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import com.honey.product.R;
-import io.github.abdurazaaqmohammed.i18n.TranslationViews;
-import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;
-import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
-import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
+import io.github.techsubodh.i18n.TranslationViews;
+import io.github.techsubodh.ui.common.base.BaseDialog;
+import io.github.techsubodh.ui.common.util.AppFont;
+import io.github.techsubodh.ui.common.util.DialogUtil;
 
 public class PreferencesDialogFragment extends DialogFragment {
 

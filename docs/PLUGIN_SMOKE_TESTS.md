@@ -113,7 +113,7 @@ With the sample installed and the isolated host:
 
 ```sh
 ./gradlew :app:connectedFullDebugAndroidTest -PeditorRegressionBuild \
-  -Pandroid.testInstrumentationRunnerArguments.class=io.github.abdurazaaqmohammed.plugins.ipc.PluginHooksInstrumentedTest
+  -Pandroid.testInstrumentationRunnerArguments.class=io.github.techsubodh.plugins.ipc.PluginHooksInstrumentedTest
 ```
 
 The automated plugin suites verified native discovery/consent, package-scoped

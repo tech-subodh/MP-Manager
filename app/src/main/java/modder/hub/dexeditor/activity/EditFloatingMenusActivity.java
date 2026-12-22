@@ -53,10 +53,10 @@ import java.util.HashMap;
 import java.util.Objects;
 
 import com.honey.product.R;
-import io.github.abdurazaaqmohammed.plugins.ext.EditorAction;
-import io.github.abdurazaaqmohammed.plugins.ext.ExtensionRegistry;
-import io.github.abdurazaaqmohammed.plugins.ipc.ExternalActions;
-import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
+import io.github.techsubodh.plugins.ext.EditorAction;
+import io.github.techsubodh.plugins.ext.ExtensionRegistry;
+import io.github.techsubodh.plugins.ipc.ExternalActions;
+import io.github.techsubodh.ui.common.base.BaseActivity;
 import modder.hub.dexeditor.updateSoraMenu.ItemMoveCallback;
 import modder.hub.dexeditor.updateSoraMenu.RecyclerViewAdapter;
 import modder.hub.dexeditor.updateSoraMenu.StartDragListener;
@@ -100,7 +100,7 @@ public class EditFloatingMenusActivity extends BaseActivity implements StartDrag
 
     private void feedback(CharSequence message) {
         if (isFinishing() || isDestroyed()) return;
-        io.github.abdurazaaqmohammed.ui.common.components.MpFeedback.show(
+        io.github.techsubodh.ui.common.components.MpFeedback.show(
                 this, message, findViewById(R.id.bottomBar));
     }
 

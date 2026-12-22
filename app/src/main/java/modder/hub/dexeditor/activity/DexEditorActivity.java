@@ -65,25 +65,25 @@ import android.view.ViewConfiguration;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import com.honey.product.R;
-import io.github.abdurazaaqmohammed.data.prefs.MinimizedEditors;
-import io.github.abdurazaaqmohammed.data.prefs.SearchHistoryDropdown;
-import io.github.abdurazaaqmohammed.data.prefs.SearchHistoryHelper;
-import io.github.abdurazaaqmohammed.feature.apk.ApkEditorSwitcher;
-import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
-import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;
-import io.github.abdurazaaqmohammed.ui.common.components.MpFeedback;
-import io.github.abdurazaaqmohammed.ui.common.components.MpFields;
-import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
-import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
-import io.github.abdurazaaqmohammed.ui.common.util.InvalidRegexDialog;
-import io.github.abdurazaaqmohammed.ui.common.util.KeyboardUtil;
-import io.github.abdurazaaqmohammed.ui.common.util.PopupMenus;
-import io.github.abdurazaaqmohammed.ui.editor.DexEditorSession;
-import io.github.abdurazaaqmohammed.ui.editor.EditorLongPressHints;
-import io.github.abdurazaaqmohammed.ui.editor.EditorSettingsActivity;
-import io.github.abdurazaaqmohammed.ui.editor.FilePickerDialog;
-import io.github.abdurazaaqmohammed.ui.editor.UnifiedEditorFragment;
-import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
+import io.github.techsubodh.data.prefs.MinimizedEditors;
+import io.github.techsubodh.data.prefs.SearchHistoryDropdown;
+import io.github.techsubodh.data.prefs.SearchHistoryHelper;
+import io.github.techsubodh.feature.apk.ApkEditorSwitcher;
+import io.github.techsubodh.ui.common.base.BaseActivity;
+import io.github.techsubodh.ui.common.base.BaseDialog;
+import io.github.techsubodh.ui.common.components.MpFeedback;
+import io.github.techsubodh.ui.common.components.MpFields;
+import io.github.techsubodh.ui.common.util.AppFont;
+import io.github.techsubodh.ui.common.util.DialogUtil;
+import io.github.techsubodh.ui.common.util.InvalidRegexDialog;
+import io.github.techsubodh.ui.common.util.KeyboardUtil;
+import io.github.techsubodh.ui.common.util.PopupMenus;
+import io.github.techsubodh.ui.editor.DexEditorSession;
+import io.github.techsubodh.ui.editor.EditorLongPressHints;
+import io.github.techsubodh.ui.editor.EditorSettingsActivity;
+import io.github.techsubodh.ui.editor.FilePickerDialog;
+import io.github.techsubodh.ui.editor.UnifiedEditorFragment;
+import io.github.techsubodh.util.misc.AppExecutors;
 import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.ArrayAdapter;
@@ -167,8 +167,8 @@ import modder.hub.dexeditor.utils.EditorPositionManager;
 import modder.hub.dexeditor.utils.FileUtil;
 import modder.hub.dexeditor.utils.Notify_MT;
 import modder.hub.dexeditor.utils.RegexGuard;
-import io.github.abdurazaaqmohammed.util.io.ProgressManager;
-import io.github.abdurazaaqmohammed.util.io.TransferCancelledException;
+import io.github.techsubodh.util.io.ProgressManager;
+import io.github.techsubodh.util.io.TransferCancelledException;
 import modder.hub.dexeditor.utils.SmaliSearchText;
 import modder.hub.dexeditor.utils.UIHelper;
 import modder.hub.dexeditor.views.FastScrollerRecyclerView;
@@ -313,8 +313,8 @@ public class DexEditorActivity extends BaseActivity {
 
     @Override
     protected void onThemeChanged() {
-        io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry.applyInPlace(this);
-        io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry.applyEditorChrome(this);
+        io.github.techsubodh.ui.common.theme.ThemeRegistry.applyInPlace(this);
+        io.github.techsubodh.ui.common.theme.ThemeRegistry.applyEditorChrome(this);
         updateDrawerHomeState();
         for (androidx.fragment.app.Fragment fragment : getSupportFragmentManager().getFragments()) {
             if (fragment instanceof UnifiedEditorFragment) {
@@ -933,7 +933,7 @@ public class DexEditorActivity extends BaseActivity {
 
             @Override
             public int interpolateOutOfBoundsScroll(@NonNull RecyclerView recyclerView, int viewSize, int viewSizeOutOfBounds, int totalSize, long msSinceStartScroll) {
-                return io.github.abdurazaaqmohammed.ui.common.util.ProgressiveEdgeScroller.interpolateOutOfBoundsScroll(viewSize, viewSizeOutOfBounds, totalSize, msSinceStartScroll);
+                return io.github.techsubodh.ui.common.util.ProgressiveEdgeScroller.interpolateOutOfBoundsScroll(viewSize, viewSizeOutOfBounds, totalSize, msSinceStartScroll);
             }
         };
         new ItemTouchHelper(callback).attachToRecyclerView(tabsRecyclerView);
@@ -2400,7 +2400,7 @@ public class DexEditorActivity extends BaseActivity {
                 titles[i] = modifiedTabs.get(i).title;
                 checked[i] = true;
             }
-            LinearLayout panel = io.github.abdurazaaqmohammed.ui.common.util.UiButtons.createMultiChoicePanel(
+            LinearLayout panel = io.github.techsubodh.ui.common.util.UiButtons.createMultiChoicePanel(
                     builder.getContext(),
                     java.util.Arrays.asList(titles),
                     checked,
@@ -5332,19 +5332,19 @@ public class DexEditorActivity extends BaseActivity {
         String currentText = frag.getEditor().getText().toString();
         java.util.List<String> dexPaths = getIntent().getStringArrayListExtra("SelectedDexFiles");
         String explicitApk = getIntent().getStringExtra("apkPath");
-        java.io.File candidate = io.github.abdurazaaqmohammed.re.dex.DexResourceIdResolver
+        java.io.File candidate = io.github.techsubodh.re.dex.DexResourceIdResolver
                 .findCandidateArscOrApk(dexPaths, explicitApk);
         if (candidate != null) {
             applyResourceResolutionFromFile(frag, candidate, currentText);
             return;
         }
-        io.github.abdurazaaqmohammed.ui.editor.FilePickerDialog.Properties props =
-                new io.github.abdurazaaqmohammed.ui.editor.FilePickerDialog.Properties();
-        props.selection_type = io.github.abdurazaaqmohammed.ui.editor.FilePickerDialog.FILE_SELECT;
-        props.selection_mode = io.github.abdurazaaqmohammed.ui.editor.FilePickerDialog.SINGLE_MODE;
+        io.github.techsubodh.ui.editor.FilePickerDialog.Properties props =
+                new io.github.techsubodh.ui.editor.FilePickerDialog.Properties();
+        props.selection_type = io.github.techsubodh.ui.editor.FilePickerDialog.FILE_SELECT;
+        props.selection_mode = io.github.techsubodh.ui.editor.FilePickerDialog.SINGLE_MODE;
         props.extensions = new String[]{"apk", "arsc", "zip"};
-        io.github.abdurazaaqmohammed.ui.editor.FilePickerDialog picker =
-                new io.github.abdurazaaqmohammed.ui.editor.FilePickerDialog(this, props);
+        io.github.techsubodh.ui.editor.FilePickerDialog picker =
+                new io.github.techsubodh.ui.editor.FilePickerDialog(this, props);
         picker.setTitle(getString(R.string.dex_resolve_res_pick_apk));
         picker.setDialogSelectionListener(paths -> {
             if (paths != null && paths.length > 0) {
@@ -5357,22 +5357,22 @@ public class DexEditorActivity extends BaseActivity {
     private void applyResourceResolutionFromFile(UnifiedEditorFragment frag,
                                                  java.io.File apkOrArsc,
                                                  String originalSmali) {
-        io.github.abdurazaaqmohammed.util.misc.AppExecutors.io().execute(() -> {
+        io.github.techsubodh.util.misc.AppExecutors.io().execute(() -> {
             try {
                 // Extraction scans the whole snapshot; keep it off the UI thread.
-                if (io.github.abdurazaaqmohammed.re.dex.DexResourceIdResolver
+                if (io.github.techsubodh.re.dex.DexResourceIdResolver
                         .extractUniqueResourceIds(originalSmali).isEmpty()) {
-                    io.github.abdurazaaqmohammed.util.misc.AppExecutors.runOnUiIfAlive(this,
+                    io.github.techsubodh.util.misc.AppExecutors.runOnUiIfAlive(this,
                             () -> MpFeedback.show(this, this.getString(R.string.dex_resolve_res_none_found), null));
                     return;
                 }
                 java.util.Map<Integer, String> resMap =
-                        io.github.abdurazaaqmohammed.re.dex.DexResourceIdResolver
+                        io.github.techsubodh.re.dex.DexResourceIdResolver
                                 .loadResourceMapFromFile(apkOrArsc);
-                io.github.abdurazaaqmohammed.re.dex.DexResourceIdResolver.AnnotationResult result =
-                        io.github.abdurazaaqmohammed.re.dex.DexResourceIdResolver
+                io.github.techsubodh.re.dex.DexResourceIdResolver.AnnotationResult result =
+                        io.github.techsubodh.re.dex.DexResourceIdResolver
                                 .annotateSmaliResourceIdsWithReport(originalSmali, resMap);
-                io.github.abdurazaaqmohammed.util.misc.AppExecutors.runOnUiIfAlive(this, () -> {
+                io.github.techsubodh.util.misc.AppExecutors.runOnUiIfAlive(this, () -> {
                     // The editor is editable while the table loads; never replace
                     // newer content with the snapshot that was sent to the worker.
                     if (frag != getCurrentFragment() || frag.getEditor() == null
@@ -5397,7 +5397,7 @@ public class DexEditorActivity extends BaseActivity {
                             result.resolvedIds), null);
                 });
             } catch (Exception e) {
-                io.github.abdurazaaqmohammed.util.misc.AppExecutors.runOnUiIfAlive(this,
+                io.github.techsubodh.util.misc.AppExecutors.runOnUiIfAlive(this,
                         () -> showErrorDialog(e.getMessage()));
             }
         });

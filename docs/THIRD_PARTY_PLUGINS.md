@@ -30,7 +30,7 @@ it is not needed by an artifact-based plugin build.
    The SDK coordinate is:
 
    ```groovy
-   implementation 'io.github.abdurazaaqmohammed:mpmanager-plugin-sdk:1.0.0'
+   implementation 'io.github.techsubodh:mpmanager-plugin-sdk:1.0.0'
    ```
 
    This repository configures local publication. That coordinate is **not a
@@ -117,7 +117,7 @@ file action looks like this:
 </activity>
 ```
 
-The [wire contracts](../plugin-sdk/src/main/java/io/github/abdurazaaqmohammed/plugins/ipc/PluginContracts.java)
+The [wire contracts](../plugin-sdk/src/main/java/io/github/techsubodh/plugins/ipc/PluginContracts.java)
 retain all five original action strings and extras. The
 [working sample](../samples/plugin-sample/) demonstrates them.
 
@@ -372,7 +372,7 @@ detection, so updating it is a visible theme change.
 ### Colors, editor syntax, and coverage
 
 The canonical allowlist lives in
-[`ThemePackContracts`](../plugin-sdk/src/main/java/io/github/abdurazaaqmohammed/plugins/themes/ThemePackContracts.java).
+[`ThemePackContracts`](../plugin-sdk/src/main/java/io/github/techsubodh/plugins/themes/ThemePackContracts.java).
 Names are case/separator-insensitive. Material tokens map to **host-owned** color
 resources/styles. Android 11+ applies exact Material colors where the resource
 loader is available. Older devices retain their base Material palette and use the

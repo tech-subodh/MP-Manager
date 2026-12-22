@@ -52,9 +52,9 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 import com.honey.product.R;
-import io.github.abdurazaaqmohammed.plugins.themes.ThemePacks;
-import io.github.abdurazaaqmohammed.ui.common.theme.BuiltInThemes;
-import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
+import io.github.techsubodh.plugins.themes.ThemePacks;
+import io.github.techsubodh.ui.common.theme.BuiltInThemes;
+import io.github.techsubodh.ui.common.theme.ThemeRegistry;
 import modder.hub.dexeditor.fragment.SettingsFragment;
 
 /** Dex settings chrome and unchanged preference behavior in the isolated regression package. */

@@ -10,8 +10,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
-import io.github.abdurazaaqmohammed.plugins.api.TranslationEnginePlugin;
-import io.github.abdurazaaqmohammed.plugins.api.TranslationPluginRegistry;
+import io.github.techsubodh.plugins.api.TranslationEnginePlugin;
+import io.github.techsubodh.plugins.api.TranslationPluginRegistry;
 import okhttp3.Call;
 import okhttp3.FormBody;
 import okhttp3.Headers;
@@ -21,8 +21,8 @@ import okhttp3.Request;
 import okhttp3.RequestBody;
 import okhttp3.Response;
 
-import io.github.abdurazaaqmohammed.util.io.TransferCancelledException;
-import io.github.abdurazaaqmohammed.util.io.TransferControl;
+import io.github.techsubodh.util.io.TransferCancelledException;
+import io.github.techsubodh.util.io.TransferControl;
 
 /**
  * Translation API client for the MT-style translation mode. Supports several

@@ -25,8 +25,8 @@ import com.honey.product.R;
 import io.github.ratul.topactivity.analysis.UiNode;
 import io.github.ratul.topactivity.analysis.UiText;
 import io.github.ratul.topactivity.analysis.UiTreeFlattener;
-import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
-import io.github.abdurazaaqmohammed.ui.common.util.UiButtons;
+import io.github.techsubodh.ui.common.util.AppFont;
+import io.github.techsubodh.ui.common.util.UiButtons;
 
 /**
  * RecyclerView adapter for the UI node tree.

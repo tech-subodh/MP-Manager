@@ -168,7 +168,7 @@ Add a localized context wrapper there when a service string needs translation.
 Run these checks after a change:
 
 ```powershell
-.\gradlew.bat :app:testLiteDebugUnitTest --tests "io.github.abdurazaaqmohammed.res.StringGovernanceTest" --tests "io.github.abdurazaaqmohammed.i18n.LanguagePackTest" --tests "io.github.abdurazaaqmohammed.i18n.LanguagePackFilesTest" --tests "io.github.abdurazaaqmohammed.i18n.LanguagePacksTagTest"
+.\gradlew.bat :app:testLiteDebugUnitTest --tests "io.github.techsubodh.res.StringGovernanceTest" --tests "io.github.techsubodh.i18n.LanguagePackTest" --tests "io.github.techsubodh.i18n.LanguagePackFilesTest" --tests "io.github.techsubodh.i18n.LanguagePacksTagTest"
 .\gradlew.bat :app:assembleLiteDebug
 ```
 

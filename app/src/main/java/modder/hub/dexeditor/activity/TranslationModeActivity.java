@@ -64,34 +64,34 @@ import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
 import com.honey.product.R;
-import io.github.abdurazaaqmohammed.data.prefs.MinimizedEditors;
-import io.github.abdurazaaqmohammed.data.prefs.SearchHistoryDropdown;
-import io.github.abdurazaaqmohammed.data.prefs.SearchHistoryHelper;
-import io.github.abdurazaaqmohammed.re.apk.ArscData;
-import io.github.abdurazaaqmohammed.re.translation.ArscTranslationActivity;
-import io.github.abdurazaaqmohammed.re.translation.ArscTranslationEngine;
-import io.github.abdurazaaqmohammed.re.translation.DictionaryUiHelper;
-import io.github.abdurazaaqmohammed.re.translation.JsonTranslationEngine;
-import io.github.abdurazaaqmohammed.re.translation.TranslationBottomBarShortcuts;
-import io.github.abdurazaaqmohammed.re.translation.TranslationNoiseFilter;
-import io.github.abdurazaaqmohammed.re.translation.TranslationPlaceholderChecker;
-import io.github.abdurazaaqmohammed.ui.UiFields;
-import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
-import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;
-import io.github.abdurazaaqmohammed.ui.common.components.MpFeedback;
-import io.github.abdurazaaqmohammed.ui.common.components.MpFields;
-import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
-import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
-import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
-import io.github.abdurazaaqmohammed.ui.common.util.Haptics;
-import io.github.abdurazaaqmohammed.ui.common.util.InvalidRegexDialog;
-import io.github.abdurazaaqmohammed.ui.common.util.PopupMenus;
-import io.github.abdurazaaqmohammed.ui.common.util.UiButtons;
-import io.github.abdurazaaqmohammed.ui.editor.DexEditorSession;
-import io.github.abdurazaaqmohammed.ui.editor.EditorLongPressHints;
-import io.github.abdurazaaqmohammed.util.io.ProgressManager;
-import io.github.abdurazaaqmohammed.util.io.TransferCancelledException;
-import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
+import io.github.techsubodh.data.prefs.MinimizedEditors;
+import io.github.techsubodh.data.prefs.SearchHistoryDropdown;
+import io.github.techsubodh.data.prefs.SearchHistoryHelper;
+import io.github.techsubodh.re.apk.ArscData;
+import io.github.techsubodh.re.translation.ArscTranslationActivity;
+import io.github.techsubodh.re.translation.ArscTranslationEngine;
+import io.github.techsubodh.re.translation.DictionaryUiHelper;
+import io.github.techsubodh.re.translation.JsonTranslationEngine;
+import io.github.techsubodh.re.translation.TranslationBottomBarShortcuts;
+import io.github.techsubodh.re.translation.TranslationNoiseFilter;
+import io.github.techsubodh.re.translation.TranslationPlaceholderChecker;
+import io.github.techsubodh.ui.UiFields;
+import io.github.techsubodh.ui.common.base.BaseActivity;
+import io.github.techsubodh.ui.common.base.BaseDialog;
+import io.github.techsubodh.ui.common.components.MpFeedback;
+import io.github.techsubodh.ui.common.components.MpFields;
+import io.github.techsubodh.ui.common.theme.ThemeRegistry;
+import io.github.techsubodh.ui.common.util.AppFont;
+import io.github.techsubodh.ui.common.util.DialogUtil;
+import io.github.techsubodh.ui.common.util.Haptics;
+import io.github.techsubodh.ui.common.util.InvalidRegexDialog;
+import io.github.techsubodh.ui.common.util.PopupMenus;
+import io.github.techsubodh.ui.common.util.UiButtons;
+import io.github.techsubodh.ui.editor.DexEditorSession;
+import io.github.techsubodh.ui.editor.EditorLongPressHints;
+import io.github.techsubodh.util.io.ProgressManager;
+import io.github.techsubodh.util.io.TransferCancelledException;
+import io.github.techsubodh.util.misc.AppExecutors;
 import io.github.codehasan.colorpicker.extensions.Extensions;
 import modder.hub.dexeditor.adapter.StringAdapter;
 import modder.hub.dexeditor.smali.SharedSmaliUtils;
@@ -1517,7 +1517,7 @@ public class TranslationModeActivity extends BaseActivity {
                 });
             } catch (Exception e) {
                 final boolean cancelled = autoTranslateCancelled || pm.control().isCancelled()
-                        || io.github.abdurazaaqmohammed.util.io.TransferCancelledException.isCancellation(e);
+                        || io.github.techsubodh.util.io.TransferCancelledException.isCancellation(e);
                 AppExecutors.runOnUiIfAlive(TranslationModeActivity.this, () -> {
                     dismissAutoTranslateDialog();
                     autoTranslateActive = false;
@@ -1809,7 +1809,7 @@ public class TranslationModeActivity extends BaseActivity {
                 pm.control().checkpoint();
                 pm.setProgress(100, 100);
                 dirty = false;
-                io.github.abdurazaaqmohammed.ui.editor.UnifiedEditorFragment
+                io.github.techsubodh.ui.editor.UnifiedEditorFragment
                         .deliverCompletedJsonTranslation(jsonTempPath, applied.jsonText);
                 AppExecutors.runOnUiIfAlive(TranslationModeActivity.this, () -> {
                     toast(getString(R.string.json_translation_applied, applied.replacedOccurrences));

@@ -7,9 +7,9 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginContracts;
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginRequests;
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginTheme;
+import io.github.techsubodh.plugins.ipc.PluginContracts;
+import io.github.techsubodh.plugins.ipc.PluginRequests;
+import io.github.techsubodh.plugins.ipc.PluginTheme;
 
 /**
  * ACTION_APK area: display-only APK info. The host grants a staged copy

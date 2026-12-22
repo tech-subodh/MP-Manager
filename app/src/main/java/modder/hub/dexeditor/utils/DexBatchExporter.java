@@ -22,9 +22,9 @@ import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
-import io.github.abdurazaaqmohammed.re.dex.JadxDecompileHelper;
-import io.github.abdurazaaqmohammed.util.io.TransferCancelledException;
-import io.github.abdurazaaqmohammed.util.io.TransferControl;
+import io.github.techsubodh.re.dex.JadxDecompileHelper;
+import io.github.techsubodh.util.io.TransferCancelledException;
+import io.github.techsubodh.util.io.TransferControl;
 import modder.hub.dexeditor.model.TreeNode;
 import modder.hub.dexeditor.smali.SharedSmaliUtils;
 

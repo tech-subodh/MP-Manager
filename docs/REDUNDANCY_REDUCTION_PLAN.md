@@ -116,7 +116,7 @@ Estimated saving: about 1.6 MiB compressed. Risk: low.
 - Merge `util/io/RenameHelper.java` into `util/io/RenameUtil.java`.
   They are the old and the new generation in one package.
 - Rename or merge `modder/hub/dexeditor/utils/UIHelper.java` against
-  `io/github/abdurazaaqmohammed/ui/main/UIHelper.java`.
+  `io/github/techsubodh/ui/main/UIHelper.java`.
 - Migrate `modder/hub/dexeditor/utils/FileUtil.java` consumers (3 files)
   to `util/io/FileUtils`.
 

@@ -66,15 +66,15 @@ import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 import com.honey.product.R;
-import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
-import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;
-import io.github.abdurazaaqmohammed.ui.common.components.MpFeedback;
-import io.github.abdurazaaqmohammed.ui.common.components.MpFields;
-import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
-import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
-import io.github.abdurazaaqmohammed.ui.editor.EditorSettingsActivity;
+import io.github.techsubodh.ui.common.base.BaseActivity;
+import io.github.techsubodh.ui.common.base.BaseDialog;
+import io.github.techsubodh.ui.common.components.MpFeedback;
+import io.github.techsubodh.ui.common.components.MpFields;
+import io.github.techsubodh.ui.common.util.AppFont;
+import io.github.techsubodh.ui.common.util.DialogUtil;
+import io.github.techsubodh.ui.editor.EditorSettingsActivity;
 import io.noties.markwon.Markwon;
-import io.github.abdurazaaqmohammed.util.io.ProgressManager;
+import io.github.techsubodh.util.io.ProgressManager;
 import modder.hub.dexeditor.fragment.SettingsFragment;
 import okhttp3.Call;
 import okhttp3.Callback;
@@ -83,7 +83,7 @@ import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.RequestBody;
 import okhttp3.Response;
-import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
+import io.github.techsubodh.util.misc.AppExecutors;
 
 /*
 Author @developer-krushna

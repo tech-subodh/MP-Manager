@@ -31,8 +31,8 @@ import java.util.Map;
 import java.util.Set;
 
 import com.honey.product.R;
-import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
-import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
+import io.github.techsubodh.ui.common.theme.ThemeRegistry;
+import io.github.techsubodh.ui.common.util.AppFont;
 
 /**
  * EditFloatingMenusActivity feedback routing: the menu-sequence

@@ -30,26 +30,26 @@ import android.os.Build;
 import android.view.LayoutInflater;
 import android.widget.Toast;
 
-import io.github.abdurazaaqmohammed.plugins.packs.PackManager;
-import io.github.abdurazaaqmohammed.privilege.api.PrivilegeManager;
-import io.github.abdurazaaqmohammed.privilege.backend.DhizukuBackend;
-import io.github.abdurazaaqmohammed.privilege.backend.RootBackend;
-import io.github.abdurazaaqmohammed.privilege.backend.ShizukuBackend;
-import io.github.abdurazaaqmohammed.privilege.internal.Registry;
-import io.github.abdurazaaqmohammed.ui.common.components.MpFeedback;
+import io.github.techsubodh.plugins.packs.PackManager;
+import io.github.techsubodh.privilege.api.PrivilegeManager;
+import io.github.techsubodh.privilege.backend.DhizukuBackend;
+import io.github.techsubodh.privilege.backend.RootBackend;
+import io.github.techsubodh.privilege.backend.ShizukuBackend;
+import io.github.techsubodh.privilege.internal.Registry;
+import io.github.techsubodh.ui.common.components.MpFeedback;
 
 import androidx.core.app.NotificationManagerCompat;
 
 import com.honey.product.R;
-import io.github.abdurazaaqmohammed.app.ServiceLocator;
-import io.github.abdurazaaqmohammed.i18n.LanguagePacks;
-import io.github.abdurazaaqmohammed.i18n.LocalizedResources;
-import io.github.abdurazaaqmohammed.i18n.LocalizingLayoutInflater;
-import io.github.abdurazaaqmohammed.data.DexWorkspaceStore;
-import io.github.abdurazaaqmohammed.util.misc.AppLogs;
+import io.github.techsubodh.app.ServiceLocator;
+import io.github.techsubodh.i18n.LanguagePacks;
+import io.github.techsubodh.i18n.LocalizedResources;
+import io.github.techsubodh.i18n.LocalizingLayoutInflater;
+import io.github.techsubodh.data.DexWorkspaceStore;
+import io.github.techsubodh.util.misc.AppLogs;
 import io.github.ratul.topactivity.manager.NotificationUiManager;
 import io.github.ratul.topactivity.ui.ClipboardActivity;
-import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
+import io.github.techsubodh.util.misc.AppExecutors;
 
 public class App extends Application {
 
@@ -110,15 +110,15 @@ public class App extends Application {
         super.onCreate();
         instance = this;
         LanguagePacks.sync(this);
-        io.github.abdurazaaqmohammed.util.misc.SettingsAutoBackupManager.init(this);
+        io.github.techsubodh.util.misc.SettingsAutoBackupManager.init(this);
         ServiceLocator.init(this);
         // Reverse-engineering domain: bind the in-module gateway before any
         // activity can route a file open into the domain.
-        io.github.abdurazaaqmohammed.re.api.ReGatewayHolder.bind(
-                new io.github.abdurazaaqmohammed.re.impl.DefaultReGateway());
+        io.github.techsubodh.re.api.ReGatewayHolder.bind(
+                new io.github.techsubodh.re.impl.DefaultReGateway());
         // APK tools can be opened directly without starting MainActivity first.
-        io.github.abdurazaaqmohammed.data.prefs.UiPrefs.frameworkDir(this);
-        io.github.abdurazaaqmohammed.feature.webpreview.detector.WebProjectDetector.initAsync(this);
+        io.github.techsubodh.data.prefs.UiPrefs.frameworkDir(this);
+        io.github.techsubodh.feature.webpreview.detector.WebProjectDetector.initAsync(this);
         try {
             DexWorkspaceStore.initialize(getFilesDir());
         } catch (java.io.IOException ignored) {
