@@ -130,6 +130,8 @@ public class TextEditorActivity extends BaseActivity implements UnifiedEditorFra
         volatile boolean loading;
         volatile boolean loadFailed;
         boolean modified;
+        /** Snapshot of original/last-saved text (<= 512 KB) to detect undo back to clean state. */
+        String savedSnapshot;
         boolean pendingArchiveUpdate;
         String exportedCopyPath;
         /**
