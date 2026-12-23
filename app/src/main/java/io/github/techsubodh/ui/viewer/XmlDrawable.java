@@ -499,9 +499,9 @@ final class XmlDrawable extends Drawable {
 
     // ------------------------------------------------------------------ vector
 
-    private static volatile int fallbackVectorColor = 0xFF424242;
+    private static volatile int fallbackVectorColor = 0xFF000000;
 
-    /** Sets the fallback color used when a standalone vector references an unresolved @color or ?attr. */
+    /** Sets the fallback color used when a standalone vector path references an unresolved @color or ?attr. */
     static void setFallbackVectorColor(int color) {
         fallbackVectorColor = color;
     }
@@ -536,10 +536,9 @@ final class XmlDrawable extends Drawable {
         if (vw <= 0 || vh <= 0) return;
         final float vectorAlpha = res.number(node.attr("alpha"), 1f);
         String tintAttr = node.attr("tint");
-        int tint = res.color(tintAttr, 0);
-        if (tint == 0 && isUnresolvedRef(tintAttr)) {
-            tint = fallbackVectorColor;
-        }
+        // Ignore unresolved tint references (?attr/... or 0x7f...) so concrete path colors remain intact.
+        Integer tintObj = res.colorOrNull(tintAttr);
+        int tint = (tintObj != null && tintObj != Color.TRANSPARENT) ? tintObj : 0;
         int save = canvas.save();
         canvas.translate(bounds.left, bounds.top);
         canvas.scale(bounds.width() / vw, bounds.height() / vh);
@@ -602,26 +601,24 @@ final class XmlDrawable extends Drawable {
         float global = vectorAlpha * (alpha / 255f);
 
         String fillAttr = node.attr("fillColor");
-        int fill = res.color(fillAttr, Color.TRANSPARENT);
+        Integer fillObj = res.colorOrNull(fillAttr);
+        boolean fillUnresolved = fillObj == null && isUnresolvedRef(fillAttr);
+        int fill = fillObj != null ? fillObj : Color.TRANSPARENT;
         float fillAlpha = res.number(node.attr("fillAlpha"), 1f);
-        if (tint != 0 && (fill != Color.TRANSPARENT || isUnresolvedRef(fillAttr))) {
+        if (tint != 0 && (fill != Color.TRANSPARENT || fillUnresolved)) {
             fill = tint;
-        } else if (fill == Color.TRANSPARENT && node.first("gradient") == null
-                && isUnresolvedRef(fillAttr)) {
+        } else if (fillUnresolved && node.first("gradient") == null) {
             fill = fallbackVectorColor;
         }
 
         String strokeAttr = node.attr("strokeColor");
-        int stroke = res.color(strokeAttr, Color.TRANSPARENT);
+        Integer strokeObj = res.colorOrNull(strokeAttr);
+        boolean strokeUnresolved = strokeObj == null && isUnresolvedRef(strokeAttr);
+        int stroke = strokeObj != null ? strokeObj : Color.TRANSPARENT;
         float strokeWidth = res.number(node.attr("strokeWidth"), 0f);
         float strokeAlpha = res.number(node.attr("strokeAlpha"), 1f);
-        if (stroke == Color.TRANSPARENT && strokeWidth > 0 && isUnresolvedRef(strokeAttr)) {
+        if (strokeUnresolved && strokeWidth > 0) {
             stroke = tint != 0 ? tint : fallbackVectorColor;
-        }
-        if (fill == Color.TRANSPARENT && stroke == Color.TRANSPARENT
-                && node.first("gradient") == null
-                && !isExplicitTransparent(fillAttr) && !isExplicitTransparent(strokeAttr)) {
-            fill = tint != 0 ? tint : fallbackVectorColor;
         }
 
         if (fill != Color.TRANSPARENT || node.first("gradient") != null) {

@@ -14,6 +14,8 @@ import android.graphics.drawable.Drawable;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
 
+import androidx.core.content.ContextCompat;
+
 import com.reandroid.arsc.chunk.PackageBlock;
 import com.reandroid.arsc.chunk.TableBlock;
 import com.reandroid.arsc.model.ResourceEntry;
@@ -165,6 +167,9 @@ final class DrawableResolver {
             if (id == 0) id = tryIdentifier(name, type, "android");
             if (id == 0) id = tryIdentifier(name, type, null);
             if (id != 0) return id;
+        } else if ("android".equals(packageName)) {
+            int id = trySystemIdentifier(name, type);
+            if (id != 0) return id;
         }
         TableBlock t = table();
         if (t != null) {
@@ -183,6 +188,14 @@ final class DrawableResolver {
     private int tryIdentifier(String name, String type, String packageName) {
         try {
             return res.getIdentifier(name, type, packageName);
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
+
+    private static int trySystemIdentifier(String name, String type) {
+        try {
+            return Resources.getSystem().getIdentifier(name, type, "android");
         } catch (Throwable t) {
             return 0;
         }
@@ -221,6 +234,12 @@ final class DrawableResolver {
         if (res != null) {
             try {
                 res.getValue(id, tv, true);
+                return tv;
+            } catch (Throwable ignored) {
+            }
+        } else if (!attribute && (id >>> 24) == 0x01) {
+            try {
+                Resources.getSystem().getValue(id, tv, true);
                 return tv;
             } catch (Throwable ignored) {
             }
@@ -317,7 +336,8 @@ final class DrawableResolver {
         }
     }
 
-    private static int colorFromTyped(TypedValue tv) {
+    private static Integer colorFromTypedOrNull(TypedValue tv) {
+        if (tv == null) return null;
         switch (tv.type) {
             case TypedValue.TYPE_INT_COLOR_ARGB8:
                 return tv.data;
@@ -337,26 +357,54 @@ final class DrawableResolver {
             case TypedValue.TYPE_INT_HEX:
                 return 0xFF000000 | tv.data;
             default:
-                return Color.TRANSPARENT;
+                return null;
+        }
+    }
+
+    private Integer resolveFrameworkColor(int id) {
+        if (id == 0 || (id >>> 24) != 0x01) return null;
+        try {
+            return ContextCompat.getColor(context, id);
+        } catch (Throwable ignored) {
+            return null;
         }
     }
 
     // ------------------------------------------------------------ typed values
 
-    int color(String raw, int fallback) {
+    /**
+     * Resolves a literal or resource color, returning {@code null} when the
+     * reference cannot be resolved (for example, an external {@code 0x7f...}
+     * resource or theme {@code ?attr/...}).
+     */
+    Integer colorOrNull(String raw) {
+        if (raw == null) return null;
         Integer lit = parseColorLiteral(raw);
         if (lit != null) return lit;
+        String s = raw.trim();
+        if (s.startsWith("@")) {
+            Integer fw = resolveFrameworkColor(resolveId(s));
+            if (fw != null) return fw;
+        }
         TypedValue tv = valueOf(raw, 0);
-        if (tv == null) return fallback;
+        if (tv == null) return null;
         if (tv.type == TypedValue.TYPE_STRING && tv.string != null) {
-            Integer c = parseColorLiteral(tv.string.toString());
-            return c == null ? fallback : c;
+            return parseColorLiteral(tv.string.toString());
         }
         if (tv.type == TypedValue.TYPE_REFERENCE || tv.type == TypedValue.TYPE_ATTRIBUTE) {
+            if (tv.type == TypedValue.TYPE_REFERENCE) {
+                Integer fw = resolveFrameworkColor(tv.data);
+                if (fw != null) return fw;
+            }
             TypedValue again = valueById(tv.data, tv.type == TypedValue.TYPE_ATTRIBUTE, 1);
-            return again == null ? fallback : colorFromTyped(again);
+            return colorFromTypedOrNull(again);
         }
-        return colorFromTyped(tv);
+        return colorFromTypedOrNull(tv);
+    }
+
+    int color(String raw, int fallback) {
+        Integer c = colorOrNull(raw);
+        return c != null ? c : fallback;
     }
 
     float dimensionPx(String raw, float fallback) {

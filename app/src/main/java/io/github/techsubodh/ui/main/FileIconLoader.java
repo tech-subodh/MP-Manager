@@ -2228,11 +2228,19 @@ public class FileIconLoader {
             File f = new File(filePath);
             if (!f.canRead()) return null;
             if (SvgRenderer.isSvgName(filePath)) {
-                Bitmap svg = SvgRenderer.decodeThumbnail(filePath, THUMB_RENDER_PX, false);
+                float density = android.content.res.Resources.getSystem().getDisplayMetrics().density;
+                if (density <= 0f) density = 1f;
+                int padPx = io.github.techsubodh.ui.viewer.GraphicXmlThumbRenderer
+                        .computePaddingPx(THUMB_RENDER_PX, density);
+                int innerPx = Math.max(8, THUMB_RENDER_PX - padPx * 2);
+                Bitmap svg = SvgRenderer.decodeThumbnail(filePath, innerPx, false);
                 if (svg == null) return null;
+                Bitmap padded = io.github.techsubodh.ui.viewer.GraphicXmlThumbRenderer
+                        .centerInPaddedBitmap(svg, THUMB_RENDER_PX);
+                if (padded != svg) svg.recycle();
                 Bitmap contrasted = io.github.techsubodh.ui.viewer.GraphicXmlThumbRenderer
-                        .applyContrastHaloIfNeeded(svg, cachedIconDark);
-                if (contrasted != svg) svg.recycle();
+                        .applyContrastHaloIfNeeded(padded, cachedIconDark, density);
+                if (contrasted != padded) padded.recycle();
                 return contrasted;
             }
             BitmapFactory.Options options = new BitmapFactory.Options();

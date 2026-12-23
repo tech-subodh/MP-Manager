@@ -16,6 +16,9 @@ public class FileSize {
             unitIndex++;
         }
 
+        if (unitIndex == 0) {
+            return size + "B";
+        }
         return String.format("%.2f%s", sizeInDouble, units[unitIndex]);
     }
 

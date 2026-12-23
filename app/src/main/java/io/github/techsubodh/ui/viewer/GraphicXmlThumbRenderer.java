@@ -1,12 +1,12 @@
 package io.github.techsubodh.ui.viewer;
 
 import android.content.Context;
+import android.content.res.Resources;
 import android.graphics.Bitmap;
+import android.graphics.BlurMaskFilter;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
-import android.graphics.PorterDuff;
-import android.graphics.PorterDuffColorFilter;
 import android.util.LruCache;
 
 import androidx.annotation.Nullable;
@@ -301,10 +301,36 @@ public final class GraphicXmlThumbRenderer {
         }
     }
 
+    /** Computes 2.5dp inner shadow padding (clamped for small bitmaps). */
+    public static int computePaddingPx(int targetPx, float density) {
+        float safeDensity = density > 0f ? density : 1f;
+        return Math.min(Math.max(0, targetPx / 6), Math.max(4, Math.round(2.5f * safeDensity)));
+    }
+
+    /** Centers a rendered bitmap inside a {@code targetPx x targetPx} ARGB_8888 bitmap. */
+    public static Bitmap centerInPaddedBitmap(Bitmap raw, int targetPx) {
+        if (raw == null || raw.isRecycled() || targetPx <= 0) return raw;
+        int w = raw.getWidth();
+        int h = raw.getHeight();
+        if (w == targetPx && h == targetPx) return raw;
+        try {
+            Bitmap out = Bitmap.createBitmap(targetPx, targetPx, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(out);
+            float left = (targetPx - w) * 0.5f;
+            float top = (targetPx - h) * 0.5f;
+            Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+            canvas.drawBitmap(raw, left, top, paint);
+            return out;
+        } catch (Throwable ignored) {
+            return raw;
+        }
+    }
+
     /**
      * Renders a graphic XML (plain-text or compiled binary AXML) or embedded SVG
-     * to a compact cached thumbnail bitmap, applying a crisp one-time contrast
-     * outline when the asset blends into the active theme surface.
+     * to a compact cached thumbnail bitmap in its exact original colors, baking a
+     * subtle BlurMaskFilter depth shadow when a neutral monochrome icon blends
+     * into the active theme surface.
      */
     @Nullable
     public static Bitmap renderThumbnail(Context context, File file, int targetPx, boolean isDarkTheme) {
@@ -317,17 +343,22 @@ public final class GraphicXmlThumbRenderer {
         String root = sniffRootTag(file);
         if (root == null) return null;
 
+        float density = context.getResources().getDisplayMetrics().density;
+        if (density <= 0f) density = 1f;
+        int padPx = computePaddingPx(targetPx, density);
+        int innerPx = Math.max(8, targetPx - padPx * 2);
+
         Bitmap raw = null;
         try {
             if ("svg".equals(root)) {
                 try (InputStream in = new FileInputStream(file)) {
-                    raw = SvgRenderer.decodeStream(in, targetPx, targetPx, false);
+                    raw = SvgRenderer.decodeStream(in, innerPx, innerPx, false);
                 }
             } else {
-                XmlDrawable.setFallbackVectorColor(isDarkTheme ? 0xFFE0E0E0 : 0xFF424242);
-                ApkDrawableRenderer.Result res = ApkDrawableRenderer.renderFile(context, file, targetPx);
+                XmlDrawable.setFallbackVectorColor(isDarkTheme ? 0xFFFFFFFF : 0xFF000000);
+                ApkDrawableRenderer.Result res = ApkDrawableRenderer.renderFile(context, file, innerPx);
                 if (res != null && res.ok()) {
-                    raw = ApkDrawableRenderer.rasterize(res, null, 0, targetPx);
+                    raw = ApkDrawableRenderer.rasterize(res, null, 0, innerPx);
                 }
             }
         } catch (Throwable ignored) {
@@ -335,9 +366,13 @@ public final class GraphicXmlThumbRenderer {
         }
         if (raw == null || raw.isRecycled()) return null;
 
-        Bitmap finalBm = applyContrastHaloIfNeeded(raw, isDarkTheme);
-        if (finalBm != raw) {
+        Bitmap padded = centerInPaddedBitmap(raw, targetPx);
+        if (padded != raw) {
             raw.recycle();
+        }
+        Bitmap finalBm = applyContrastHaloIfNeeded(padded, isDarkTheme, density);
+        if (finalBm != padded) {
+            padded.recycle();
         }
         String key = cacheKey(path, mtime, isDarkTheme);
         synchronized (THUMB_CACHE) {
@@ -347,61 +382,77 @@ public final class GraphicXmlThumbRenderer {
     }
 
     /**
-     * Samples non-transparent pixels off the UI thread and bakes a crisp ~1px
-     * contrast outline once into the cached bitmap when a light icon sits on a
-     * light theme or a dark icon sits on a dark theme.
+     * Convenience overload using system display density.
      */
     public static Bitmap applyContrastHaloIfNeeded(Bitmap src, boolean isDarkTheme) {
+        float density = Resources.getSystem().getDisplayMetrics().density;
+        return applyContrastHaloIfNeeded(src, isDarkTheme, density > 0f ? density : 1f);
+    }
+
+    /**
+     * Samples non-transparent pixels off the UI thread checking both luminance
+     * and saturation spread so colorful/pastel icons stay untouched, and bakes a
+     * subtle BlurMaskFilter alpha-mask depth shadow (capturing outer edges and
+     * inner transparent cutouts) once into the cached bitmap.
+     */
+    public static Bitmap applyContrastHaloIfNeeded(Bitmap src, boolean isDarkTheme, float density) {
         if (src == null || src.isRecycled()) return src;
         int w = src.getWidth();
         int h = src.getHeight();
         if (w <= 0 || h <= 0) return src;
+        float safeDensity = density > 0f ? density : 1f;
 
         int step = Math.max(1, Math.min(w, h) / 28);
         double lumSum = 0.0;
+        double spreadSum = 0.0;
         int count = 0;
         for (int y = 0; y < h; y += step) {
             for (int x = 0; x < w; x += step) {
                 int px = src.getPixel(x, y);
                 if (Color.alpha(px) < 64) continue;
-                lumSum += 0.299 * Color.red(px) + 0.587 * Color.green(px) + 0.114 * Color.blue(px);
+                int r = Color.red(px);
+                int g = Color.green(px);
+                int b = Color.blue(px);
+                lumSum += (0.299 * r + 0.587 * g + 0.114 * b) / 255.0;
+                int max = Math.max(r, Math.max(g, b));
+                int min = Math.min(r, Math.min(g, b));
+                spreadSum += (max - min);
                 count++;
             }
         }
         if (count == 0) return src;
         double avgLum = lumSum / count;
+        double avgSpread = spreadSum / count;
 
-        boolean needsDarkHalo = !isDarkTheme && avgLum > 205.0;
-        boolean needsLightHalo = isDarkTheme && avgLum < 52.0;
-        if (!needsDarkHalo && !needsLightHalo) {
+        boolean needsDarkShadow = !isDarkTheme && avgLum > 0.88 && avgSpread < 40.0;
+        boolean needsLightShadow = isDarkTheme && avgLum < 0.14 && avgSpread < 40.0;
+        if (!needsDarkShadow && !needsLightShadow) {
             return src;
         }
 
+        Bitmap alpha = null;
         try {
-            Bitmap alpha = src.extractAlpha();
+            alpha = src.extractAlpha();
             Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
             Canvas canvas = new Canvas(out);
-            Paint haloPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-            int haloColor = needsDarkHalo ? 0x44000000 : 0x4AFFFFFF;
-            haloPaint.setColorFilter(new PorterDuffColorFilter(haloColor, PorterDuff.Mode.SRC_IN));
 
-            float pad = Math.max(1.0f, Math.min(w, h) * 0.015f);
-            canvas.drawBitmap(alpha, -pad, 0f, haloPaint);
-            canvas.drawBitmap(alpha, pad, 0f, haloPaint);
-            canvas.drawBitmap(alpha, 0f, -pad, haloPaint);
-            canvas.drawBitmap(alpha, 0f, pad, haloPaint);
-            float d = pad * 0.72f;
-            canvas.drawBitmap(alpha, -d, -d, haloPaint);
-            canvas.drawBitmap(alpha, d, -d, haloPaint);
-            canvas.drawBitmap(alpha, -d, d, haloPaint);
-            canvas.drawBitmap(alpha, d, d, haloPaint);
-            alpha.recycle();
+            Paint shadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+            shadowPaint.setColor(needsDarkShadow ? 0x42000000 : 0x48FFFFFF);
+            shadowPaint.setMaskFilter(new BlurMaskFilter(
+                    Math.max(1.0f, 1.5f * safeDensity), BlurMaskFilter.Blur.NORMAL));
+
+            float offsetY = needsDarkShadow ? (0.6f * safeDensity) : 0f;
+            canvas.drawBitmap(alpha, 0f, offsetY, shadowPaint);
 
             Paint origPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
             canvas.drawBitmap(src, 0f, 0f, origPaint);
             return out;
         } catch (Throwable ignored) {
             return src;
+        } finally {
+            if (alpha != null && !alpha.isRecycled()) {
+                alpha.recycle();
+            }
         }
     }
 }
