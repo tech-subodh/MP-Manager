@@ -479,6 +479,7 @@ public class TextEditorActivity extends BaseActivity implements UnifiedEditorFra
         btnWebPreview = findViewById(R.id.btn_web_preview);
         btnEdit = findViewById(R.id.btn_edit);
         btnFile = findViewById(R.id.btn_file);
+        EditorToolbarState.applyAll(btnUndo, btnRedo, btnSave, false, false, false);
         tvSubFilename = findViewById(R.id.tv_editor_sub_filename);
         tvSubCursor = findViewById(R.id.tv_editor_sub_cursor);
         tvSubBadge = findViewById(R.id.tv_editor_sub_badge);
@@ -545,22 +546,29 @@ public class TextEditorActivity extends BaseActivity implements UnifiedEditorFra
 
     private void setupListeners() {
         btnUndo.setOnClickListener(v -> {
+            if (!btnUndo.isEnabled()) return;
             UnifiedEditorFragment f = getFragment();
             if (f != null && f.getEditor() != null) {
                 if (f.getEditor().canUndo()) f.getEditor().undo();
+                recomputeModifiedAgainstSnapshot(getCurrentTab(), f);
                 updateUndoRedo(f.getEditor().canUndo(), f.getEditor().canRedo());
             }
         });
 
         btnRedo.setOnClickListener(v -> {
+            if (!btnRedo.isEnabled()) return;
             UnifiedEditorFragment f = getFragment();
             if (f != null && f.getEditor() != null) {
                 if (f.getEditor().canRedo()) f.getEditor().redo();
+                recomputeModifiedAgainstSnapshot(getCurrentTab(), f);
                 updateUndoRedo(f.getEditor().canUndo(), f.getEditor().canRedo());
             }
         });
 
-        btnSave.setOnClickListener(v -> saveButtonFlow());
+        btnSave.setOnClickListener(v -> {
+            if (!btnSave.isEnabled()) return;
+            saveButtonFlow();
+        });
         btnSave.setOnLongClickListener(v -> {
             EditorTab tab = getCurrentTab();
             if (tab == null) return true;
@@ -681,6 +689,7 @@ public class TextEditorActivity extends BaseActivity implements UnifiedEditorFra
                     f.getEditor().getCursor().getLeftLine(),
                     f.getEditor().getCursor().getLeftColumn());
         }
+        syncToolbarButtons();
     }
 
     private void selectTab(int index) {
@@ -1348,6 +1357,7 @@ public class TextEditorActivity extends BaseActivity implements UnifiedEditorFra
             tab.loadFailed = false;
             tab.loaded = true;
             tab.document = document;
+            tab.savedSnapshot = docLength <= 512 * 1024 ? document.toString() : null;
             tab.content = null;
             tab.pendingDecoded = null;
             tab.hasLongLine |= detectedLongLine;
@@ -1358,6 +1368,7 @@ public class TextEditorActivity extends BaseActivity implements UnifiedEditorFra
             tab.preserveReadOnlyOnRestore = false;
             if (getCurrentTab() == tab) {
                 UnifiedEditorFragment f = getFragment();
+                syncToolbarButtons();
                 if (f != null) {
                     boolean wasModified = tab.modified;
                     f.setLargeFileMode(tab.lightweight, tab.hasLongLine);
@@ -1549,9 +1560,14 @@ public class TextEditorActivity extends BaseActivity implements UnifiedEditorFra
             if (pm != null) pm.control().checkpoint();
             tab.content = text;
             tab.modified = !encoding.equals(tab.textEncoding);
+            if (!tab.modified) {
+                tab.savedSnapshot = text != null && text.length() <= 512 * 1024 ? text : null;
+            }
             if (!tab.axml && !tab.abx) tab.readEncoding = encoding;
             tab.exportedCopyPath = null;
             AppExecutors.runOnUiIfAlive(TextEditorActivity.this, () -> {
+                updateTabsList();
+                syncToolbarButtons();
                 feedback( getString(R.string.saved));
                 if (onDone != null && !tab.modified) onDone.run();
             });
@@ -1594,10 +1610,13 @@ public class TextEditorActivity extends BaseActivity implements UnifiedEditorFra
                 tmp.delete();
             }
             tab.content = text;
+            tab.savedSnapshot = text != null && text.length() <= 512 * 1024 ? text : null;
             tab.modified = false;
             if (!tab.axml && !tab.abx) tab.readEncoding = tab.textEncoding;
             tab.exportedCopyPath = null;
             AppExecutors.runOnUiIfAlive(TextEditorActivity.this, () -> {
+                updateTabsList();
+                syncToolbarButtons();
                 feedback( getString(R.string.saved_elevated));
                 if (onDone != null) onDone.run();
             });
@@ -1734,11 +1753,13 @@ public class TextEditorActivity extends BaseActivity implements UnifiedEditorFra
                                         tab.exportedCopyPath = dest.getAbsolutePath();
                                         tab.modified = true;
                                     } else {
+                                        tab.savedSnapshot = text != null && text.length() <= 512 * 1024 ? text : null;
                                         tab.modified = false;
                                     }
                                 }
                                 AppExecutors.runOnUiIfAlive(TextEditorActivity.this, () -> {
                                     updateTabsList();
+                                    syncToolbarButtons();
                                     feedback(
                                             getString(R.string.saved_to_x, dest.getAbsolutePath()));
                                 });
@@ -1912,8 +1933,10 @@ public class TextEditorActivity extends BaseActivity implements UnifiedEditorFra
             PrivilegeManager.Staging.writeBack(this, tab.file, tab.rootOriginalPath);
             AppExecutors.runOnUiIfAlive(TextEditorActivity.this, () -> {
                 tab.modified = false;
+                tab.savedSnapshot = text != null && text.length() <= 512 * 1024 ? text : null;
                 tab.exportedCopyPath = null;
                 updateTabsList();
+                syncToolbarButtons();
                 persistSession();
                 feedback( getString(R.string.editor_saved_root));
                 if (onDone != null) onDone.run();
@@ -1939,6 +1962,7 @@ public class TextEditorActivity extends BaseActivity implements UnifiedEditorFra
         t.loaded = false;
         t.content = null;
         t.document = null;
+        t.savedSnapshot = null;
         t.pendingDecoded = null;
     }
 
@@ -1967,9 +1991,35 @@ public class TextEditorActivity extends BaseActivity implements UnifiedEditorFra
         persistSession();
     }
 
+    private void recomputeModifiedAgainstSnapshot(@Nullable EditorTab tab, @Nullable UnifiedEditorFragment f) {
+        if (tab == null || !tab.loaded || f == null || f.getEditor() == null) return;
+        if (tab.savedSnapshot != null) {
+            int len = f.getEditor().getText().length();
+            boolean same = len == tab.savedSnapshot.length()
+                    && tab.savedSnapshot.equals(f.getEditor().getText().toString());
+            boolean nextMod = !same;
+            if (tab.modified != nextMod) {
+                tab.modified = nextMod;
+                updateTabsList();
+            }
+        }
+    }
+
+    private void syncToolbarButtons() {
+        UnifiedEditorFragment f = getFragment();
+        EditorTab t = getCurrentTab();
+        boolean ready = t != null && t.loaded && !t.loading && !t.loadFailed && f != null && f.getEditor() != null;
+        boolean canUndo = ready && f.getEditor().canUndo();
+        boolean canRedo = ready && f.getEditor().canRedo();
+        boolean isDirty = ready && t.modified;
+        EditorToolbarState.applyAll(btnUndo, btnRedo, btnSave, canUndo, canRedo, isDirty);
+    }
+
     public void updateUndoRedo(boolean canUndo, boolean canRedo) {
-        btnUndo.setEnabled(canUndo);
-        btnRedo.setEnabled(canRedo);
+        EditorTab t = getCurrentTab();
+        recomputeModifiedAgainstSnapshot(t, getFragment());
+        boolean isDirty = t != null && t.loaded && !t.loading && !t.loadFailed && t.modified;
+        EditorToolbarState.applyAll(btnUndo, btnRedo, btnSave, canUndo, canRedo, isDirty);
     }
 
     @Override
@@ -1977,15 +2027,22 @@ public class TextEditorActivity extends BaseActivity implements UnifiedEditorFra
         EditorTab t = getCurrentTab();
         if (t != null && !t.loaded) return;
         if (t != null) {
-            t.modified = true;
+            UnifiedEditorFragment f = getFragment();
+            if (t.savedSnapshot != null && f != null && f.getEditor() != null) {
+                int len = f.getEditor().getText().length();
+                t.modified = len != t.savedSnapshot.length()
+                        || !t.savedSnapshot.equals(f.getEditor().getText().toString());
+            } else {
+                t.modified = true;
+            }
             updateTabsList();
+            syncToolbarButtons();
         }
     }
 
     @Override
     public void onUndoRedoChanged(boolean canUndo, boolean canRedo) {
-        btnUndo.setEnabled(canUndo);
-        btnRedo.setEnabled(canRedo);
+        updateUndoRedo(canUndo, canRedo);
     }
 
     @Override
@@ -2451,6 +2508,7 @@ public class TextEditorActivity extends BaseActivity implements UnifiedEditorFra
                     tab.readEncoding = encoding;
                     tab.exportedCopyPath = null;
                     updateTabsList();
+                    syncToolbarButtons();
                     persistSession();
                     feedback( R.string.saved);
                     if (onDone != null && !tab.modified) onDone.run();

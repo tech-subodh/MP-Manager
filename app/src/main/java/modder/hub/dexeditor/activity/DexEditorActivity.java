@@ -1038,13 +1038,16 @@ public class DexEditorActivity extends BaseActivity {
             boolean isJava = tab.type == 1;
             boolean isGraph = tab.type == 2;
 
-            menu.findItem(R.id.undo).setVisible(isSmali);
-            menu.findItem(R.id.redo).setVisible(isSmali);
+            MenuItem undoItem = menu.findItem(R.id.undo);
+            MenuItem redoItem = menu.findItem(R.id.redo);
+            undoItem.setVisible(isSmali);
+            redoItem.setVisible(isSmali);
 
             MenuItem saveItem = menu.findItem(R.id.save);
             saveItem.setVisible(isSmali);
-            saveItem.setEnabled(tab.isModified);
-            if (saveItem.getIcon() != null) saveItem.getIcon().setAlpha(tab.isModified ? 255 : 100);
+            io.github.techsubodh.ui.editor.EditorToolbarState.applyMenuItem(saveItem, tab.isModified);
+            io.github.techsubodh.ui.editor.EditorToolbarState.applyMenuItem(undoItem, false);
+            io.github.techsubodh.ui.editor.EditorToolbarState.applyMenuItem(redoItem, false);
 
             menu.findItem(R.id.navigation).setVisible(isSmali);
             menu.findItem(R.id.edit_menu).setVisible(isSmali);
@@ -1627,28 +1630,23 @@ public class DexEditorActivity extends BaseActivity {
             }
 
             if (save != null) {
-                save.setEnabled(isModified);
-                if (save.getIcon() != null) {
-                    save.getIcon().setAlpha(isModified ? 255 : 100);
-                }
+                io.github.techsubodh.ui.editor.EditorToolbarState.applyMenuItem(save, isModified);
             }
 
             if (undo != null) {
-                undo.setEnabled(fragment.getEditor().canUndo());
                 if (undo.getIcon() != null) {
                     // Used to force Color.WHITE here, which re-whitened the icons
                     // on every undo/redo change and made them invisible on the
                     // light toolbar no matter what onCreateOptionsMenu tinted.
                     DrawableCompat.setTint(undo.getIcon(), onSurfaceColor());
-                    undo.getIcon().setAlpha(undo.isEnabled() ? 255 : 100);
                 }
+                io.github.techsubodh.ui.editor.EditorToolbarState.applyMenuItem(undo, fragment.getEditor().canUndo());
             }
             if (redo != null) {
-                redo.setEnabled(fragment.getEditor().canRedo());
                 if (redo.getIcon() != null) {
                     DrawableCompat.setTint(redo.getIcon(), onSurfaceColor());
-                    redo.getIcon().setAlpha(redo.isEnabled() ? 255 : 100);
                 }
+                io.github.techsubodh.ui.editor.EditorToolbarState.applyMenuItem(redo, fragment.getEditor().canRedo());
             }
         }
     }

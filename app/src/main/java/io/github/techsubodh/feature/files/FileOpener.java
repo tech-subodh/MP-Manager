@@ -2039,6 +2039,7 @@ public class FileOpener {
     /** Ordinary dispatch after explicit defaults and backup routing have been resolved. */
     private void dispatchFileClick(File file, String fileName) {
         String ext = '.' + FilenameUtils.getExtension(fileName).toLowerCase();
+        String lowerName = fileName.toLowerCase(Locale.ROOT);
         if (isOfficePreviewName(fileName)) {
             // First-party office preview: straight to the dedicated activity,
             // ahead of every legacy gate; saved defaults already ran earlier.
@@ -2047,43 +2048,9 @@ public class FileOpener {
             // Unified reader formats (pdf/epub/fb2/mobi/azw3/djvu/docx/odt/rtf/cbz/cbr).
             // TXT intentionally stays with the text editor above all reader routing.
             showUnifiedReader(file, fileName);
-        } else if (FileUtils.matchExt(ext, FileUtils.TEXT_EXTS)
-            || fileName.endsWith(".txt") || fileName.endsWith(".json")
-            || fileName.endsWith(".java") || fileName.endsWith(".smali") || fileName.endsWith(".pro")
-            || fileName.endsWith(".gradle") || fileName.endsWith(".properties") || fileName.endsWith(".prop")
-            || fileName.endsWith(".conf") || fileName.endsWith(".cfg") || fileName.endsWith(".ini")
-            || fileName.endsWith(".log") || fileName.endsWith(".md") || fileName.endsWith(".csv")
-            || fileName.endsWith(".yaml") || fileName.endsWith(".yml") || fileName.endsWith(".toml")
-            || fileName.endsWith(".rc")) {
-            openTextEditorRootAware(file);
-        } else if (FileUtils.isElf(fileName)) {
-            withReadableCopy(file, readable -> openElfFileDefault(readable, fileName, file));
-        } else if (isClassFileName(fileName)) {
-            openClassViewer(file, fileName);
-        } else if (isKernelFile(file, fileName)) {
-            withReadableCopy(file, readable -> showKernelOptionsDialog(readable, fileName, file));
-        } else if (fileName.endsWith(".img") || fileName.endsWith(".iso") || file.getAbsolutePath().startsWith("/dev/block/")) {
-            if (BootImageEngine.isBootImage(file)) {
-                BootInspectManager.openBootImage(context, file, pane1);
-            } else if (SystemImageEngine.isSparseImage(file)) {
-                promptUnsparseImage(file, fileName);
-            } else if (SystemImageMountManager.isMountableImage(file)) {
-                SystemImageMountManager.showImageOptionsDialog(context, this, file, fileName, pane1);
-            } else {
-                openWithDefaultOrDialog(file, fileName);
-            }
-        } else if (("payload.bin".equalsIgnoreCase(fileName) || fileName.endsWith(".bin") || fileName.endsWith(".payload")) && PayloadParser.isPayload(file)) {
-            openArchiveOrDefault(file, fileName);
-        } else if(HashUtil.isChecksumFile(fileName)) {
-            // Entry names resolve next to the manifest: when the manifest was
-            // staged from an elevated folder, keep the original parent as the
-            // base dir instead of the staging cache.
-            withReadableCopy(file, readable -> {
-                if (checksumDialogs != null) checksumDialogs.showHashVerifyDialog(readable, file.getParentFile());
-                else openWithDefaultOrDialog(readable, fileName);
-            });
-        } else if (fileName.endsWith(".xml") || fileName.endsWith(".axml")
+        } else if (lowerName.endsWith(".xml") || lowerName.endsWith(".axml")
             || FileUtils.isAxml(file) || FileUtils.isAbx(file)) {
+            // Must run BEFORE TEXT_EXTS because ".xml" is listed in FileUtils.TEXT_EXTS!
             withReadableCopy(file, readable -> {
                 try {
                     boolean isBinaryAxml = false;
@@ -2097,8 +2064,15 @@ public class FileOpener {
                     } else if (!FileUtils.isAbx(readable) && VectorMediaWorkflows.isGraphicRoot(readable)) {
                         VectorMediaWorkflows.showPlainVectorXmlMenu(
                                 context, pane1, readable, file, rootAwareEditorIntent(readable, file));
+                    } else if (!FileUtils.isAbx(readable)) {
+                        VectorMediaWorkflows.showPlainXmlMenu(context, file, () -> {
+                            context.startActivity(rootAwareEditorIntent(readable, file)
+                                    .putExtra("path", readable.getPath()));
+                            context.overridePendingTransition(
+                                    R.anim.mp_slide_in_right, R.anim.mp_slide_out_left);
+                        });
                     } else {
-                        // Binary XML (ABX) or non-graphic plain XML opens straight in the editor.
+                        // Binary XML (ABX) opens straight in the editor for decoding.
                         context.startActivity(rootAwareEditorIntent(readable, file)
                                 .putExtra("path", readable.getPath()));
                     }
@@ -2112,6 +2086,41 @@ public class FileOpener {
                 VectorMediaWorkflows.showSvgMenu(
                         context, pane1, readable, file, rootAwareEditorIntent(readable, file));
                 notifyFileOpened(readable);
+            });
+        } else if (FileUtils.matchExt(ext, FileUtils.TEXT_EXTS)
+            || lowerName.endsWith(".txt") || lowerName.endsWith(".json")
+            || lowerName.endsWith(".java") || lowerName.endsWith(".smali") || lowerName.endsWith(".pro")
+            || lowerName.endsWith(".gradle") || lowerName.endsWith(".properties") || lowerName.endsWith(".prop")
+            || lowerName.endsWith(".conf") || lowerName.endsWith(".cfg") || lowerName.endsWith(".ini")
+            || lowerName.endsWith(".log") || lowerName.endsWith(".md") || lowerName.endsWith(".csv")
+            || lowerName.endsWith(".yaml") || lowerName.endsWith(".yml") || lowerName.endsWith(".toml")
+            || lowerName.endsWith(".rc")) {
+            openTextEditorRootAware(file);
+        } else if (FileUtils.isElf(fileName)) {
+            withReadableCopy(file, readable -> openElfFileDefault(readable, fileName, file));
+        } else if (isClassFileName(fileName)) {
+            openClassViewer(file, fileName);
+        } else if (isKernelFile(file, fileName)) {
+            withReadableCopy(file, readable -> showKernelOptionsDialog(readable, fileName, file));
+        } else if (lowerName.endsWith(".img") || lowerName.endsWith(".iso") || file.getAbsolutePath().startsWith("/dev/block/")) {
+            if (BootImageEngine.isBootImage(file)) {
+                BootInspectManager.openBootImage(context, file, pane1);
+            } else if (SystemImageEngine.isSparseImage(file)) {
+                promptUnsparseImage(file, fileName);
+            } else if (SystemImageMountManager.isMountableImage(file)) {
+                SystemImageMountManager.showImageOptionsDialog(context, this, file, fileName, pane1);
+            } else {
+                openWithDefaultOrDialog(file, fileName);
+            }
+        } else if (("payload.bin".equalsIgnoreCase(fileName) || lowerName.endsWith(".bin") || lowerName.endsWith(".payload")) && PayloadParser.isPayload(file)) {
+            openArchiveOrDefault(file, fileName);
+        } else if(HashUtil.isChecksumFile(fileName)) {
+            // Entry names resolve next to the manifest: when the manifest was
+            // staged from an elevated folder, keep the original parent as the
+            // base dir instead of the staging cache.
+            withReadableCopy(file, readable -> {
+                if (checksumDialogs != null) checksumDialogs.showHashVerifyDialog(readable, file.getParentFile());
+                else openWithDefaultOrDialog(readable, fileName);
             });
         } else if (FileUtils.matchExt(ext, FileUtils.IMAGE_EXTS)) {
             withReadableCopy(file, readable -> {

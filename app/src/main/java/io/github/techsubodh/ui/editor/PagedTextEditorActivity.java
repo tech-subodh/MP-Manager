@@ -1064,7 +1064,9 @@ public class PagedTextEditorActivity extends BaseActivity
                     && currentPage < paged.pageCount() - 1);
         }
         if (pageLabel != null) pageLabel.setEnabled(!busy && !saving && paged != null);
-        if (saveItem != null) saveItem.setEnabled(!busy && !saving && paged != null && dirty);
+        if (saveItem != null) {
+            EditorToolbarState.applyMenuItem(saveItem, !busy && !saving && paged != null && dirty);
+        }
         if (undoItem != null || redoItem != null) updateUndoRedo();
         updatePageLabel();
     }
@@ -1074,8 +1076,8 @@ public class PagedTextEditorActivity extends BaseActivity
                 && editorFragment.getEditor().canUndo();
         boolean canRedo = editorFragment != null && editorFragment.getEditor() != null
                 && editorFragment.getEditor().canRedo();
-        if (undoItem != null) undoItem.setEnabled(canUndo && !busy && !saving);
-        if (redoItem != null) redoItem.setEnabled(canRedo && !busy && !saving);
+        if (undoItem != null) EditorToolbarState.applyMenuItem(undoItem, canUndo && !busy && !saving);
+        if (redoItem != null) EditorToolbarState.applyMenuItem(redoItem, canRedo && !busy && !saving);
     }
 
     private void updatePageLabel() {

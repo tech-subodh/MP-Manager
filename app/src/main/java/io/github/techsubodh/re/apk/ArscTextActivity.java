@@ -99,6 +99,7 @@ public class ArscTextActivity extends BaseActivity {
     private UnifiedEditorFragment fragment;
     private ImageButton btnUndo;
     private ImageButton btnRedo;
+    private ImageButton btnSave;
     private ImageButton btnEdit;
     private ImageButton btnFile;
     private boolean applied;
@@ -128,10 +129,10 @@ public class ArscTextActivity extends BaseActivity {
 
     private void updateUndoRedo() {
         try {
-            if (btnUndo != null && fragment != null && fragment.getEditor() != null) {
-                btnUndo.setEnabled(fragment.getEditor().canUndo());
-                btnRedo.setEnabled(fragment.getEditor().canRedo());
-            }
+            boolean canUndo = fragment != null && fragment.getEditor() != null && fragment.getEditor().canUndo();
+            boolean canRedo = fragment != null && fragment.getEditor() != null && fragment.getEditor().canRedo();
+            io.github.techsubodh.ui.editor.EditorToolbarState.applyAll(
+                    btnUndo, btnRedo, btnSave, canUndo, canRedo, bufferDirty && !applyingText);
         } catch (Exception ignored) {
         }
     }
@@ -169,8 +170,8 @@ public class ArscTextActivity extends BaseActivity {
         barButtons.setOrientation(LinearLayout.HORIZONTAL);
         barButtons.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         btnUndo = barButton(R.drawable.undo_24px, "Undo");
-        btnUndo.setEnabled(false);
         btnUndo.setOnClickListener(v -> {
+            if (!btnUndo.isEnabled()) return;
             try {
                 if (fragment != null && fragment.getEditor() != null && fragment.getEditor().canUndo()) {
                     fragment.getEditor().undo();
@@ -181,8 +182,8 @@ public class ArscTextActivity extends BaseActivity {
         });
         btnRedo = barButton(R.drawable.undo_24px, "Redo");
         btnRedo.setScaleX(-1f);
-        btnRedo.setEnabled(false);
         btnRedo.setOnClickListener(v -> {
+            if (!btnRedo.isEnabled()) return;
             try {
                 if (fragment != null && fragment.getEditor() != null && fragment.getEditor().canRedo()) {
                     fragment.getEditor().redo();
@@ -191,8 +192,12 @@ public class ArscTextActivity extends BaseActivity {
             }
             updateUndoRedo();
         });
-        ImageButton btnSave = barButton(R.drawable.save_24px, "Save");
-        btnSave.setOnClickListener(v -> applyText(null));
+        btnSave = barButton(R.drawable.save_24px, "Save");
+        btnSave.setOnClickListener(v -> {
+            if (!btnSave.isEnabled()) return;
+            applyText(null);
+        });
+        io.github.techsubodh.ui.editor.EditorToolbarState.applyAll(btnUndo, btnRedo, btnSave, false, false, false);
         btnEdit = barButton(R.drawable.edit_24px, "Edit");
         btnEdit.setOnClickListener(v -> {
             try {
@@ -238,8 +243,7 @@ public class ArscTextActivity extends BaseActivity {
             }
 
             public void onUndoRedoChanged(boolean canUndo, boolean canRedo) {
-                if (btnUndo != null) btnUndo.setEnabled(canUndo);
-                if (btnRedo != null) btnRedo.setEnabled(canRedo);
+                updateUndoRedo();
             }
 
             public void onReloadRequested() {
@@ -382,6 +386,7 @@ public class ArscTextActivity extends BaseActivity {
                 loadingText = false;
                 textReady = true;
                 bufferDirty = false;
+                updateUndoRedo();
                 ensureMenuSubscribed();
                 if (highlight != null) {
                     String key = "\"" + highlight + "\"";
@@ -424,6 +429,7 @@ public class ArscTextActivity extends BaseActivity {
         final String content = text;
         final int version = editVersion;
         applyingText = true;
+        updateUndoRedo();
         feedback(R.string.arsc_applying);
         AppExecutors.io().execute(() -> {
             try {
@@ -435,6 +441,7 @@ public class ArscTextActivity extends BaseActivity {
                         applied = true;
                     }
                     if (r.invalid == 0 && editVersion == version) bufferDirty = false;
+                    updateUndoRedo();
                     StringBuilder msg = new StringBuilder();
                     msg.append("Updated ").append(r.updated)
                             .append(", new ").append(r.created)

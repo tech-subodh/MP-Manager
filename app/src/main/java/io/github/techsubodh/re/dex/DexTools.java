@@ -1280,14 +1280,41 @@ public class DexTools {
                             if (ArchiveBrowseUtil.isZipLike(zipFile))
                                 preExtractAllDex(context.context(), zipFile, false);
                             context.uiHandler().post(() -> showDexOptionsDialog(finalTempFile, zipFile, fullPath, name));
-                        } else if (name.endsWith(".xml")) {
-                            if (ApkDrawableRenderer.isDrawableXmlEntry(zipFile, fullPath)) {
-                                context.uiHandler().post(() -> DrawablePreviewDialog.show(
-                                        activity, zipFile, fullPath,
-                                        () -> openXmlInEditor(finalTempFile, zipFile, fullPath)));
-                            } else {
-                                openXmlInEditor(finalTempFile, zipFile, fullPath);
-                            }
+                        } else if (name.toLowerCase(Locale.ROOT).endsWith(".xml")
+                                || name.toLowerCase(Locale.ROOT).endsWith(".axml")) {
+                            AppExecutors.io().execute(() -> {
+                                boolean isBinaryAxml = false;
+                                try (InputStream is = new FileInputStream(finalTempFile)) {
+                                    isBinaryAxml = FileUtils.isAxml(is);
+                                } catch (Exception ignored) {
+                                }
+                                final boolean binaryFlag = isBinaryAxml;
+                                final boolean graphicFlag = io.github.techsubodh.feature.files.VectorMediaWorkflows
+                                        .isGraphicRoot(finalTempFile);
+                                if (activity instanceof io.github.techsubodh.ui.main.MainActivity mainAct) {
+                                    context.uiHandler().post(() -> {
+                                        if (binaryFlag) {
+                                            io.github.techsubodh.feature.files.VectorMediaWorkflows.showBinaryAxmlMenu(
+                                                    mainAct, pane1, finalTempFile, finalTempFile,
+                                                    () -> openXmlInEditor(finalTempFile, zipFile, fullPath));
+                                        } else if (graphicFlag) {
+                                            io.github.techsubodh.feature.files.VectorMediaWorkflows.showPlainVectorXmlMenu(
+                                                    mainAct, pane1, finalTempFile, finalTempFile,
+                                                    () -> openXmlInEditor(finalTempFile, zipFile, fullPath));
+                                        } else {
+                                            io.github.techsubodh.feature.files.VectorMediaWorkflows.showPlainXmlMenu(
+                                                    mainAct, finalTempFile,
+                                                    () -> openXmlInEditor(finalTempFile, zipFile, fullPath));
+                                        }
+                                    });
+                                } else if (ApkDrawableRenderer.isDrawableXmlEntry(zipFile, fullPath)) {
+                                    context.uiHandler().post(() -> DrawablePreviewDialog.show(
+                                            activity, zipFile, fullPath,
+                                            () -> openXmlInEditor(finalTempFile, zipFile, fullPath)));
+                                } else {
+                                    context.uiHandler().post(() -> openXmlInEditor(finalTempFile, zipFile, fullPath));
+                                }
+                            });
                         } else if (name.endsWith(".smali")) {
                             context.startActivityForResult(new Intent(context.context(), TextEditorActivity.class)
                                     .putExtra("zf", zipFile.getPath())

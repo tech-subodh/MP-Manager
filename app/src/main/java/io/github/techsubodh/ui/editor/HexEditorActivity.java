@@ -142,6 +142,9 @@ public class HexEditorActivity extends BaseActivity {
 
     private final ArrayDeque<EditOp> undoStack = new ArrayDeque<>();
     private final ArrayDeque<EditOp> redoStack = new ArrayDeque<>();
+    private MenuItem undoMenuItem;
+    private MenuItem redoMenuItem;
+    private MenuItem saveMenuItem;
 
     /**
      * Virtual file model used after structural edits: the content is a sequence of
@@ -895,6 +898,7 @@ public class HexEditorActivity extends BaseActivity {
         nibbleHigh = true;
         if (adapter != null) adapter.notifyDataSetChanged();
         setCursor(e.pos, true);
+        updateToolbarState();
     }
 
     private void redo() {
@@ -905,6 +909,7 @@ public class HexEditorActivity extends BaseActivity {
         nibbleHigh = true;
         if (adapter != null) adapter.notifyDataSetChanged();
         setCursor(e.pos, true);
+        updateToolbarState();
     }
 
     private void setCursor(long pos, boolean scroll) {
@@ -1396,6 +1401,14 @@ public class HexEditorActivity extends BaseActivity {
         statusText.setText(text);
         if (readOnly) statusText.append("  " + getString(R.string.read_only));
         updateInspector();
+        updateToolbarState();
+    }
+
+    private void updateToolbarState() {
+        boolean canUndo = !readOnly && !busy && !undoStack.isEmpty();
+        boolean canRedo = !readOnly && !busy && !redoStack.isEmpty();
+        boolean canSave = !readOnly && !busy && (!undoStack.isEmpty() || pendingRootWrite);
+        EditorToolbarState.applyAllMenu(undoMenuItem, redoMenuItem, saveMenuItem, canUndo, canRedo, canSave);
     }
 
     private void setupInspector() {
@@ -2131,9 +2144,10 @@ public class HexEditorActivity extends BaseActivity {
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_hex_editor, menu);
-        menu.findItem(R.id.action_undo).setEnabled(!readOnly);
-        menu.findItem(R.id.action_redo).setEnabled(!readOnly);
-        menu.findItem(R.id.action_save).setVisible(!readOnly);
+        undoMenuItem = menu.findItem(R.id.action_undo);
+        redoMenuItem = menu.findItem(R.id.action_redo);
+        saveMenuItem = menu.findItem(R.id.action_save);
+        if (saveMenuItem != null) saveMenuItem.setVisible(!readOnly);
         menu.add(Menu.NONE, 0x4d5045, Menu.NONE, R.string.editor_enable_editing).setVisible(readOnly && writable);
         MaterialToolbar toolbar = findViewById(R.id.hexToolbar);
         if (toolbar != null) {
@@ -2141,6 +2155,7 @@ public class HexEditorActivity extends BaseActivity {
                     () -> MinimizedEditors.minimize(this, R.string.hex_editor, getHexMinimizeTitle()));
         }
         ThemeRegistry.tintMenuIcons(this, menu);
+        updateToolbarState();
         return true;
     }
 

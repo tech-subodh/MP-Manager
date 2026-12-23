@@ -222,7 +222,8 @@ public class AxmlStringPoolActivity extends BaseActivity {
 
     private void showOverflowMenu(View anchor) {
         PopupMenus.show(anchor, menu -> {
-            menu.add(0, MENU_SAVE, 0, "Save").setIcon(R.drawable.save_24px);
+            android.view.MenuItem saveItem = menu.add(0, MENU_SAVE, 0, "Save").setIcon(R.drawable.save_24px);
+            io.github.techsubodh.ui.editor.EditorToolbarState.applyMenuItem(saveItem, dirty);
             menu.add(0, MENU_FILTER, 1, "Filter").setIcon(R.drawable.baseline_filter_list_24);
             menu.add(0, MENU_REPLACE, 2, "Replace").setIcon(R.drawable.find_replace_24px);
             menu.add(0, MENU_SOURCE, 3, "Source").setIcon(R.drawable.code_24px);

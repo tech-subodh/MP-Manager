@@ -63,6 +63,18 @@ public final class VectorMediaWorkflows {
     public static void showBinaryAxmlMenu(@NonNull MainActivity activity, boolean pane1,
                                           @NonNull File readable, @NonNull File original,
                                           @NonNull Intent editorIntent) {
+        showBinaryAxmlMenu(activity, pane1, readable, original, () -> {
+            activity.startActivity(editorIntent
+                    .putExtra("axml", true)
+                    .putExtra("path", readable.getPath()));
+            activity.overridePendingTransition(R.anim.mp_slide_in_right, R.anim.mp_slide_out_left);
+        });
+    }
+
+    /** Shows the MT radio-list dialog for binary AXML with a custom Decompile action (e.g., APK writeback). */
+    public static void showBinaryAxmlMenu(@NonNull MainActivity activity, boolean pane1,
+                                          @NonNull File readable, @NonNull File original,
+                                          @NonNull Runnable onDecompile) {
         boolean isVector = isGraphicRoot(readable);
         String[] items = isVector
                 ? new String[]{"Decompile", "String pool", "View image", "Xml2Svg", "Xml2Png"}
@@ -70,12 +82,7 @@ public final class VectorMediaWorkflows {
 
         showRadioDialog(activity, original.getName(), items, which -> {
             switch (which) {
-                case 0 -> {
-                    activity.startActivity(editorIntent
-                            .putExtra("axml", true)
-                            .putExtra("path", readable.getPath()));
-                    activity.overridePendingTransition(R.anim.mp_slide_in_right, R.anim.mp_slide_out_left);
-                }
+                case 0 -> onDecompile.run();
                 case 1 -> AxmlStringPoolActivity.open(activity, readable, original);
                 case 2 -> VectorImageViewerActivity.open(activity, readable.getPath(),
                         original.getName(), false);
@@ -90,19 +97,36 @@ public final class VectorMediaWorkflows {
     public static void showPlainVectorXmlMenu(@NonNull MainActivity activity, boolean pane1,
                                               @NonNull File readable, @NonNull File original,
                                               @NonNull Intent editorIntent) {
-        String[] items = {"Edit code", "View image", "Xml2Svg", "Xml2Png"};
+        showPlainVectorXmlMenu(activity, pane1, readable, original, () -> {
+            activity.startActivity(editorIntent.putExtra("path", readable.getPath()));
+            activity.overridePendingTransition(R.anim.mp_slide_in_right, R.anim.mp_slide_out_left);
+        });
+    }
+
+    /** Shows the MT radio-list dialog for plain-text Vector/graphic XML with a custom editor action. */
+    public static void showPlainVectorXmlMenu(@NonNull MainActivity activity, boolean pane1,
+                                              @NonNull File readable, @NonNull File original,
+                                              @NonNull Runnable onOpenEditor) {
+        String[] items = {"Text editor", "View image", "Xml2Svg", "Xml2Png"};
         showRadioDialog(activity, original.getName(), items, which -> {
             switch (which) {
-                case 0 -> {
-                    activity.startActivity(editorIntent.putExtra("path", readable.getPath()));
-                    activity.overridePendingTransition(R.anim.mp_slide_in_right, R.anim.mp_slide_out_left);
-                }
+                case 0 -> onOpenEditor.run();
                 case 1 -> VectorImageViewerActivity.open(activity, readable.getPath(),
                         original.getName(), false);
                 case 2 -> convertXmlToSvgAsync(activity, pane1, readable, original);
                 case 3 -> showToPngDialog(activity, pane1, readable, original, false);
                 default -> { }
             }
+        });
+    }
+
+    /** Shows the MT radio-list dialog for non-vector plain-text XML files. */
+    public static void showPlainXmlMenu(@NonNull MainActivity activity,
+                                        @NonNull File original,
+                                        @NonNull Runnable onOpenEditor) {
+        String[] items = {"Text editor"};
+        showRadioDialog(activity, original.getName(), items, which -> {
+            if (which == 0) onOpenEditor.run();
         });
     }
 
