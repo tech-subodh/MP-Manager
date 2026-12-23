@@ -38,7 +38,7 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
     public static final FileIconSpec VIDEO = spec(R.drawable.video_24px, 0xFFC62828, R.string.shortcut_icon_video);
     public static final FileIconSpec RIVE = spec(R.drawable.ic_rive_24, 0xFFE64A19, R.string.shortcut_icon_rive);
     public static final FileIconSpec AUDIO = spec(R.drawable.music_24px, 0xFFC44C4C, R.string.shortcut_icon_audio);
-    public static final FileIconSpec ARSC = spec(R.drawable.mt_file_arsc, 0xFFD9822B, R.string.shortcut_icon_resources);
+    public static final FileIconSpec ARSC = spec(R.drawable.mt_file_arsc, 0xFFDAA138, R.string.shortcut_icon_resources);
     public static final FileIconSpec DEX = spec(R.drawable.mt_file_dex, 0xFF269A8E, R.string.shortcut_icon_dex);
     public static final FileIconSpec ARCHIVE = spec(R.drawable.baseline_folder_zip_24, 0xFFE65100, R.string.shortcut_icon_archive);
     public static final FileIconSpec STICKER = spec(R.drawable.ic_sticker_24px, 0xFF00897B, R.string.shortcut_icon_sticker);
@@ -57,15 +57,15 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
     public static final FileIconSpec DISK = spec(R.drawable.ic_disk_drive_24px, 0xFF455A64, R.string.shortcut_icon_disk);
     public static final FileIconSpec DATABASE = spec(R.drawable.ic_database_24px, 0xFF00695C, R.string.shortcut_icon_database);
     public static final FileIconSpec FONT = spec(R.drawable.ic_font_aa_24px, 0xFFD84315, R.string.shortcut_icon_font);
-    public static final FileIconSpec BINARY = spec(R.drawable.mt_file_blank, 0xFF637381, R.string.shortcut_icon_binary);
-    public static final FileIconSpec PROTO = spec(R.drawable.ic_data_proto_24px, 0xFF4527A0, R.string.shortcut_icon_data);
+    public static final FileIconSpec BINARY = spec(R.drawable.mt_file_blank, 0xFF607D8B, R.string.shortcut_icon_binary);
+    public static final FileIconSpec PROTO = spec(R.drawable.mt_file_blank, 0xFF607D8B, R.string.shortcut_icon_data);
     public static final FileIconSpec DOCUMENT = spec(R.drawable.ic_office_doc_24px, 0xFF1565C0, R.string.shortcut_icon_document);
     public static final FileIconSpec SHEET = spec(R.drawable.ic_office_sheet_24px, 0xFF2E7D32, R.string.shortcut_icon_sheet);
     public static final FileIconSpec SLIDE = spec(R.drawable.ic_office_slide_24px, 0xFFE65100, R.string.shortcut_icon_slide);
     public static final FileIconSpec SCRIPT = spec(R.drawable.terminal_24px, 0xFF283593, R.string.shortcut_icon_script);
     public static final FileIconSpec BACKUP = spec(R.drawable.ic_history, 0xFF5D4037, R.string.shortcut_icon_backup);
     public static final FileIconSpec CERTIFICATE = spec(R.drawable.ic_certificate_seal_24px, 0xFFF57F17, R.string.shortcut_icon_certificate);
-    public static final FileIconSpec FILE = spec(R.drawable.mt_file_blank, 0xFF637381, R.string.file);
+    public static final FileIconSpec FILE = spec(R.drawable.mt_file_blank, 0xFF607D8B, R.string.file);
 
     private static FileIconSpec spec(int glyph, int color, int label) { return new FileIconSpec(glyph, color, Color.WHITE, label); }
 
@@ -149,7 +149,7 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
         if (spec == DEX) return R.drawable.mt_file_dex;
         if (spec == ARSC) return R.drawable.mt_file_arsc;
         if (spec == TEXT || spec == JSON) return R.drawable.mt_file_text;
-        if (spec == BINARY || spec == FILE) return R.drawable.mt_file_blank;
+        if (spec == BINARY || spec == PROTO || spec == FILE) return R.drawable.mt_file_blank;
         return 0;
     }
 

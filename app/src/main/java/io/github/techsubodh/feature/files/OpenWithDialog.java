@@ -139,7 +139,7 @@ public final class OpenWithDialog {
         list.add(new BuiltinTile(ID_VIDEO, "Video player", 0xFFF5820D, R.drawable.video_24px));
         list.add(new BuiltinTile(ID_XML, "Xml functions", 0xFF3B6CC2, R.drawable.ic_ow_file_xml));
         list.add(new BuiltinTile(ID_DEX, "Dex functions", 0xFF5E9599, R.drawable.ic_ow_file_01));
-        list.add(new BuiltinTile(ID_ARSC, "Arsc functions", 0xFFD9A744, R.drawable.ic_ow_layers));
+        list.add(new BuiltinTile(ID_ARSC, "Arsc functions", 0xFFDAA138, R.drawable.ic_ow_layers));
         list.add(new BuiltinTile(ID_APK, "Apk viewer", 0xFF43A047, R.drawable.ic_android_24));
         list.add(new BuiltinTile(ID_APKS, "Apks functions", 0xFF795548, R.drawable.ic_android_24));
         list.add(new BuiltinTile(ID_SO, "SO editor", 0xFF5B7FA0, R.drawable.ic_ow_file_01));
