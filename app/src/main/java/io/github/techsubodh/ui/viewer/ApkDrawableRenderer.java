@@ -318,19 +318,28 @@ public final class ApkDrawableRenderer {
     static String decodeXml(byte[] data) throws Exception {
         if (data == null || data.length == 0) return "";
         if (data.length >= 2 && (data[0] & 0xFF) == 0x03 && (data[1] & 0xFF) == 0x00) {
+            String primaryXml = null;
+            Throwable primaryErr = null;
             try {
-                return new aXMLDecoder(new ByteArrayInputStream(data)).decodeAsString();
-            } catch (Throwable primaryFailure) {
-                // Some aapt2 pools (sparse entries, unusual UTF-16 flag combos)
-                // trip the lightweight decoder. ARSCLib's ResXmlDocument is a
-                // second, independent implementation - use it before giving up.
-                try {
-                    ResXmlDocument doc = new ResXmlDocument();
-                    doc.readBytes(new ByteArrayInputStream(data));
-                    return doc.serializeToXml();
-                } catch (Throwable ignored) {
-                    throw new Exception("Unable to decode binary XML", primaryFailure);
+                primaryXml = new aXMLDecoder(new ByteArrayInputStream(data)).decodeAsString();
+                if (primaryXml != null && (primaryXml.contains("pathData")
+                        || primaryXml.contains("viewportWidth")
+                        || !primaryXml.contains("<vector"))) {
+                    return primaryXml;
                 }
+            } catch (Throwable t) {
+                primaryErr = t;
+            }
+            // Some aapt2 pools (sparse entries, unusual UTF-16 flag combos, or
+            // stripped attribute names) trip the lightweight decoder. ARSCLib's
+            // ResXmlDocument resolves framework resource IDs (0x01010402+) too.
+            try {
+                ResXmlDocument doc = new ResXmlDocument();
+                doc.readBytes(new ByteArrayInputStream(data));
+                return doc.serializeToXml();
+            } catch (Throwable ignored) {
+                if (primaryXml != null) return primaryXml;
+                throw new Exception("Unable to decode binary XML", primaryErr);
             }
         }
         String s;

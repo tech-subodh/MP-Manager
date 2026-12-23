@@ -17,6 +17,7 @@ import android.graphics.drawable.GradientDrawable;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -498,12 +499,47 @@ final class XmlDrawable extends Drawable {
 
     // ------------------------------------------------------------------ vector
 
+    private static volatile int fallbackVectorColor = 0xFF424242;
+
+    /** Sets the fallback color used when a standalone vector references an unresolved @color or ?attr. */
+    static void setFallbackVectorColor(int color) {
+        fallbackVectorColor = color;
+    }
+
+    private static boolean isExplicitTransparent(String raw) {
+        if (raw == null) return false;
+        String s = raw.trim().toLowerCase(Locale.ROOT);
+        if (s.equals("@null") || s.equals("@empty") || s.equals("null")
+                || s.equals("@android:color/transparent")
+                || s.equals("@color/transparent")) {
+            return true;
+        }
+        if (s.startsWith("#")) {
+            try {
+                return Color.alpha(Color.parseColor(s)) == 0;
+            } catch (IllegalArgumentException ignored) {
+                return false;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isUnresolvedRef(String raw) {
+        if (raw == null) return false;
+        String s = raw.trim();
+        return (s.startsWith("@") || s.startsWith("?")) && !isExplicitTransparent(s);
+    }
+
     private void drawVector(Canvas canvas, Rect bounds, XmlNode node, int d) {
         float vw = res.number(node.attr("viewportWidth"), bounds.width());
         float vh = res.number(node.attr("viewportHeight"), bounds.height());
         if (vw <= 0 || vh <= 0) return;
         final float vectorAlpha = res.number(node.attr("alpha"), 1f);
-        int tint = res.color(node.attr("tint"), 0);
+        String tintAttr = node.attr("tint");
+        int tint = res.color(tintAttr, 0);
+        if (tint == 0 && isUnresolvedRef(tintAttr)) {
+            tint = fallbackVectorColor;
+        }
         int save = canvas.save();
         canvas.translate(bounds.left, bounds.top);
         canvas.scale(bounds.width() / vw, bounds.height() / vh);
@@ -565,9 +601,29 @@ final class XmlDrawable extends Drawable {
         }
         float global = vectorAlpha * (alpha / 255f);
 
-        int fill = res.color(node.attr("fillColor"), Color.TRANSPARENT);
+        String fillAttr = node.attr("fillColor");
+        int fill = res.color(fillAttr, Color.TRANSPARENT);
         float fillAlpha = res.number(node.attr("fillAlpha"), 1f);
-        if (tint != 0) fill = tint;
+        if (tint != 0 && (fill != Color.TRANSPARENT || isUnresolvedRef(fillAttr))) {
+            fill = tint;
+        } else if (fill == Color.TRANSPARENT && node.first("gradient") == null
+                && isUnresolvedRef(fillAttr)) {
+            fill = fallbackVectorColor;
+        }
+
+        String strokeAttr = node.attr("strokeColor");
+        int stroke = res.color(strokeAttr, Color.TRANSPARENT);
+        float strokeWidth = res.number(node.attr("strokeWidth"), 0f);
+        float strokeAlpha = res.number(node.attr("strokeAlpha"), 1f);
+        if (stroke == Color.TRANSPARENT && strokeWidth > 0 && isUnresolvedRef(strokeAttr)) {
+            stroke = tint != 0 ? tint : fallbackVectorColor;
+        }
+        if (fill == Color.TRANSPARENT && stroke == Color.TRANSPARENT
+                && node.first("gradient") == null
+                && !isExplicitTransparent(fillAttr) && !isExplicitTransparent(strokeAttr)) {
+            fill = tint != 0 ? tint : fallbackVectorColor;
+        }
+
         if (fill != Color.TRANSPARENT || node.first("gradient") != null) {
             Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
             p.setStyle(Paint.Style.FILL);
@@ -578,9 +634,6 @@ final class XmlDrawable extends Drawable {
             canvas.drawPath(path, p);
         }
 
-        int stroke = res.color(node.attr("strokeColor"), Color.TRANSPARENT);
-        float strokeWidth = res.number(node.attr("strokeWidth"), 0f);
-        float strokeAlpha = res.number(node.attr("strokeAlpha"), 1f);
         if (stroke != Color.TRANSPARENT && strokeWidth > 0) {
             Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
             p.setStyle(Paint.Style.STROKE);

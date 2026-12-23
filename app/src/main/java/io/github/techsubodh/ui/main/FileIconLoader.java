@@ -1753,8 +1753,19 @@ public class FileIconLoader {
             if (codeDrawable != null) {
                 resolved = codeDrawable;
                 if (loadContent && !isInZip && ".xml".equals(ext) && path != null) {
-                    Drawable vecHit = loadVectorXmlThumbnailAsync(path, fileIconView);
-                    if (vecHit != null) resolved = vecHit;
+                    Drawable vecHit = loadVectorXmlThumbnailAsync(path, fileIconView, codeDrawable);
+                    if (vecHit != null) {
+                        resolved = vecHit;
+                    } else {
+                        String resolvedPath = resolveAccessiblePath(path);
+                        String sniffed = io.github.techsubodh.ui.viewer.GraphicXmlThumbRenderer
+                                .peekSniffedRoot(resolvedPath, new File(resolvedPath).lastModified());
+                        if (!"".equals(sniffed)) {
+                            // Do not memoize the fallback blue XML icon while the
+                            // vector thumbnail is still sniffing/rendering off-thread.
+                            return resolved;
+                        }
+                    }
                 }
             } else if (FileIconSpec.isDatabaseExt(ext)) {
                 resolved = cachedDbIcon;
@@ -2163,7 +2174,7 @@ public class FileIconLoader {
         }
     }
 
-    private Drawable loadVectorXmlThumbnailAsync(String path, ImageView fileIconView) {
+    private Drawable loadVectorXmlThumbnailAsync(String path, ImageView fileIconView, Drawable fallbackIcon) {
         String resolvedPath = resolveAccessiblePath(path);
         File file = new File(resolvedPath);
         long mtime = file.lastModified();
@@ -2189,11 +2200,20 @@ public class FileIconLoader {
             }
             Bitmap rendered = io.github.techsubodh.ui.viewer.GraphicXmlThumbRenderer
                     .renderThumbnail(context.getApplicationContext(), file, THUMB_RENDER_PX, isDark);
-            if (rendered == null || rendered.isRecycled()) return;
-            if (cancelled || iconThemeVersion != themeAtStart || !tag.equals(fileIconView.getTag())) {
+            if (rendered == null || rendered.isRecycled()) {
+                // Non-graphic XML or failed decode: memoize default XML icon so
+                // rebinds skip future background sniffing.
+                if (iconThemeVersion == themeAtStart && fallbackIcon != null) {
+                    iconMemo.put(path, fallbackIcon);
+                }
+                return;
+            }
+            if (cancelled || iconThemeVersion != themeAtStart) {
                 return;
             }
             Drawable drawable = new BitmapDrawable(context.getResources(), rendered);
+            iconMemo.put(path, drawable);
+            iconCache.put(path, drawable);
             AppExecutors.runOnUiIfAlive(context, () -> {
                 if (!cancelled && iconThemeVersion == themeAtStart && tag.equals(fileIconView.getTag())) {
                     fileIconView.setImageDrawable(drawable);

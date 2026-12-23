@@ -14,13 +14,17 @@ import androidx.annotation.Nullable;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 /**
  * Fast, bounded thumbnail sniffing and rendering for loose Android graphic XMLs
- * ({@code <vector>}, {@code <animated-vector>}, {@code <shape>}, {@code <svg>})
- * and theme-aware contrast enhancement for monochrome light/dark icons.
+ * — BOTH plain-text XML ({@code <vector>}, {@code <animated-vector>},
+ * {@code <shape>}, {@code <svg>}) AND compiled Android Binary XML (AXML,
+ * magic {@code 0x03 0x00 0x08 0x00}) — with theme-aware contrast outlines for
+ * pure white or pure dark monochrome icons.
  */
 public final class GraphicXmlThumbRenderer {
 
@@ -29,6 +33,11 @@ public final class GraphicXmlThumbRenderer {
     private static final int MAX_CACHE_BYTES = (int) Math.min(
             8L * 1024L * 1024L,
             Math.max(2L * 1024L * 1024L, Runtime.getRuntime().maxMemory() / 16L));
+
+    private static final int RES_XML_TYPE = 0x0003;
+    private static final int RES_STRING_POOL_TYPE = 0x0001;
+    private static final int RES_XML_START_ELEMENT_TYPE = 0x0102;
+    private static final int UTF8_FLAG = 1 << 8;
 
     private static final LruCache<String, Bitmap> THUMB_CACHE = new LruCache<>(MAX_CACHE_BYTES) {
         @Override
@@ -79,9 +88,10 @@ public final class GraphicXmlThumbRenderer {
     }
 
     /**
-     * Reads at most {@value #SNIFF_BYTES} bytes to test whether {@code file}
-     * starts with {@code <vector}, {@code <animated-vector}, {@code <shape},
-     * or {@code <svg}. Returns {@code null} for ordinary XMLs or oversized files.
+     * Sniffs whether {@code file} is a plain-text graphic XML
+     * ({@code <vector>}, {@code <animated-vector>}, {@code <shape>}, {@code <svg>})
+     * or a compiled binary AXML ({@code 0x03 0x00 0x08 0x00}) whose root element
+     * is {@code vector}, {@code animated-vector}, or {@code shape}.
      */
     @Nullable
     public static String sniffRootTag(File file) {
@@ -95,7 +105,7 @@ public final class GraphicXmlThumbRenderer {
         }
         String detected = "";
         if (len > 0L && len <= MAX_XML_BYTES) {
-            detected = readAndMatchRootTag(file);
+            detected = readAndMatchRootTag(file, len);
         }
         synchronized (SNIFF_CACHE) {
             SNIFF_CACHE.put(sniffKey, detected);
@@ -107,7 +117,7 @@ public final class GraphicXmlThumbRenderer {
         return sniffRootTag(file) != null;
     }
 
-    private static String readAndMatchRootTag(File file) {
+    private static String readAndMatchRootTag(File file, long fileLen) {
         byte[] buf = new byte[SNIFF_BYTES];
         int total = 0;
         try (InputStream in = new FileInputStream(file)) {
@@ -120,10 +130,132 @@ public final class GraphicXmlThumbRenderer {
             return "";
         }
         if (total <= 0) return "";
+
+        // Compiled Android Binary XML (AXML): RES_XML_TYPE (0x0003), headerSize (0x0008).
+        if (total >= 8
+                && (buf[0] & 0xFF) == 0x03
+                && (buf[1] & 0xFF) == 0x00
+                && (buf[2] & 0xFF) == 0x08
+                && (buf[3] & 0xFF) == 0x00) {
+            String fromHead = sniffBinaryAxmlRoot(buf, total);
+            if (fromHead != null) return fromHead;
+            // String pool exceeded 512 bytes (long pathData strings); read file bytes safely.
+            if (fileLen <= MAX_XML_BYTES) {
+                byte[] full = ApkDrawableRenderer.readFileBytes(file, (int) MAX_XML_BYTES);
+                if (full != null) {
+                    String fromFull = sniffBinaryAxmlRoot(full, full.length);
+                    return fromFull == null ? "" : fromFull;
+                }
+            }
+            return "";
+        }
+
+        return sniffTextXmlRoot(buf, total);
+    }
+
+    /**
+     * Parses only the string pool + first {@code RES_XML_START_ELEMENT_TYPE}
+     * chunk of a compiled AXML buffer. Returns {@code null} when {@code len}
+     * truncated before the first start element, {@code ""} when non-graphic,
+     * or the matched graphic root tag name.
+     */
+    @Nullable
+    private static String sniffBinaryAxmlRoot(byte[] data, int len) {
+        try {
+            if (len < 16) return null;
+            ByteBuffer bb = ByteBuffer.wrap(data, 0, len).order(ByteOrder.LITTLE_ENDIAN);
+            int fileType = bb.getShort(0) & 0xFFFF;
+            int fileHeaderSize = bb.getShort(2) & 0xFFFF;
+            if (fileType != RES_XML_TYPE || fileHeaderSize < 8) return "";
+
+            int pos = fileHeaderSize;
+            String[] pool = null;
+
+            while (pos + 8 <= len) {
+                int chunkType = bb.getShort(pos) & 0xFFFF;
+                int chunkHeaderSize = bb.getShort(pos + 2) & 0xFFFF;
+                int chunkSize = bb.getInt(pos + 4);
+                if (chunkSize < 8 || chunkHeaderSize < 8) return "";
+                if (pos + chunkSize > len) {
+                    // Truncated chunk: caller may retry with full file bytes.
+                    return null;
+                }
+
+                if (chunkType == RES_STRING_POOL_TYPE && pool == null) {
+                    pool = readStringPool(data, bb, pos, chunkHeaderSize, chunkSize);
+                    if (pool == null) return "";
+                } else if (chunkType == RES_XML_START_ELEMENT_TYPE) {
+                    if (pool == null || pos + chunkHeaderSize + 8 > pos + chunkSize) return "";
+                    int nameIdx = bb.getInt(pos + chunkHeaderSize + 4);
+                    if (nameIdx < 0 || nameIdx >= pool.length || pool[nameIdx] == null) return "";
+                    String tag = pool[nameIdx].toLowerCase(Locale.ROOT);
+                    if ("vector".equals(tag) || "animated-vector".equals(tag) || "shape".equals(tag)) {
+                        return tag;
+                    }
+                    return "";
+                }
+                pos += chunkSize;
+            }
+            return null;
+        } catch (Throwable ignored) {
+            return "";
+        }
+    }
+
+    @Nullable
+    private static String[] readStringPool(byte[] data, ByteBuffer bb, int chunkStart,
+                                           int headerSize, int chunkSize) {
+        if (headerSize < 28 || chunkStart + 28 > data.length) return null;
+        int stringCount = bb.getInt(chunkStart + 8);
+        int flags = bb.getInt(chunkStart + 16);
+        int stringsStart = bb.getInt(chunkStart + 20);
+        if (stringCount < 0 || stringCount > 65536) return null;
+        boolean utf8 = (flags & UTF8_FLAG) != 0;
+        int offsetsBase = chunkStart + headerSize;
+        int dataBase = chunkStart + stringsStart;
+        int chunkEnd = chunkStart + chunkSize;
+        if (offsetsBase + stringCount * 4 > chunkEnd || dataBase < chunkStart || dataBase > chunkEnd) {
+            return null;
+        }
+        String[] out = new String[stringCount];
+        for (int i = 0; i < stringCount; i++) {
+            int relOffset = bb.getInt(offsetsBase + i * 4);
+            int p = dataBase + relOffset;
+            if (p < dataBase || p >= chunkEnd) continue;
+            if (utf8) {
+                // Skip UTF-16 char length varint (1 or 2 bytes).
+                int u16Len = data[p++] & 0xFF;
+                if ((u16Len & 0x80) != 0) p++;
+                if (p >= chunkEnd) continue;
+                int byteLen = data[p++] & 0xFF;
+                if ((byteLen & 0x80) != 0) {
+                    if (p >= chunkEnd) continue;
+                    byteLen = ((byteLen & 0x7F) << 8) | (data[p++] & 0xFF);
+                }
+                if (byteLen < 0 || p + byteLen > chunkEnd) continue;
+                // Optimization: only decode short tag-length strings cleanly; still decode small pool strings safely.
+                out[i] = new String(data, p, byteLen, StandardCharsets.UTF_8);
+            } else {
+                if (p + 2 > chunkEnd) continue;
+                int charLen = bb.getShort(p) & 0xFFFF;
+                p += 2;
+                if ((charLen & 0x8000) != 0) {
+                    if (p + 2 > chunkEnd) continue;
+                    charLen = ((charLen & 0x7FFF) << 16) | (bb.getShort(p) & 0xFFFF);
+                    p += 2;
+                }
+                int byteLen = charLen * 2;
+                if (byteLen < 0 || p + byteLen > chunkEnd) continue;
+                out[i] = new String(data, p, byteLen, StandardCharsets.UTF_16LE);
+            }
+        }
+        return out;
+    }
+
+    private static String sniffTextXmlRoot(byte[] buf, int total) {
         String head = new String(buf, 0, total, StandardCharsets.UTF_8);
         int i = 0;
         int n = head.length();
-        // Skip UTF-8 BOM.
         if (n > 0 && head.charAt(0) == '\uFEFF') i++;
         while (i < n) {
             while (i < n && Character.isWhitespace(head.charAt(i))) i++;
@@ -170,9 +302,9 @@ public final class GraphicXmlThumbRenderer {
     }
 
     /**
-     * Renders a graphic XML or embedded SVG to a compact cached thumbnail bitmap,
-     * applying a subtle one-time contrast halo when the asset blends into the
-     * active theme surface.
+     * Renders a graphic XML (plain-text or compiled binary AXML) or embedded SVG
+     * to a compact cached thumbnail bitmap, applying a crisp one-time contrast
+     * outline when the asset blends into the active theme surface.
      */
     @Nullable
     public static Bitmap renderThumbnail(Context context, File file, int targetPx, boolean isDarkTheme) {
@@ -192,6 +324,7 @@ public final class GraphicXmlThumbRenderer {
                     raw = SvgRenderer.decodeStream(in, targetPx, targetPx, false);
                 }
             } else {
+                XmlDrawable.setFallbackVectorColor(isDarkTheme ? 0xFFE0E0E0 : 0xFF424242);
                 ApkDrawableRenderer.Result res = ApkDrawableRenderer.renderFile(context, file, targetPx);
                 if (res != null && res.ok()) {
                     raw = ApkDrawableRenderer.rasterize(res, null, 0, targetPx);
@@ -214,9 +347,9 @@ public final class GraphicXmlThumbRenderer {
     }
 
     /**
-     * Samples non-transparent pixels off the UI thread and bakes a crisp thin
-     * outline halo once into the cached bitmap when a monochrome light icon
-     * sits on a light theme or a monochrome dark icon sits on a dark theme.
+     * Samples non-transparent pixels off the UI thread and bakes a crisp ~1px
+     * contrast outline once into the cached bitmap when a light icon sits on a
+     * light theme or a dark icon sits on a dark theme.
      */
     public static Bitmap applyContrastHaloIfNeeded(Bitmap src, boolean isDarkTheme) {
         if (src == null || src.isRecycled()) return src;
@@ -230,12 +363,8 @@ public final class GraphicXmlThumbRenderer {
         for (int y = 0; y < h; y += step) {
             for (int x = 0; x < w; x += step) {
                 int px = src.getPixel(x, y);
-                int a = Color.alpha(px);
-                if (a < 64) continue;
-                int r = Color.red(px);
-                int g = Color.green(px);
-                int b = Color.blue(px);
-                lumSum += 0.299 * r + 0.587 * g + 0.114 * b;
+                if (Color.alpha(px) < 64) continue;
+                lumSum += 0.299 * Color.red(px) + 0.587 * Color.green(px) + 0.114 * Color.blue(px);
                 count++;
             }
         }
@@ -253,14 +382,19 @@ public final class GraphicXmlThumbRenderer {
             Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
             Canvas canvas = new Canvas(out);
             Paint haloPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-            int haloColor = needsDarkHalo ? 0x52000000 : 0x58FFFFFF;
+            int haloColor = needsDarkHalo ? 0x44000000 : 0x4AFFFFFF;
             haloPaint.setColorFilter(new PorterDuffColorFilter(haloColor, PorterDuff.Mode.SRC_IN));
 
-            float pad = Math.max(1.2f, Math.min(w, h) * 0.022f);
+            float pad = Math.max(1.0f, Math.min(w, h) * 0.015f);
             canvas.drawBitmap(alpha, -pad, 0f, haloPaint);
             canvas.drawBitmap(alpha, pad, 0f, haloPaint);
             canvas.drawBitmap(alpha, 0f, -pad, haloPaint);
             canvas.drawBitmap(alpha, 0f, pad, haloPaint);
+            float d = pad * 0.72f;
+            canvas.drawBitmap(alpha, -d, -d, haloPaint);
+            canvas.drawBitmap(alpha, d, -d, haloPaint);
+            canvas.drawBitmap(alpha, -d, d, haloPaint);
+            canvas.drawBitmap(alpha, d, d, haloPaint);
             alpha.recycle();
 
             Paint origPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
