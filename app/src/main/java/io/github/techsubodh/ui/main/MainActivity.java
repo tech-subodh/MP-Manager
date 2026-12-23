@@ -3005,7 +3005,11 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
 
         // 3. Direct app-uid filesystem listing (normal user storage, app-private, readable mounts).
         if (!restrictedAppData && !(folder instanceof io.github.techsubodh.privilege.internal.ShizukuFile)) {
-            files = folder.listFiles(this::isNotHidden);
+            try {
+                files = folder.listFiles(this::isNotHidden);
+            } catch (SecurityException | RuntimeException ignored) {
+                files = null;
+            }
         }
 
         // 4. Fallback to Shizuku if app-uid listing returned empty/null on an unreadable path and its file engine is selected.
@@ -3022,7 +3026,11 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         // Last-resort app listing on restricted path when neither Root nor Shizuku succeeded
         // (e.g. own app package directory inside Android/data without elevated privileges).
         if (files == null && restrictedAppData) {
-            files = folder.listFiles(this::isNotHidden);
+            try {
+                files = folder.listFiles(this::isNotHidden);
+            } catch (SecurityException | RuntimeException ignored) {
+                files = null;
+            }
         }
 
         if (files == null || (files.length == 0 && !canWriteNormally(folder))) {
@@ -3059,6 +3067,11 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
                         });
                         return null;
                     }
+                }
+                // Non-root unreadable system directory: never crash or stay stuck;
+                // open cleanly as an empty folder showing only ".." (Folders: 0 Files: 0).
+                if (folderExists && !restrictedAppData) {
+                    return new File[0];
                 }
                 final boolean shizukuOnlyRootPath = rootListingPath
                         && PrivilegeManager.Files.fileBackend(this) == PrivilegeManager.Backend.SHIZUKU;
@@ -5760,15 +5773,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
     }
 
     private static String formatCompactBytes(long bytes) {
-        double kb = 1024.0;
-        double mb = kb * 1024.0;
-        double gb = mb * 1024.0;
-        double tb = gb * 1024.0;
-        if (bytes >= tb) return String.format(Locale.US, "%.2fT", bytes / tb);
-        if (bytes >= gb) return String.format(Locale.US, "%.2fG", bytes / gb);
-        if (bytes >= mb) return String.format(Locale.US, "%.1fM", bytes / mb);
-        if (bytes >= kb) return String.format(Locale.US, "%.0fK", bytes / kb);
-        return bytes + "B";
+        return io.github.techsubodh.util.text.FilePermissions.formatCompactSize(bytes);
     }
 
     private void addBreadcrumbChip(com.google.android.material.chip.ChipGroup chips,

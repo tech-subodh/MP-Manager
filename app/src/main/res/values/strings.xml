@@ -4265,4 +4265,13 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="apk_install_directly">Install directly</string>
     <string name="apk_install_verification">APK installation verification</string>
     <string name="apk_install_verification_summary">Verify APK signature against the installed app before installing</string>
+    <string name="open_with_title">Open with...</string>
+    <string name="open_with_filter_hint">Filter tools or apps</string>
+    <string name="open_with_no_apps">No matching apps found</string>
+    <string name="open_with_help_title">Open with...</string>
+    <string name="open_with_help_message">Use Built-in tools to inspect or edit files directly inside SB Manager without leaving the app.\n\nSwitch to Text, Image, Video, Audio, or All tabs to launch an installed system app. Read-only system files are copied to temporary cache automatically when needed.</string>
+    <string name="close_upper">CLOSE</string>
+    <string name="failed_to_open">Failed to Open</string>
+    <string name="not_implemented_yet">Not implemented yet</string>
+    <string name="help">Help</string>
 </resources>

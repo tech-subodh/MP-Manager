@@ -19,6 +19,7 @@ import io.github.techsubodh.ui.viewer.SvgRenderer;
 import io.github.techsubodh.util.archive.ArchiveBrowseUtil;
 import io.github.techsubodh.util.io.FileTreeStats;
 import io.github.techsubodh.util.io.FileUtils;
+import io.github.techsubodh.util.io.SafFile;
 import io.github.techsubodh.util.io.SafFs;
 import io.github.techsubodh.util.misc.AppExecutors;
 import io.github.techsubodh.util.misc.StickerUtil;
@@ -47,6 +48,8 @@ import android.os.Handler;
 import android.os.Looper;
 import android.provider.MediaStore;
 import android.system.Os;
+import android.system.OsConstants;
+import android.system.StructStat;
 import android.util.LruCache;
 import android.util.TypedValue;
 import android.view.View;
@@ -122,12 +125,45 @@ public class FileIconLoader {
     private static final SyncCache<Long> mtimeCache = new SyncCache<>(400);
     private static final SyncCache<Long> sizeCache = new SyncCache<>(400);
     private static final SyncCache<Boolean> elfStatusCache = new SyncCache<>(1000);
+    private static final SyncCache<OsEntryMeta> osMetaCache = new SyncCache<>(1500);
     private static final Set<String> pendingStats = new HashSet<>();
+    private static final Set<String> pendingOsStats = java.util.Collections.synchronizedSet(new HashSet<>());
+    private static final java.util.concurrent.ExecutorService osStatService =
+            Executors.newFixedThreadPool(2, r -> {
+                Thread t = new Thread(r, "os-lstat");
+                t.setPriority(Thread.NORM_PRIORITY - 1);
+                return t;
+            });
+
+    /** Cached result of background {@code Os.lstat}/{@code Os.stat} for one path. */
+    public static final class OsEntryMeta {
+        public final boolean isSymlink;
+        public final boolean isDir;
+        public final long targetSize;
+        public final long mtimeMs;
+        public final String posix10;
+
+        OsEntryMeta(boolean isSymlink, boolean isDir, long targetSize, long mtimeMs, String posix10) {
+            this.isSymlink = isSymlink;
+            this.isDir = isDir;
+            this.targetSize = targetSize;
+            this.mtimeMs = mtimeMs;
+            this.posix10 = posix10;
+        }
+    }
+
+    /** Cached symlink-target directory check for instant zero-I/O tap routing. */
+    public Boolean isSymlinkDirCached(String path) {
+        if (path == null) return null;
+        OsEntryMeta meta = osMetaCache.get(path);
+        return meta != null ? meta.isDir : null;
+    }
 
     /** Releases cached icon and vector/SVG thumbnail bitmaps under memory pressure. */
     public static void trimMemory() {
         iconCache.clear();
         zipThumbCache.clear();
+        osMetaCache.clear();
         io.github.techsubodh.ui.viewer.GraphicXmlThumbRenderer.trimCache();
     }
 
@@ -545,38 +581,74 @@ public class FileIconLoader {
     }
 
     public void setupFileView(File file, ImageView fileIconView, TextView fileDateView) {
+        setupFileView(file, fileIconView, fileDateView, null);
+    }
+
+    public void setupFileView(File file, ImageView fileIconView, TextView fileDateView,
+                              TextView symlinkArrowView) {
         syncThemeIcons();
+        if (symlinkArrowView != null) {
+            symlinkArrowView.setVisibility(View.GONE);
+            symlinkArrowView.setTag(null);
+        }
+        String path = null;
+        try {
+            path = file != null ? file.getAbsolutePath() : null;
+        } catch (Exception ignored) {
+        }
+        boolean inSystemDir = path != null && !isUserStorage(path) && !(file instanceof SafFile);
+        OsEntryMeta osMeta = path != null ? osMetaCache.get(path) : null;
+        if (osMeta != null && symlinkArrowView != null) {
+            symlinkArrowView.setVisibility(osMeta.isSymlink ? View.VISIBLE : View.GONE);
+        }
         long[] meta = metaOf(file);
-        if (meta[0] == 1) {
+        if (meta[0] == 1 || (osMeta != null && osMeta.isDir)) {
             fileIconView.setImageDrawable(cachedFolderIcon);
             showFolderDate(file, fileDateView, meta);
+            if (symlinkArrowView != null && osMeta == null && path != null && !(file instanceof SafFile)) {
+                bindOsMetaAsync(file, path, fileDateView, symlinkArrowView, true, false);
+            }
         } else {
             pendingFolderRows.remove(fileDateView);
             long len = meta[1];
             long mt = meta[2];
-            boolean listedStat = (file instanceof RootFile rf && rf.hasRootStat())
-                    || (file instanceof ShizukuFile sf && sf.hasStat());
-            boolean ghost = !listedStat && len <= 0 && mt <= 0 && isGhostFile(file);
-            if ((len > 0 || mt > 0) || ghost || !elevatedStatsAvailable || listedStat) {
+            if (inSystemDir && osMeta != null && osMeta.posix10 != null) {
                 fileDateView.setTag(null);
-                if (ghost || (listedStat && len <= 0 && mt <= 0 && !showPerms)) {
-                    fileDateView.setVisibility(View.INVISIBLE);
-                } else if (listedStat && len <= 0 && mt <= 0) {
-                    String perms = detailPrefixIfPerms(file);
-                    if (perms != null) {
-                        fileDateView.setVisibility(View.VISIBLE);
-                        applyDateTextSize(fileDateView);
-                        fileDateView.setText(new StringBuilder(perms)
-                                .append(' ').append(FileSize.getHumanReadableFileSize(0)));
-                    } else {
+                fileDateView.setVisibility(View.VISIBLE);
+                applyDateTextSize(fileDateView);
+                fileDateView.setText(osMeta.posix10 + " "
+                        + FilePermissions.formatCompactSize(osMeta.targetSize));
+            } else {
+                boolean listedStat = (file instanceof RootFile rf && rf.hasRootStat())
+                        || (file instanceof ShizukuFile sf && sf.hasStat());
+                boolean ghost = !listedStat && len <= 0 && mt <= 0 && isGhostFile(file);
+                if ((len > 0 || mt > 0) || ghost || !elevatedStatsAvailable || listedStat) {
+                    fileDateView.setTag(null);
+                    if (ghost || (listedStat && len <= 0 && mt <= 0 && !showPerms)) {
                         fileDateView.setVisibility(View.INVISIBLE);
+                    } else if (listedStat && len <= 0 && mt <= 0) {
+                        String perms = detailPrefixIfPerms(file);
+                        if (perms != null) {
+                            fileDateView.setVisibility(View.VISIBLE);
+                            applyDateTextSize(fileDateView);
+                            fileDateView.setText(new StringBuilder(perms)
+                                    .append(' ').append(FilePermissions.formatCompactSize(0)));
+                        } else {
+                            fileDateView.setVisibility(View.INVISIBLE);
+                        }
+                    } else {
+                        showFileStats(file, fileDateView, len, mt);
+                        if (!inSystemDir) {
+                            maybeFetchPerms(file, fileDateView, len, mt);
+                        }
                     }
                 } else {
-                    showFileStats(file, fileDateView, len, mt);
-                    maybeFetchPerms(file, fileDateView, len, mt);
+                    showFileStatsAsync(file, fileDateView);
                 }
-            } else {
-                showFileStatsAsync(file, fileDateView);
+                if (osMeta == null && path != null && !(file instanceof SafFile)
+                        && (inSystemDir || symlinkArrowView != null)) {
+                    bindOsMetaAsync(file, path, fileDateView, symlinkArrowView, false, inSystemDir);
+                }
             }
             setupNonFolderIconView(file.getPath(), fileIconView);
             String extension = FilenameUtils.getExtension(file.getName());
@@ -585,6 +657,80 @@ public class FileIconLoader {
                 setupAudioThumbnail(file, mt, fileIconView);
             }
         }
+    }
+
+    /**
+     * Runs {@code Os.lstat}/{@code Os.stat} strictly on {@link #osStatService}
+     * (never on the UI thread and never via shell {@code ls -l}) to populate the
+     * right-aligned {@code ->} symlink indicator and exact 10-char POSIX mode +
+     * target size subtitle for system files.
+     */
+    private void bindOsMetaAsync(File file, String path, TextView fileDateView,
+                                 TextView symlinkArrowView, boolean isFolderHint,
+                                 boolean applyPosixSubtitle) {
+        if (path == null || path.isEmpty()) return;
+        if (symlinkArrowView != null) {
+            symlinkArrowView.setTag(path);
+        }
+        if (applyPosixSubtitle && fileDateView != null) {
+            fileDateView.setTag(path);
+        }
+        if (!pendingOsStats.add(path)) return;
+        osStatService.execute(() -> {
+            OsEntryMeta computed = null;
+            try {
+                if (file instanceof RootFile rf && rf.isLink() && rf.getRootMode() != null) {
+                    String m = rf.getRootMode().trim();
+                    String p10 = m.length() == 10 ? m : (m.length() == 9 ? "l" + m : null);
+                    computed = new OsEntryMeta(true, rf.isDirectory(),
+                            Math.max(0L, rf.length()), rf.lastModified(), p10);
+                } else if (file instanceof ShizukuFile sf && sf.isLink() && sf.getMode() != null) {
+                    String m = sf.getMode().trim();
+                    String p10 = m.length() == 10 ? m : (m.length() == 9 ? "l" + m : null);
+                    computed = new OsEntryMeta(true, sf.isDirectory(),
+                            Math.max(0L, sf.length()), sf.lastModified(), p10);
+                } else {
+                    StructStat lstat = Os.lstat(path);
+                    boolean isLink = OsConstants.S_ISLNK(lstat.st_mode);
+                    StructStat target = lstat;
+                    if (isLink) {
+                        try {
+                            StructStat resolved = Os.stat(path);
+                            if (resolved != null) target = resolved;
+                        } catch (Throwable ignored) {
+                            // Broken or restricted symlink target: keep lstat fallback.
+                        }
+                    }
+                    boolean isDir = OsConstants.S_ISDIR(target.st_mode);
+                    long targetSize = isDir ? 0L : Math.max(0L, target.st_size);
+                    long mtimeMs = target.st_mtime * 1000L;
+                    String posix10 = FilePermissions.formatPosix10(lstat.st_mode, isLink);
+                    computed = new OsEntryMeta(isLink, isDir, targetSize, mtimeMs, posix10);
+                }
+            } catch (Throwable ignored) {
+                // Unstatable path: cache sentinel so rebinds do not loop.
+                boolean fallbackLink = (file instanceof RootFile rf && rf.isLink())
+                        || (file instanceof ShizukuFile sf && sf.isLink());
+                computed = new OsEntryMeta(fallbackLink, isFolderHint, 0L, 0L, null);
+            } finally {
+                pendingOsStats.remove(path);
+            }
+            if (computed == null) return;
+            osMetaCache.put(path, computed);
+            final OsEntryMeta result = computed;
+            AppExecutors.runOnUiIfAlive(context, () -> {
+                if (symlinkArrowView != null && path.equals(symlinkArrowView.getTag())) {
+                    symlinkArrowView.setVisibility(result.isSymlink ? View.VISIBLE : View.GONE);
+                }
+                if (applyPosixSubtitle && fileDateView != null && path.equals(fileDateView.getTag())
+                        && !result.isDir && result.posix10 != null) {
+                    fileDateView.setVisibility(View.VISIBLE);
+                    applyDateTextSize(fileDateView);
+                    fileDateView.setText(result.posix10 + " "
+                            + FilePermissions.formatCompactSize(result.targetSize));
+                }
+            });
+        });
     }
 
     private void setupAudioThumbnail(File file, long modified, ImageView imageView) {

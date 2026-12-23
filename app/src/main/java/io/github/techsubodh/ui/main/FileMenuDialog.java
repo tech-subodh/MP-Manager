@@ -105,6 +105,17 @@ public final class FileMenuDialog {
             if (hint != null) {
                 if (hasLongPress && FileMenuOrder.showLongPressHint(activity)) {
                     hint.setVisibility(View.VISIBLE);
+                    TextView hintText = hint.findViewById(R.id.fileMenuLongPressHintText);
+                    if (hintText != null) {
+                        String raw = activity.getString(R.string.long_press_menu_hint);
+                        int dotIdx = raw.indexOf('•');
+                        if (dotIdx >= 0) {
+                            android.text.SpannableString sp = new android.text.SpannableString(raw);
+                            sp.setSpan(new android.text.style.ForegroundColorSpan(0xFF2196F3),
+                                    dotIdx, dotIdx + 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                            hintText.setText(sp);
+                        }
+                    }
                     hint.findViewById(R.id.fileMenuLongPressHintClose).setOnClickListener(v -> {
                         hint.setVisibility(View.GONE);
                         FileMenuOrder.dismissLongPressHint(activity);

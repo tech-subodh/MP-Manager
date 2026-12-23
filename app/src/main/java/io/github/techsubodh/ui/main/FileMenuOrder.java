@@ -295,8 +295,8 @@ public final class FileMenuOrder {
 
     public static String labelFor(Context context, String id, String direction) {
         return switch (id) {
-            case COPY -> context.getString(android.R.string.copy) + ' ' + direction;
-            case MOVE -> context.getString(R.string.move) + ' ' + direction;
+            case COPY -> direction + ' ' + context.getString(android.R.string.copy);
+            case MOVE -> direction + ' ' + context.getString(R.string.move);
             case RENAME -> context.getString(R.string.rename);
             case DELETE -> context.getString(R.string.delete);
             case TOOLS -> context.getString(R.string.file_tools_title);

@@ -314,246 +314,70 @@ public class FileOpener {
 
     public void showOpenWithDialog(File file, String fileName, File zipFile, String zipEntryPath, File originalFile) {
         if (file == null) {
-            feedback(R.string.cannot_open_item);
+            Toast.makeText(context, R.string.failed_to_open, Toast.LENGTH_SHORT).show();
             return;
         }
-        final List<OpenWithOrder.Option> visibleOptions = new ArrayList<>();
-        final List<String> actionIds = new ArrayList<>();
-        final List<String> actionNames = new ArrayList<>();
-        final List<Integer> actionIcons = new ArrayList<>();
-
-        final float density = context.getResources().getDisplayMetrics().density;
-        MaterialAlertDialogBuilder builder = BaseDialog.builder(context);
-        Context dialogContext = builder.getContext();
-        final int onSurfaceColor = MaterialColors.getColor(dialogContext,
-                com.google.android.material.R.attr.colorOnSurface, android.graphics.Color.BLACK);
-
-        TypedValue rippleTv = new TypedValue();
-        final boolean hasRipple = dialogContext.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, rippleTv, true);
-
-        final AlertDialog[] dialogRef = new AlertDialog[1];
-
-        RecyclerView gridView = new RecyclerView(dialogContext) {
-            @Override
-            protected void onMeasure(int widthSpec, int heightSpec) {
-                int maxH = (int) (dialogContext.getResources().getDisplayMetrics().heightPixels * 0.70f);
-                int mode = MeasureSpec.getMode(heightSpec);
-                int size = MeasureSpec.getSize(heightSpec);
-                if (mode == MeasureSpec.UNSPECIFIED || size > maxH) {
-                    heightSpec = MeasureSpec.makeMeasureSpec(maxH, MeasureSpec.AT_MOST);
+        final String displayName = (fileName != null && !fileName.isEmpty()) ? fileName : file.getName();
+        OpenWithDialog.show(context, file, displayName, toolId -> {
+            try {
+                switch (toolId) {
+                    case OpenWithDialog.ID_TEXT:
+                        runBuiltinTool(BUILTIN_TEXT, file, displayName, zipFile, zipEntryPath, originalFile);
+                        break;
+                    case OpenWithDialog.ID_ARCHIVE:
+                        runBuiltinTool(BUILTIN_ARCHIVE, file, displayName, zipFile, zipEntryPath, originalFile);
+                        break;
+                    case OpenWithDialog.ID_IMAGE:
+                        runBuiltinTool(BUILTIN_IMAGE, file, displayName, zipFile, zipEntryPath, originalFile);
+                        break;
+                    case OpenWithDialog.ID_HEX:
+                        runBuiltinTool(BUILTIN_HEX, file, displayName, zipFile, zipEntryPath, originalFile);
+                        break;
+                    case OpenWithDialog.ID_MUSIC:
+                    case OpenWithDialog.ID_VIDEO:
+                        runBuiltinTool(BUILTIN_MEDIA, file, displayName, zipFile, zipEntryPath, originalFile);
+                        break;
+                    case OpenWithDialog.ID_XML:
+                        runBuiltinTool(BUILTIN_XML, file, displayName, zipFile, zipEntryPath, originalFile);
+                        break;
+                    case OpenWithDialog.ID_DEX:
+                        runBuiltinTool(BUILTIN_DEX, file, displayName, zipFile, zipEntryPath, originalFile);
+                        break;
+                    case OpenWithDialog.ID_ARSC:
+                        runBuiltinTool(BUILTIN_ARSC, file, displayName, zipFile, zipEntryPath, originalFile);
+                        break;
+                    case OpenWithDialog.ID_APK:
+                        runBuiltinTool(BUILTIN_APK, file, displayName, zipFile, zipEntryPath, originalFile);
+                        break;
+                    case OpenWithDialog.ID_APKS:
+                        withReadableCopy(file, readable -> showSplitApkMenu(readable, displayName));
+                        break;
+                    case OpenWithDialog.ID_SO:
+                        runBuiltinTool(BUILTIN_NATIVE_RE, file, displayName, zipFile, zipEntryPath, originalFile);
+                        break;
+                    case OpenWithDialog.ID_WEB:
+                        runBuiltinTool(BUILTIN_HTML, file, displayName, zipFile, zipEntryPath, originalFile);
+                        break;
+                    case OpenWithDialog.ID_SQLITE:
+                        runBuiltinTool(BUILTIN_SQLITE, file, displayName, zipFile, zipEntryPath, originalFile);
+                        break;
+                    case OpenWithDialog.ID_SCRIPT:
+                        withReadableCopy(file, readable ->
+                                showShellScriptDialog(readable, originalFile != null ? originalFile : file, displayName));
+                        break;
+                    case OpenWithDialog.ID_CLASS:
+                        runBuiltinTool(BUILTIN_CLASS, file, displayName, zipFile, zipEntryPath, originalFile);
+                        break;
+                    case OpenWithDialog.ID_JAR:
+                    case OpenWithDialog.ID_9PATCH:
+                    default:
+                        Toast.makeText(context, R.string.not_implemented_yet, Toast.LENGTH_SHORT).show();
+                        break;
                 }
-                super.onMeasure(widthSpec, heightSpec);
+            } catch (Throwable ignored) {
+                Toast.makeText(context, R.string.failed_to_open, Toast.LENGTH_SHORT).show();
             }
-        };
-        gridView.setLayoutManager(new GridLayoutManager(dialogContext, 3));
-        gridView.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        gridView.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
-        int gridHPad = (int) (12 * density + 0.5f);
-        int gridVPad = (int) (4 * density + 0.5f);
-        gridView.setPadding(gridHPad, gridVPad, gridHPad, gridVPad);
-        gridView.setClipToPadding(false);
-        gridView.setBackgroundColor(Color.TRANSPARENT);
-
-        class TileHolder extends RecyclerView.ViewHolder {
-            final ImageView icon;
-            final TextView label;
-
-            TileHolder(View itemView, ImageView icon, TextView label) {
-                super(itemView);
-                this.icon = icon;
-                this.label = label;
-            }
-        }
-
-        RecyclerView.Adapter<TileHolder> gridAdapter = new RecyclerView.Adapter<>() {
-            @NonNull
-            @Override
-            public TileHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-                LinearLayout item = new LinearLayout(dialogContext);
-                item.setLayoutParams(new RecyclerView.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-                item.setOrientation(LinearLayout.VERTICAL);
-                item.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-                int tileHPad = (int) (6 * density + 0.5f);
-                int tileVPad = (int) (8 * density + 0.5f);
-                item.setPadding(tileHPad, tileVPad, tileHPad, tileVPad);
-                if (hasRipple) item.setBackgroundResource(rippleTv.resourceId);
-                item.setClickable(true);
-                item.setFocusable(true);
-                item.setMinimumHeight((int) (48 * density + 0.5f));
-
-                ImageView iconView = new ImageView(dialogContext);
-                int iconSize = (int) (40 * density + 0.5f);
-                iconView.setLayoutParams(new LinearLayout.LayoutParams(iconSize, iconSize));
-
-                TextView labelView = new TextView(dialogContext);
-                LinearLayout.LayoutParams labelLp = new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                labelLp.topMargin = (int) (4 * density + 0.5f);
-                labelView.setLayoutParams(labelLp);
-                labelView.setTextSize(12);
-                labelView.setGravity(Gravity.CENTER_HORIZONTAL);
-                labelView.setMaxLines(2);
-                labelView.setEllipsize(TextUtils.TruncateAt.END);
-                labelView.setTextColor(onSurfaceColor);
-                AppFont.applyTo(labelView);
-
-                item.addView(iconView);
-                item.addView(labelView);
-
-                TileHolder holder = new TileHolder(item, iconView, labelView);
-                item.setOnClickListener(v -> {
-                    int pos = holder.getBindingAdapterPosition();
-                    if (pos < 0 || pos >= actionIds.size()) return;
-                    if (dialogRef[0] != null) dialogRef[0].dismiss();
-                    try {
-                        runBuiltinTool(actionIds.get(pos), file, fileName, zipFile, zipEntryPath, originalFile);
-                    } catch (Exception e) {
-                        new ErrorUtil(context).showError(e);
-                    }
-                });
-                item.setOnLongClickListener(v -> {
-                    int pos = holder.getBindingAdapterPosition();
-                    if (pos < 0 || pos >= actionIds.size()) return true;
-                    String key = builtinDefaultKey(fileName);
-                    SharedPreferences longPrefs = PreferenceManager.getDefaultSharedPreferences(context);
-                    String current = longPrefs.getString(key, null);
-                    String id = actionIds.get(pos);
-                    boolean isDef = id.equals(current);
-                    PopupMenus.show(v,
-                            menu -> menu.add(context.getString(
-                                    isDef ? R.string.clear_default : R.string.set_as_default)),
-                            menuItem -> {
-                                if (isDef) longPrefs.edit().remove(key).apply();
-                                else longPrefs.edit().putString(key, id).apply();
-                                notifyDataSetChanged();
-                                return true;
-                            });
-                    return true;
-                });
-                return holder;
-            }
-
-            @Override
-            public void onBindViewHolder(@NonNull TileHolder holder, int position) {
-                holder.icon.setImageResource(actionIcons.get(position));
-                if (holder.icon.getDrawable() != null) {
-                    holder.icon.getDrawable().mutate();
-                    ColorUtil.changeImageColor(holder.icon.getDrawable(), onSurfaceColor);
-                }
-                String defId = PreferenceManager.getDefaultSharedPreferences(context)
-                        .getString(builtinDefaultKey(fileName), null);
-                String label = actionNames.get(position);
-                if (defId != null && defId.equals(actionIds.get(position))) label += " ✓";
-                holder.label.setText(label);
-                holder.itemView.setContentDescription(actionNames.get(position));
-            }
-
-            @Override
-            public int getItemCount() {
-                return actionIds.size();
-            }
-        };
-
-        Runnable populateOptions = () -> {
-            visibleOptions.clear();
-            visibleOptions.addAll(OpenWithOrder.visibleOptions(context));
-            actionIds.clear();
-            actionNames.clear();
-            actionIcons.clear();
-            for (OpenWithOrder.Option opt : visibleOptions) {
-                if (OpenWithOrder.BUILTIN_DEX_COMPARE.equals(opt.id) && !isCompareDiffName(fileName)) continue;
-                actionIds.add(opt.id);
-                actionNames.add(context.getString(opt.labelRes));
-                actionIcons.add(opt.iconRes);
-            }
-            gridAdapter.notifyDataSetChanged();
-        };
-        populateOptions.run();
-        gridView.setAdapter(gridAdapter);
-
-        LinearLayout header = new LinearLayout(dialogContext);
-        header.setOrientation(LinearLayout.HORIZONTAL);
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding((int) (24 * density), (int) (16 * density), (int) (12 * density), (int) (8 * density));
-
-        TextView titleView = new TextView(dialogContext);
-        LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        titleView.setLayoutParams(titleLp);
-        titleView.setText(context.rss.getString(R.string.open_with) + ": " + fileName);
-        titleView.setTextSize(16);
-        titleView.setTypeface(titleView.getTypeface(), Typeface.BOLD);
-        AppFont.applyTo(titleView);
-        titleView.setSingleLine(true);
-        titleView.setEllipsize(TextUtils.TruncateAt.MIDDLE);
-        titleView.setTextColor(onSurfaceColor);
-        header.addView(titleView);
-
-        android.widget.ImageButton editButton = new android.widget.ImageButton(dialogContext);
-        int btnSize = (int) (48 * density + 0.5f);
-        int btnPad = (int) (12 * density + 0.5f);
-        editButton.setLayoutParams(new LinearLayout.LayoutParams(btnSize, btnSize));
-        editButton.setPadding(btnPad, btnPad, btnPad, btnPad);
-        TypedValue bgTv = new TypedValue();
-        dialogContext.getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, bgTv, true);
-        editButton.setBackgroundResource(bgTv.resourceId);
-        editButton.setImageResource(R.drawable.edit_24px);
-        editButton.setContentDescription(context.getString(R.string.edit));
-        ColorUtil.changeImageColor(editButton.getDrawable(), onSurfaceColor);
-        editButton.setOnClickListener(v -> OpenWithOrder.showCustomizer(context, populateOptions));
-        header.addView(editButton);
-
-        LinearLayout content = new LinearLayout(dialogContext);
-        content.setOrientation(LinearLayout.VERTICAL);
-
-        int mimeHPad = (int) (24 * density + 0.5f);
-        LinearLayout mimeHeader = new LinearLayout(dialogContext);
-        mimeHeader.setOrientation(LinearLayout.VERTICAL);
-        mimeHeader.setPadding(mimeHPad, 0, mimeHPad, (int) (4 * density + 0.5f));
-
-        TextView reportedView = new TextView(dialogContext);
-        reportedView.setTextSize(12);
-        AppFont.applyTo(reportedView);
-        TextView actualView = new TextView(dialogContext);
-        actualView.setTextSize(12);
-        AppFont.applyTo(actualView);
-        mimeHeader.addView(reportedView);
-        mimeHeader.addView(actualView);
-        String initialReported = null;
-        try {
-            initialReported = MimeUtil.getReportedMimeType(context, file);
-            reportedView.setText(context.getString(R.string.reported_mime) + ": " + initialReported);
-        } catch (Exception ignored) {
-        }
-        SharedPreferences openWithPrefs = PreferenceManager.getDefaultSharedPreferences(context);
-        boolean initialUseActual = openWithPrefs.contains(PREF_OPEN_WITH_USE_ACTUAL_MIME)
-                ? openWithPrefs.getBoolean(PREF_OPEN_WITH_USE_ACTUAL_MIME, false)
-                : MimeUtil.shouldAutoDetectMime(initialReported, fileName);
-        com.google.android.material.materialswitch.MaterialSwitch useActualSwitch =
-                MpFields.switchControl(dialogContext,
-                        dialogContext.getString(R.string.use_actual_mime), initialUseActual,
-                        isChecked -> openWithPrefs.edit()
-                                .putBoolean(PREF_OPEN_WITH_USE_ACTUAL_MIME, isChecked).apply());
-        mimeHeader.addView(useActualSwitch);
-        content.addView(mimeHeader);
-        content.addView(gridView);
-        AppExecutors.io().execute(() -> {
-            String real = MimeUtil.getRealMimeType(file);
-            context.handler.post(() -> {
-                try {
-                    actualView.setText(context.getString(R.string.real_mime) + ": " + (real != null ? real : "—"));
-                } catch (Exception ignored) {
-                }
-            });
         });
-
-        AlertDialog dialog = DialogUtil.showHorizontal(builder
-                .setCustomTitle(header)
-                .setView(content)
-                .setNeutralButton(context.rss.getString(R.string.more), (d, w) -> withReadableCopy(file,
-                        readable -> showAppsForMime(readable, fileName, useActualSwitch.isChecked()))));
-        dialogRef[0] = dialog;
     }
 
     private static final String PREF_OPEN_WITH_USE_ACTUAL_MIME = "openwith_use_actual_mime";
@@ -1126,15 +950,8 @@ public class FileOpener {
     }
 
     public void openWithDefaultOrDialog(File file, String fileName) {
-        openWithSavedDefaults(file, fileName, null, null, () -> {
-            withReadableCopy(file, readable -> {
-                if (fileProviderUri(readable) == null) {
-                    showOpenWithDialog(readable, fileName);
-                    return;
-                }
-                showOpenWithDialog(readable, fileName, null, null, file);
-            });
-        });
+        openWithSavedDefaults(file, fileName, null, null, () ->
+                showOpenWithDialog(file, fileName, null, null, file));
     }
 
     /**
@@ -2258,7 +2075,7 @@ public class FileOpener {
             || fileName.endsWith(".yaml") || fileName.endsWith(".yml") || fileName.endsWith(".toml")
             || fileName.endsWith(".rc")) {
             openTextEditorRootAware(file);
-        } else if (FileUtils.isElf(fileName) || FileUtils.isElfFile(file)) {
+        } else if (FileUtils.isElf(fileName)) {
             withReadableCopy(file, readable -> openElfFileDefault(readable, fileName, file));
         } else if (isClassFileName(fileName)) {
             openClassViewer(file, fileName);
@@ -3234,7 +3051,7 @@ public class FileOpener {
             return;
         }
         if (!PrivilegeManager.Files.fileOpsOn(context)) {
-            feedback(R.string.cannot_open_permission_denied);
+            Toast.makeText(context, R.string.failed_to_open, Toast.LENGTH_SHORT).show();
             return;
         }
         // Copying through the privileged backend can take a while for large

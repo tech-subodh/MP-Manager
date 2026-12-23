@@ -926,6 +926,10 @@ public class TextEditorActivity extends BaseActivity implements UnifiedEditorFra
             tab.pendingSearchRegex = intent.getBooleanExtra("searchRegex", false);
             tab.pendingSearchMatchCase = intent.getBooleanExtra("searchMatchCase", false);
         }
+        if (intent.getBooleanExtra("readOnly", false)) {
+            tab.readOnly = true;
+            tab.preserveReadOnlyOnRestore = true;
+        }
         String rootOriginal = intent.getStringExtra("rootOriginalPath");
         if (rootOriginal != null && !rootOriginal.isEmpty() && file != null
                 && !rootOriginal.equals(file.getAbsolutePath())) {

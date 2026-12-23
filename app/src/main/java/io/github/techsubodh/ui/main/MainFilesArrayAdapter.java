@@ -279,43 +279,8 @@ public class MainFilesArrayAdapter extends RecyclerView.Adapter<MainFilesArrayAd
         if (target == null || target.equals(current)) {
             return false;
         }
-        if (!virtualOriginResolved && !(current instanceof SafFile)) {
-            PrivilegeManager.Backend backend = PrivilegeManager.Files.fileBackend(context);
-            boolean rootBrowse = backend == PrivilegeManager.Backend.ROOT;
-            String targetPath = target.getAbsolutePath();
-            // Android/data, Android/obb and Android/media are traverse-only
-            // under scoped storage: File.canRead() is always false for them,
-            // yet the folder loader lists them fine (Shizuku/top-level path).
-            // Treating them as unreadable here silently killed Back navigation
-            // out of <pkg>/cache and friends. The loader's own eligibility
-            // check (isTopLevel) is the source of truth instead of canRead.
-            boolean loaderListable = backend != PrivilegeManager.Backend.NONE
-                    && PrivilegeManager.Shizuku.isTopLevel(targetPath);
-            String targetPathForGuard = targetPath;
-            boolean shizukuAllowed = backend == PrivilegeManager.Backend.SHIZUKU
-                    && PathGuards.isShizukuUpTarget(targetPathForGuard,
-                            PrivilegeManager.Shizuku.isAllowed(targetPathForGuard));
-            // canRead() is a FUSE stat on privileged backends and its result
-            // is ignored by canStepUpTo exactly when rootBrowse, loaderListable,
-            // or (shizukuAllowed && target != "/storage") — skip the call there
-            // ("/storage" is the one target where the guard does consult it).
-            boolean targetCanRead;
-            if (rootBrowse || loaderListable
-                    || (shizukuAllowed && !"/storage".equals(PathGuards.normalizePath(targetPathForGuard)))) {
-                targetCanRead = true;
-            } else {
-                boolean canRead = false;
-                try {
-                    canRead = target.canRead();
-                } catch (Exception ignored) {}
-                targetCanRead = canRead;
-            }
-            String currentPath = current != null ? current.getAbsolutePath() : null;
-            if (!PathGuards.canStepUpTo(currentPath, targetPathForGuard,
-                    rootBrowse, targetCanRead || loaderListable, shizukuAllowed)) {
-                return false;
-            }
-        }
+        // Allow unrestricted non-root navigation up to "/" while keeping logical
+        // symlink paths (e.g. /bin -> /, /etc -> /, /storage/emulated/0 -> /storage/emulated -> /storage -> /).
         Haptics.perform(context.getWindow().getDecorView(), Haptics.Event.NAVIGATION);
         final String exitedName = current != null ? current.getName() : null;
         context.loadFolderInPaneAsync(target, pane1, true, () -> {
@@ -443,14 +408,15 @@ public class MainFilesArrayAdapter extends RecyclerView.Adapter<MainFilesArrayAd
      */
     private void handleRowClick(final File f, final String fileName) {
         if (f == null) return;
-        if (isDirCached(f)) {
+        Boolean cachedSymlinkDir = iconLoader != null ? iconLoader.isSymlinkDirCached(f.getAbsolutePath()) : null;
+        if (Boolean.TRUE.equals(cachedSymlinkDir) || isDirCached(f)) {
             Haptics.perform(context.getWindow().getDecorView(), Haptics.Event.NAVIGATION);
             context.clearGreen(pane1);
             context.setSelectedPane(pane1 ? 1 : 2);
             context.loadFolderInPaneAsync(f, pane1);
             return;
         }
-        if (f.isFile()) {
+        if (Boolean.FALSE.equals(cachedSymlinkDir) || f.isFile()) {
             context.clearGreen(pane1);
             context.setSelectedPane(pane1 ? 1 : 2);
             if (!isSearchResultsMode) {
@@ -660,7 +626,7 @@ public class MainFilesArrayAdapter extends RecyclerView.Adapter<MainFilesArrayAd
     public Object getItem(int position) { return values[position]; }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
-        final TextView fileNameView, fileDateView;
+        final TextView fileNameView, fileDateView, symlinkArrowView;
         final ImageView fileIconView, appBadgeView, pinView;
         final int defaultNameColor;
         // Avoid invalidating the background on every bind.
@@ -682,6 +648,7 @@ public class MainFilesArrayAdapter extends RecyclerView.Adapter<MainFilesArrayAd
             appBadgeView = v.findViewById(R.id.appBadge);
             pinView = v.findViewById(R.id.rowFolderPin);
             fileDateView = v.findViewById(R.id.fileDate);
+            symlinkArrowView = v.findViewById(R.id.symlinkArrow);
             int color;
             try {
                 color = fileNameView.getCurrentTextColor();
@@ -822,6 +789,10 @@ public class MainFilesArrayAdapter extends RecyclerView.Adapter<MainFilesArrayAd
         holder.fileDateView.setText("");
         holder.fileIconView.setImageDrawable(null);
         holder.fileIconView.setTag(null);
+        if (holder.symlinkArrowView != null) {
+            holder.symlinkArrowView.setVisibility(View.GONE);
+            holder.symlinkArrowView.setTag(null);
+        }
         if (holder.appBadgeView != null) {
             holder.appBadgeView.setImageDrawable(null);
             holder.appBadgeView.setVisibility(View.GONE);
@@ -844,7 +815,7 @@ public class MainFilesArrayAdapter extends RecyclerView.Adapter<MainFilesArrayAd
                 iconLoader.setupUpView(holder.fileIconView, holder.fileDateView);
                 if (holder.appBadgeView != null) holder.appBadgeView.setVisibility(View.GONE);
             } else {
-                iconLoader.setupFileView(file, holder.fileIconView, holder.fileDateView);
+                iconLoader.setupFileView(file, holder.fileIconView, holder.fileDateView, holder.symlinkArrowView);
                 if (isSearchResultsMode) {
                     holder.fileDateView.setVisibility(View.VISIBLE);
                     // getParent() of a SafFile is the percent-encoded synthetic path;
@@ -856,10 +827,7 @@ public class MainFilesArrayAdapter extends RecyclerView.Adapter<MainFilesArrayAd
                         holder.appBadgeView.setVisibility(View.VISIBLE);
                     }
                 } else if (holder.appBadgeView != null) {
-                    if (isSymlink(file)) {
-                        holder.appBadgeView.setImageResource(R.drawable.ic_link_24);
-                        holder.appBadgeView.setVisibility(View.VISIBLE);
-                    } else if (file.getParent() != null) {
+                    if (file.getParent() != null) {
                         iconLoader.requestRowBadge(file, holder.appBadgeView, file.getParent());
                     } else {
                         holder.appBadgeView.setVisibility(View.GONE);

@@ -86,4 +86,59 @@ public final class FilePermissions {
         sb.append(" (").append(Integer.toOctalString(bits & 07777)).append(')');
         return sb.toString();
     }
+
+    /**
+     * Exact 10-character POSIX permission string (e.g. {@code lrwxr-xr-x},
+     * {@code -rwxr-xr-x}, {@code -rw-------}, {@code drwxr-xr-x}) with no
+     * trailing octal suffix. Pure helper so it stays JVM unit-testable.
+     */
+    public static String formatPosix10(int mode, boolean isSymlink) {
+        char type;
+        if (isSymlink) {
+            type = 'l';
+        } else {
+            switch (mode & 0170000) {
+                case 0120000: type = 'l'; break;
+                case 0040000: type = 'd'; break;
+                case 0060000: type = 'b'; break;
+                case 0020000: type = 'c'; break;
+                case 0010000: type = 'p'; break;
+                case 0140000: type = 's'; break;
+                default: type = '-'; break;
+            }
+        }
+        int bits = mode & 07777;
+        StringBuilder sb = new StringBuilder(10);
+        sb.append(type);
+        for (int t = 0; t < 3; t++) {
+            sb.append((bits & (EXEC_BIT[t] << 2)) != 0 ? 'r' : '-');
+            sb.append((bits & (EXEC_BIT[t] << 1)) != 0 ? 'w' : '-');
+            boolean exec = (bits & EXEC_BIT[t]) != 0;
+            boolean special = (bits & SPECIAL_BIT[t]) != 0;
+            if (special) {
+                sb.append(exec ? (t == 2 ? 't' : 's') : (t == 2 ? 'T' : 'S'));
+            } else {
+                sb.append(exec ? 'x' : '-');
+            }
+        }
+        return sb.toString();
+    }
+
+    /**
+     * Compact MT-style file size: whole bytes under 1 KB ({@code 33B},
+     * {@code 141B}, {@code 808B}) and 2-decimal {@code K}/{@code M}/{@code G}/{@code T}
+     * units above (e.g. {@code 50.57K}, {@code 580.88K}, {@code 24.13M}).
+     */
+    public static String formatCompactSize(long bytes) {
+        if (bytes <= 0) return "0B";
+        if (bytes < 1024L) return bytes + "B";
+        double kb = 1024.0;
+        double mb = kb * 1024.0;
+        double gb = mb * 1024.0;
+        double tb = gb * 1024.0;
+        if (bytes >= tb) return String.format(java.util.Locale.US, "%.2fT", bytes / tb);
+        if (bytes >= gb) return String.format(java.util.Locale.US, "%.2fG", bytes / gb);
+        if (bytes >= mb) return String.format(java.util.Locale.US, "%.2fM", bytes / mb);
+        return String.format(java.util.Locale.US, "%.2fK", bytes / kb);
+    }
 }

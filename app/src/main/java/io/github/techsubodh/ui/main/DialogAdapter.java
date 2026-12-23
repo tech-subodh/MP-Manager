@@ -84,8 +84,7 @@ public class DialogAdapter extends RecyclerView.Adapter<DialogAdapter.ViewHolder
         boolean marked = longPressIds.contains(item.id()) && !disabledIds.contains(item.id());
         if (marked) {
             SpannableStringBuilder label = new SpannableStringBuilder(item.label()).append(" •");
-            int dotColor = MaterialColors.getColor(holder.label, android.R.attr.colorPrimary);
-            label.setSpan(new ForegroundColorSpan(dotColor), label.length() - 1, label.length(),
+            label.setSpan(new ForegroundColorSpan(0xFF2196F3), label.length() - 1, label.length(),
                     Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             holder.label.setText(label);
         } else {

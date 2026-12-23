@@ -141,7 +141,90 @@ public class FileOperationsHelper {
     }
 
     public void handleZipEntryClick(ZipEntryInfo zipEntry) {
+        if (zipEntry != null && !zipEntry.isDirectory() && zipEntry.getZipFile() != null) {
+            String zName = zipEntry.getZipFile().getName();
+            String zLower = zName == null ? "" : zName.toLowerCase(Locale.ROOT);
+            if (zLower.endsWith(".gz") && !zLower.endsWith(".tar.gz") && !zLower.endsWith(".tgz")) {
+                openGzipEntryReadOnly(zipEntry);
+                return;
+            }
+        }
         dex.handleZipEntryClick(zipEntry);
+    }
+
+    private void openGzipEntryReadOnly(ZipEntryInfo zipEntry) {
+        final File gzFile = zipEntry.getZipFile();
+        final String innerName = zipEntry.getName();
+        final String safeName = (innerName == null || innerName.isEmpty() || ".".equals(innerName) || "..".equals(innerName))
+                ? "decompressed.txt"
+                : innerName.replace('/', '_').replace('\\', '_');
+
+        final ProgressManager pm = new ProgressManager(context, true)
+                .setOperation(context.getString(R.string.loading))
+                .setText(safeName)
+                .setCancellable(true);
+        pm.show();
+
+        AppExecutors.io().execute(() -> {
+            // If a .gz actually wraps a tar payload, fall back to the archive entry handler.
+            try {
+                if (ArchiveBrowseUtil.isTarPayload(gzFile, ArchiveBrowseUtil.ArchiveType.GZIP)) {
+                    AppExecutors.runOnUiIfAlive(context, () -> {
+                        try { pm.dismiss(); } catch (Exception ignored) {}
+                        dex.handleZipEntryClick(zipEntry);
+                    });
+                    return;
+                }
+            } catch (Throwable ignored) {
+            }
+
+            File cacheDir = new File(context.getCacheDir(), "gz_preview");
+            if (!cacheDir.exists()) {
+                //noinspection ResultOfMethodCallIgnored
+                cacheDir.mkdirs();
+            }
+            File outFile = new File(cacheDir, safeName);
+            byte[] buf = new byte[8192];
+            try (java.io.InputStream raw = new java.io.FileInputStream(gzFile);
+                 java.util.zip.GZIPInputStream gis = new java.util.zip.GZIPInputStream(raw, 8192);
+                 java.io.OutputStream out = new java.io.FileOutputStream(outFile)) {
+                int n;
+                while ((n = gis.read(buf)) != -1) {
+                    if (pm.isCancelling()) {
+                        //noinspection ResultOfMethodCallIgnored
+                        outFile.delete();
+                        AppExecutors.runOnUiIfAlive(context, () -> {
+                            try { pm.dismiss(); } catch (Exception ignored) {}
+                        });
+                        return;
+                    }
+                    out.write(buf, 0, n);
+                }
+                out.flush();
+            } catch (java.io.IOException | SecurityException | OutOfMemoryError e) {
+                //noinspection ResultOfMethodCallIgnored
+                outFile.delete();
+                AppExecutors.runOnUiIfAlive(context, () -> {
+                    try { pm.dismiss(); } catch (Exception ignored) {}
+                    android.widget.Toast.makeText(context, R.string.failed_to_open,
+                            android.widget.Toast.LENGTH_SHORT).show();
+                });
+                return;
+            }
+            AppExecutors.runOnUiIfAlive(context, () -> {
+                try { pm.dismiss(); } catch (Exception ignored) {}
+                try {
+                    android.content.Intent intent = new android.content.Intent(
+                            context, io.github.techsubodh.ui.editor.TextEditorActivity.class);
+                    intent.putExtra("path", outFile.getAbsolutePath());
+                    intent.putExtra("readOnly", true);
+                    context.startActivity(intent);
+                } catch (Throwable ignored) {
+                    android.widget.Toast.makeText(context, R.string.failed_to_open,
+                            android.widget.Toast.LENGTH_SHORT).show();
+                }
+            });
+        });
     }
 
     private void showActiveProgress(String text) {
