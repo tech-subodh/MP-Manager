@@ -763,6 +763,17 @@
                  android:configChanges="orientation|screenSize|keyboardHidden"
                  android:theme="@style/Theme.Material3.DayNight.NoActionBar" />
              <activity
+                 android:name="io.github.techsubodh.ui.viewer.VectorImageViewerActivity"
+                 android:exported="false"
+                 android:configChanges="orientation|screenSize|keyboardHidden"
+                 android:theme="@style/Theme.Material3.DayNight.NoActionBar" />
+             <activity
+                 android:name="io.github.techsubodh.feature.files.AxmlStringPoolActivity"
+                 android:exported="false"
+                 android:configChanges="orientation|screenSize|keyboardHidden"
+                 android:windowSoftInputMode="adjustResize"
+                 android:theme="@style/Theme.Material3.DayNight.NoActionBar" />
+             <activity
                  android:name="io.github.techsubodh.ui.viewer.ImageEditActivity"
                  android:exported="false"
                  android:label="@string/image_editor"

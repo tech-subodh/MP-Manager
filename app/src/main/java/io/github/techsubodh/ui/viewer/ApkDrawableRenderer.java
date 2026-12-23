@@ -315,7 +315,7 @@ public final class ApkDrawableRenderer {
     }
 
     /** Binary AXML (compiled resource file) -&gt; editable XML text. */
-    static String decodeXml(byte[] data) throws Exception {
+    public static String decodeXml(byte[] data) throws Exception {
         if (data == null || data.length == 0) return "";
         if (data.length >= 2 && (data[0] & 0xFF) == 0x03 && (data[1] & 0xFF) == 0x00) {
             String primaryXml = null;

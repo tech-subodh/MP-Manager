@@ -2406,10 +2406,25 @@ public class FileIconLoader {
 
             options.inSampleSize = scale;
             options.inJustDecodeBounds = false;
-            return BitmapFactory.decodeFile(filePath, options);
+            Bitmap decoded = BitmapFactory.decodeFile(filePath, options);
+            return applyAlphaDepthIfNeeded(filePath, decoded);
         } catch (Throwable t) {
             return null;
         }
+    }
+
+    private static Bitmap applyAlphaDepthIfNeeded(String path, Bitmap decoded) {
+        if (decoded == null || decoded.isRecycled() || !decoded.hasAlpha()) {
+            return decoded;
+        }
+        String lower = path == null ? "" : path.toLowerCase(java.util.Locale.ROOT);
+        if (!lower.endsWith(".png") && !lower.endsWith(".webp") && !lower.endsWith(".gif")) {
+            return decoded;
+        }
+        float density = android.content.res.Resources.getSystem().getDisplayMetrics().density;
+        if (density <= 0f) density = 1f;
+        return io.github.techsubodh.ui.viewer.GraphicXmlThumbRenderer
+                .scalePadAndApplyDepth(decoded, THUMB_RENDER_PX, cachedIconDark, density);
     }
 
     private static Bitmap decodeBitmapViaRootStream(String path) {
@@ -2447,7 +2462,20 @@ public class FileIconLoader {
 
     private static Bitmap decodeBitmapFromBytes(String path, byte[] data) {
         if (SvgRenderer.isSvgName(path)) {
-            return SvgRenderer.decodeBytes(data, 160);
+            float density = android.content.res.Resources.getSystem().getDisplayMetrics().density;
+            if (density <= 0f) density = 1f;
+            int padPx = io.github.techsubodh.ui.viewer.GraphicXmlThumbRenderer
+                    .computePaddingPx(THUMB_RENDER_PX, density);
+            int innerPx = Math.max(8, THUMB_RENDER_PX - padPx * 2);
+            Bitmap svg = SvgRenderer.decodeBytes(data, innerPx);
+            if (svg == null) return null;
+            Bitmap padded = io.github.techsubodh.ui.viewer.GraphicXmlThumbRenderer
+                    .centerInPaddedBitmap(svg, THUMB_RENDER_PX);
+            if (padded != svg) svg.recycle();
+            Bitmap contrasted = io.github.techsubodh.ui.viewer.GraphicXmlThumbRenderer
+                    .applyContrastHaloIfNeeded(padded, cachedIconDark, density);
+            if (contrasted != padded) padded.recycle();
+            return contrasted;
         }
         BitmapFactory.Options options = new BitmapFactory.Options();
         options.inJustDecodeBounds = true;
@@ -2466,7 +2494,8 @@ public class FileIconLoader {
 
         options.inSampleSize = scale;
         options.inJustDecodeBounds = false;
-        return BitmapFactory.decodeByteArray(data, 0, data.length, options);
+        Bitmap decoded = BitmapFactory.decodeByteArray(data, 0, data.length, options);
+        return applyAlphaDepthIfNeeded(path, decoded);
     }
 
     /** Videos larger than this stay on the default icon; staging a 2GB file for a thumbnail costs more than it returns. */

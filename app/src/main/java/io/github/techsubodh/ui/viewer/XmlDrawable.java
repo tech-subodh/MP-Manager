@@ -502,7 +502,7 @@ final class XmlDrawable extends Drawable {
     private static volatile int fallbackVectorColor = 0xFF000000;
 
     /** Sets the fallback color used when a standalone vector path references an unresolved @color or ?attr. */
-    static void setFallbackVectorColor(int color) {
+    public static void setFallbackVectorColor(int color) {
         fallbackVectorColor = color;
     }
 
@@ -593,18 +593,21 @@ final class XmlDrawable extends Drawable {
         if (data == null) return;
         Path path = VectorPath.parse(data);
         if (path.isEmpty()) return;
-        if ("evenOdd".equals(res.text(node.attr("fillType", "nonZero")))) {
+        String fillTypeVal = res.text(node.attr("fillType", "nonZero"));
+        if ("evenOdd".equals(fillTypeVal) || "1".equals(fillTypeVal)) {
             path.setFillType(Path.FillType.EVEN_ODD);
         } else {
             path.setFillType(Path.FillType.WINDING);
         }
-        float global = vectorAlpha * (alpha / 255f);
+        float global = Math.max(0f, Math.min(1f, vectorAlpha * (alpha / 255f)));
 
         String fillAttr = node.attr("fillColor");
         Integer fillObj = res.colorOrNull(fillAttr);
         boolean fillUnresolved = fillObj == null && isUnresolvedRef(fillAttr);
         int fill = fillObj != null ? fillObj : Color.TRANSPARENT;
         float fillAlpha = res.number(node.attr("fillAlpha"), 1f);
+        if (Float.isNaN(fillAlpha)) fillAlpha = 1f;
+        fillAlpha = Math.max(0f, Math.min(1f, fillAlpha));
         if (tint != 0 && (fill != Color.TRANSPARENT || fillUnresolved)) {
             fill = tint;
         } else if (fillUnresolved && node.first("gradient") == null) {
@@ -617,6 +620,8 @@ final class XmlDrawable extends Drawable {
         int stroke = strokeObj != null ? strokeObj : Color.TRANSPARENT;
         float strokeWidth = res.number(node.attr("strokeWidth"), 0f);
         float strokeAlpha = res.number(node.attr("strokeAlpha"), 1f);
+        if (Float.isNaN(strokeAlpha)) strokeAlpha = 1f;
+        strokeAlpha = Math.max(0f, Math.min(1f, strokeAlpha));
         if (strokeUnresolved && strokeWidth > 0) {
             stroke = tint != 0 ? tint : fallbackVectorColor;
         }
@@ -625,7 +630,8 @@ final class XmlDrawable extends Drawable {
             Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
             p.setStyle(Paint.Style.FILL);
             p.setColor(fill);
-            p.setAlpha((int) (Color.alpha(fill) * fillAlpha * global));
+            int computedAlpha = Math.round(Color.alpha(fill) * fillAlpha * global);
+            p.setAlpha(Math.max(0, Math.min(255, computedAlpha)));
             applyShader(p, node.first("gradient"));
             if (colorFilter != null) p.setColorFilter(colorFilter);
             canvas.drawPath(path, p);
@@ -640,7 +646,8 @@ final class XmlDrawable extends Drawable {
             p.setStrokeMiter(res.number(node.attr("strokeMiterLimit"), 4f));
             if (tint != 0) stroke = tint;
             p.setColor(stroke);
-            p.setAlpha((int) (Color.alpha(stroke) * strokeAlpha * global));
+            int computedAlpha = Math.round(Color.alpha(stroke) * strokeAlpha * global);
+            p.setAlpha(Math.max(0, Math.min(255, computedAlpha)));
             applyShader(p, node.first("gradient"));
             if (colorFilter != null) p.setColorFilter(colorFilter);
             canvas.drawPath(path, p);
@@ -677,20 +684,20 @@ final class XmlDrawable extends Drawable {
     }
 
     private static Shader.TileMode tileFor(String s) {
-        if ("repeat".equals(s)) return Shader.TileMode.REPEAT;
-        if ("mirror".equals(s)) return Shader.TileMode.MIRROR;
+        if ("repeat".equals(s) || "1".equals(s)) return Shader.TileMode.REPEAT;
+        if ("mirror".equals(s) || "2".equals(s)) return Shader.TileMode.MIRROR;
         return Shader.TileMode.CLAMP;
     }
 
     private static Paint.Cap capFor(String s) {
-        if ("round".equals(s)) return Paint.Cap.ROUND;
-        if ("square".equals(s)) return Paint.Cap.SQUARE;
+        if ("round".equals(s) || "1".equals(s)) return Paint.Cap.ROUND;
+        if ("square".equals(s) || "2".equals(s)) return Paint.Cap.SQUARE;
         return Paint.Cap.BUTT;
     }
 
     private static Paint.Join joinFor(String s) {
-        if ("round".equals(s)) return Paint.Join.ROUND;
-        if ("bevel".equals(s)) return Paint.Join.BEVEL;
+        if ("round".equals(s) || "1".equals(s)) return Paint.Join.ROUND;
+        if ("bevel".equals(s) || "2".equals(s)) return Paint.Join.BEVEL;
         return Paint.Join.MITER;
     }
 }

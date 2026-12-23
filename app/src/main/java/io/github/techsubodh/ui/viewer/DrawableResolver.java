@@ -76,7 +76,22 @@ final class DrawableResolver {
         if (s.equals("@null") || s.equals("@empty") || s.equals("null")) return Color.TRANSPARENT;
         if (!s.startsWith("#")) return null;
         try {
-            return Color.parseColor(s);
+            int len = s.length();
+            if (len == 4) {
+                // #RGB -> #FFRRGGBB (opaque)
+                char r = s.charAt(1), g = s.charAt(2), b = s.charAt(3);
+                return Color.parseColor(new String(new char[]{'#', 'F', 'F', r, r, g, g, b, b}));
+            }
+            if (len == 5) {
+                // #ARGB -> #AARRGGBB (preserve exact alpha)
+                char a = s.charAt(1), r = s.charAt(2), g = s.charAt(3), b = s.charAt(4);
+                return Color.parseColor(new String(new char[]{'#', a, a, r, r, g, g, b, b}));
+            }
+            int parsed = Color.parseColor(s);
+            if (len == 7) {
+                return 0xFF000000 | parsed;
+            }
+            return parsed;
         } catch (IllegalArgumentException e) {
             return null;
         }

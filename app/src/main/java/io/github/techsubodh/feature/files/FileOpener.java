@@ -1823,43 +1823,24 @@ public class FileOpener {
                 binary = FileUtils.isAxml(is);
             } catch (Exception ignored) {
             }
-            boolean graphicXml = !binary
-                    && io.github.techsubodh.ui.viewer.GraphicXmlThumbRenderer.isGraphicXmlFile(readable);
-            String[] items = binary
-                    ? new String[]{context.getString(R.string.open_as_text), context.getString(R.string.decode_open)}
-                    : graphicXml
-                    ? new String[]{
-                        context.getString(R.string.drawable_preview),
-                        context.getString(R.string.open_as_text),
-                        context.getString(R.string.format_xml)
-                    }
-                    : new String[]{context.getString(R.string.open_as_text), context.getString(R.string.format_xml)};
-            final boolean isBinary = binary;
-            final boolean isGraphicXml = graphicXml;
+            if (binary) {
+                VectorMediaWorkflows.showBinaryAxmlMenu(
+                        context, pane1, readable, file, rootAwareEditorIntent(readable, file));
+                return;
+            }
+            boolean graphicXml = io.github.techsubodh.ui.viewer.GraphicXmlThumbRenderer.isGraphicXmlFile(readable);
+            if (graphicXml) {
+                VectorMediaWorkflows.showPlainVectorXmlMenu(
+                        context, pane1, readable, file, rootAwareEditorIntent(readable, file));
+                return;
+            }
+            String[] items = new String[]{context.getString(R.string.open_as_text), context.getString(R.string.format_xml)};
             dialogUtil.styleAlertDialog(dialogUtil.getDialogBuilder()
                     .setTitle(context.getString(R.string.xml_functions) + ": " + fileName)
                     .setSingleChoiceItems(items, -1, (dialog, which) -> {
                         dialog.dismiss();
-                        if (isGraphicXml) {
-                            if (which == 0) {
-                                DrawablePreviewDialog.showFile(context, readable);
-                            } else if (which == 1) {
-                                context.startActivity(rootAwareEditorIntent(readable, file)
-                                        .putExtra("path", readable.getPath()));
-                            } else {
-                                formatXmlFile(readable, file, fileName);
-                            }
-                            return;
-                        }
                         if (which == 0) {
                             context.startActivity(rootAwareEditorIntent(readable, file)
-                                    .putExtra("path", readable.getPath()));
-                        } else if (isBinary) {
-                            // Decoded by the editor from the staged copy (see the
-                            // note in handleFileClick): pre-decoded text can blow
-                            // the binder transaction limit on large binary XML.
-                            context.startActivity(rootAwareEditorIntent(readable, file)
-                                    .putExtra("axml", true)
                                     .putExtra("path", readable.getPath()));
                         } else {
                             formatXmlFile(readable, file, fileName);
@@ -2105,17 +2086,32 @@ public class FileOpener {
             || FileUtils.isAxml(file) || FileUtils.isAbx(file)) {
             withReadableCopy(file, readable -> {
                 try {
-                    // Binary XML (ABX/AXML) is decoded by TextEditorActivity from
-                    // the staged copy; decoding here and shipping the text through
-                    // the intent can exceed the binder transaction limit on big
-                    // system XMLs (/data/system/packages.xml) and crash with
-                    // "Failure from system" (TransactionTooLargeException).
-                    context.startActivity(rootAwareEditorIntent(readable, file)
-                            .putExtra("path", readable.getPath()));
+                    boolean isBinaryAxml = false;
+                    try (InputStream is = FileUtils.getInputStream(readable)) {
+                        isBinaryAxml = FileUtils.isAxml(is);
+                    } catch (Exception ignored) {
+                    }
+                    if (isBinaryAxml) {
+                        VectorMediaWorkflows.showBinaryAxmlMenu(
+                                context, pane1, readable, file, rootAwareEditorIntent(readable, file));
+                    } else if (!FileUtils.isAbx(readable) && VectorMediaWorkflows.isGraphicRoot(readable)) {
+                        VectorMediaWorkflows.showPlainVectorXmlMenu(
+                                context, pane1, readable, file, rootAwareEditorIntent(readable, file));
+                    } else {
+                        // Binary XML (ABX) or non-graphic plain XML opens straight in the editor.
+                        context.startActivity(rootAwareEditorIntent(readable, file)
+                                .putExtra("path", readable.getPath()));
+                    }
                     notifyFileOpened(readable);
                 } catch (Exception e) {
                     new ErrorUtil(context).showError(e);
                 }
+            });
+        } else if (io.github.techsubodh.ui.viewer.SvgRenderer.isSvgName(fileName)) {
+            withReadableCopy(file, readable -> {
+                VectorMediaWorkflows.showSvgMenu(
+                        context, pane1, readable, file, rootAwareEditorIntent(readable, file));
+                notifyFileOpened(readable);
             });
         } else if (FileUtils.matchExt(ext, FileUtils.IMAGE_EXTS)) {
             withReadableCopy(file, readable -> {

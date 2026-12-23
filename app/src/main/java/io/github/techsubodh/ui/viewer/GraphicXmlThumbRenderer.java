@@ -301,10 +301,10 @@ public final class GraphicXmlThumbRenderer {
         }
     }
 
-    /** Computes 2.5dp inner shadow padding (clamped for small bitmaps). */
+    /** Computes 3dp inner shadow padding (clamped for small bitmaps). */
     public static int computePaddingPx(int targetPx, float density) {
         float safeDensity = density > 0f ? density : 1f;
-        return Math.min(Math.max(0, targetPx / 6), Math.max(4, Math.round(2.5f * safeDensity)));
+        return Math.min(Math.max(0, targetPx / 5), Math.max(4, Math.round(3.0f * safeDensity)));
     }
 
     /** Centers a rendered bitmap inside a {@code targetPx x targetPx} ARGB_8888 bitmap. */
@@ -329,8 +329,8 @@ public final class GraphicXmlThumbRenderer {
     /**
      * Renders a graphic XML (plain-text or compiled binary AXML) or embedded SVG
      * to a compact cached thumbnail bitmap in its exact original colors, baking a
-     * subtle BlurMaskFilter depth shadow when a neutral monochrome icon blends
-     * into the active theme surface.
+     * subtle BlurMaskFilter.OUTER edge-fade depth shadow when a neutral monochrome
+     * icon blends into the active theme surface.
      */
     @Nullable
     public static Bitmap renderThumbnail(Context context, File file, int targetPx, boolean isDarkTheme) {
@@ -390,10 +390,50 @@ public final class GraphicXmlThumbRenderer {
     }
 
     /**
-     * Samples non-transparent pixels off the UI thread checking both luminance
-     * and saturation spread so colorful/pastel icons stay untouched, and bakes a
-     * subtle BlurMaskFilter alpha-mask depth shadow (capturing outer edges and
-     * inner transparent cutouts) once into the cached bitmap.
+     * Scales a transparent bitmap down proportionally inside a padded square
+     * thumbnail and applies {@link #applyContrastHaloIfNeeded} when low-contrast.
+     */
+    public static Bitmap scalePadAndApplyDepth(Bitmap raw, int targetPx, boolean isDarkTheme, float density) {
+        if (raw == null || raw.isRecycled() || targetPx <= 0) return raw;
+        float safeDensity = density > 0f ? density : 1f;
+        int padPx = computePaddingPx(targetPx, safeDensity);
+        int innerPx = Math.max(8, targetPx - padPx * 2);
+        int rw = raw.getWidth();
+        int rh = raw.getHeight();
+        if (rw <= 0 || rh <= 0) return raw;
+
+        float scale = Math.min(innerPx / (float) rw, innerPx / (float) rh);
+        int dw = Math.max(1, Math.round(rw * scale));
+        int dh = Math.max(1, Math.round(rh * scale));
+        Bitmap scaled = raw;
+        try {
+            if (rw != dw || rh != dh) {
+                scaled = Bitmap.createScaledBitmap(raw, dw, dh, true);
+            }
+            Bitmap padded = centerInPaddedBitmap(scaled, targetPx);
+            if (padded != scaled && scaled != raw) {
+                scaled.recycle();
+            }
+            Bitmap contrasted = applyContrastHaloIfNeeded(padded, isDarkTheme, safeDensity);
+            if (contrasted != padded) {
+                padded.recycle();
+            }
+            if (contrasted != raw) {
+                raw.recycle();
+            }
+            return contrasted;
+        } catch (Throwable ignored) {
+            if (scaled != raw && !scaled.isRecycled()) scaled.recycle();
+            return raw;
+        }
+    }
+
+    /**
+     * Samples non-transparent pixels off the UI thread checking luminance,
+     * saturation spread, and near-white fraction so colorful/pastel icons stay
+     * untouched, then bakes a subtle {@link BlurMaskFilter.Blur#OUTER} edge-fade
+     * depth shadow strictly outside opaque borders (leaving inner cutout centers
+     * 100% transparent to the theme background).
      */
     public static Bitmap applyContrastHaloIfNeeded(Bitmap src, boolean isDarkTheme, float density) {
         if (src == null || src.isRecycled()) return src;
@@ -405,27 +445,35 @@ public final class GraphicXmlThumbRenderer {
         int step = Math.max(1, Math.min(w, h) / 28);
         double lumSum = 0.0;
         double spreadSum = 0.0;
+        int nearWhiteCount = 0;
         int count = 0;
         for (int y = 0; y < h; y += step) {
             for (int x = 0; x < w; x += step) {
                 int px = src.getPixel(x, y);
-                if (Color.alpha(px) < 64) continue;
+                if (Color.alpha(px) <= 40) continue;
                 int r = Color.red(px);
                 int g = Color.green(px);
                 int b = Color.blue(px);
-                lumSum += (0.299 * r + 0.587 * g + 0.114 * b) / 255.0;
+                double lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0;
                 int max = Math.max(r, Math.max(g, b));
                 int min = Math.min(r, Math.min(g, b));
-                spreadSum += (max - min);
+                int spread = max - min;
+                lumSum += lum;
+                spreadSum += spread;
+                if (lum > 0.85 && spread < 40) {
+                    nearWhiteCount++;
+                }
                 count++;
             }
         }
         if (count == 0) return src;
         double avgLum = lumSum / count;
         double avgSpread = spreadSum / count;
+        double nearWhiteFrac = (double) nearWhiteCount / count;
 
-        boolean needsDarkShadow = !isDarkTheme && avgLum > 0.88 && avgSpread < 40.0;
-        boolean needsLightShadow = isDarkTheme && avgLum < 0.14 && avgSpread < 40.0;
+        boolean needsDarkShadow = !isDarkTheme
+                && ((avgLum > 0.85 && avgSpread < 40.0) || nearWhiteFrac > 0.75);
+        boolean needsLightShadow = isDarkTheme && avgLum < 0.15 && avgSpread < 40.0;
         if (!needsDarkShadow && !needsLightShadow) {
             return src;
         }
@@ -437,11 +485,11 @@ public final class GraphicXmlThumbRenderer {
             Canvas canvas = new Canvas(out);
 
             Paint shadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-            shadowPaint.setColor(needsDarkShadow ? 0x42000000 : 0x48FFFFFF);
+            shadowPaint.setColor(needsDarkShadow ? 0x70000000 : 0x68FFFFFF);
             shadowPaint.setMaskFilter(new BlurMaskFilter(
-                    Math.max(1.0f, 1.5f * safeDensity), BlurMaskFilter.Blur.NORMAL));
+                    Math.max(1.0f, 1.25f * safeDensity), BlurMaskFilter.Blur.OUTER));
 
-            float offsetY = needsDarkShadow ? (0.6f * safeDensity) : 0f;
+            float offsetY = needsDarkShadow ? (0.4f * safeDensity) : 0f;
             canvas.drawBitmap(alpha, 0f, offsetY, shadowPaint);
 
             Paint origPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);

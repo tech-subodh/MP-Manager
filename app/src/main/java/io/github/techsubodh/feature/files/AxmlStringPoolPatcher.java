@@ -49,6 +49,159 @@ public final class AxmlStringPoolPatcher {
                 && u16(doc, 0) == CHUNK_XML && u16(doc, 2) >= 8;
     }
 
+    /** Parsed view of a binary AXML RES_STRING_POOL chunk. */
+    public record ParsedPool(List<String> strings, boolean utf8, int styleCount) {
+    }
+
+    /**
+     * Parses all strings from the RES_STRING_POOL chunk (UTF-8 or UTF-16LE),
+     * or returns {@code null} if the document is not a valid binary AXML.
+     */
+    public static ParsedPool parsePool(byte[] doc) {
+        if (!isBinary(doc) || doc.length > MAX_DOC_BYTES) return null;
+        int pool = findStringPool(doc);
+        if (pool < 0) return null;
+
+        int poolSize = u32(doc, pool + 4);
+        int headerSize = u16(doc, pool + 2);
+        int stringCount = u32(doc, pool + 8);
+        int styleCount = u32(doc, pool + 12);
+        int flags = u32(doc, pool + 16);
+        int stringsStart = u32(doc, pool + 20);
+        int stylesStart = u32(doc, pool + 24);
+        if (headerSize < 28 || stringCount < 0 || pool + poolSize > doc.length
+                || headerSize + (long) stringCount * 4 + (long) styleCount * 4 > poolSize) {
+            return null;
+        }
+        boolean utf8 = (flags & FLAG_UTF8) != 0;
+        int offsetsBase = pool + headerSize;
+        int[] offsets = new int[stringCount];
+        for (int i = 0; i < stringCount; i++) offsets[i] = u32(doc, offsetsBase + i * 4);
+
+        int dataEnd = (stylesStart > 0 && stylesStart <= poolSize ? stylesStart : poolSize)
+                - stringsStart;
+        if (dataEnd < 0) return null;
+        TreeSet<Integer> distinctOffsets = new TreeSet<>();
+        for (int offset : offsets) distinctOffsets.add(offset);
+        List<Integer> boundaries = new ArrayList<>(distinctOffsets);
+
+        Map<Integer, String> decodedByOffset = new LinkedHashMap<>();
+        List<String> strings = new ArrayList<>(stringCount);
+        for (int i = 0; i < stringCount; i++) {
+            int off = offsets[i];
+            if (decodedByOffset.containsKey(off)) {
+                strings.add(decodedByOffset.get(off));
+                continue;
+            }
+            int relativeEnd = nextBoundary(boundaries, off, dataEnd);
+            String value = "";
+            if (relativeEnd > off) {
+                int start = stringsStart + off;
+                int end = stringsStart + relativeEnd;
+                if (start >= 0 && end <= poolSize) {
+                    try {
+                        value = utf8 ? decodeUtf8(doc, pool + start, pool + end)
+                                : decodeUtf16(doc, pool + start, pool + end);
+                    } catch (Exception e) {
+                        return null;
+                    }
+                }
+            }
+            decodedByOffset.put(off, value);
+            strings.add(value);
+        }
+        return new ParsedPool(strings, utf8, styleCount);
+    }
+
+    /**
+     * Rebuilds the RES_STRING_POOL chunk from {@code updatedStrings}, updating
+     * string offsets, chunk size, stylesStart, and the outer AXML file size.
+     * Untouched entries retain their exact original bytes.
+     */
+    public static byte[] rebuildPool(byte[] doc, List<String> updatedStrings) {
+        if (!isBinary(doc) || doc.length > MAX_DOC_BYTES || updatedStrings == null) return null;
+        int pool = findStringPool(doc);
+        if (pool < 0) return null;
+
+        int poolSize = u32(doc, pool + 4);
+        int headerSize = u16(doc, pool + 2);
+        int stringCount = u32(doc, pool + 8);
+        int styleCount = u32(doc, pool + 12);
+        int flags = u32(doc, pool + 16);
+        int stringsStart = u32(doc, pool + 20);
+        int stylesStart = u32(doc, pool + 24);
+        if (updatedStrings.size() != stringCount) return null;
+        if (headerSize < 28 || stringCount < 0 || pool + poolSize > doc.length
+                || headerSize + (long) stringCount * 4 + (long) styleCount * 4 > poolSize) {
+            return null;
+        }
+        boolean utf8 = (flags & FLAG_UTF8) != 0;
+        int offsetsBase = pool + headerSize;
+        int[] offsets = new int[stringCount];
+        for (int i = 0; i < stringCount; i++) offsets[i] = u32(doc, offsetsBase + i * 4);
+
+        int dataEnd = (stylesStart > 0 && stylesStart <= poolSize ? stylesStart : poolSize)
+                - stringsStart;
+        if (dataEnd < 0) return null;
+        TreeSet<Integer> distinctOffsets = new TreeSet<>();
+        for (int offset : offsets) distinctOffsets.add(offset);
+        List<Integer> boundaries = new ArrayList<>(distinctOffsets);
+
+        Map<Integer, String> origValueByOffset = new LinkedHashMap<>();
+        Map<Integer, byte[]> origBytesByOffset = new LinkedHashMap<>();
+        List<byte[]> entries = new ArrayList<>(stringCount);
+        for (int i = 0; i < stringCount; i++) {
+            int off = offsets[i];
+            byte[] origBytes = origBytesByOffset.get(off);
+            String origValue = origValueByOffset.get(off);
+            if (origBytes == null) {
+                int relativeEnd = nextBoundary(boundaries, off, dataEnd);
+                if (relativeEnd <= off) {
+                    origBytes = new byte[0];
+                    origValue = "";
+                } else {
+                    int start = stringsStart + off;
+                    int end = stringsStart + relativeEnd;
+                    if (start < 0 || end > poolSize) {
+                        origBytes = new byte[0];
+                        origValue = "";
+                    } else {
+                        origBytes = new byte[end - start];
+                        System.arraycopy(doc, pool + start, origBytes, 0, origBytes.length);
+                        try {
+                            origValue = utf8 ? decodeUtf8(doc, pool + start, pool + end)
+                                    : decodeUtf16(doc, pool + start, pool + end);
+                        } catch (Exception e) {
+                            return null;
+                        }
+                    }
+                }
+                origBytesByOffset.put(off, origBytes);
+                origValueByOffset.put(off, origValue);
+            }
+            String next = updatedStrings.get(i);
+            if (next == null) next = "";
+            if (next.equals(origValue)) {
+                entries.add(origBytes);
+            } else {
+                entries.add(utf8 ? encodeUtf8(next) : encodeUtf16(next));
+            }
+        }
+
+        byte[] newPool = buildPool(doc, pool, headerSize, stringCount, styleCount,
+                flags, stringsStart, stylesStart, poolSize, entries, utf8);
+        if (newPool == null) return null;
+
+        int delta = newPool.length - poolSize;
+        byte[] out = new byte[doc.length + delta];
+        System.arraycopy(doc, 0, out, 0, pool);
+        System.arraycopy(newPool, 0, out, pool, newPool.length);
+        System.arraycopy(doc, pool + poolSize, out, pool + newPool.length,
+                doc.length - pool - poolSize);
+        writeU32(out, 4, out.length);
+        return out;
+    }
+
     /**
      * @return patched document, or null when the input is not a binary XML or
      * the pool cannot be parsed safely

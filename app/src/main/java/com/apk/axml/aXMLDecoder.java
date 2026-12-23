@@ -304,6 +304,7 @@ public class aXMLDecoder {
 		FRAMEWORK_ATTR_NAMES.put(0x010103BA, "layout_alignEnd");
 		FRAMEWORK_ATTR_NAMES.put(0x010103BB, "layout_alignParentStart");
 		FRAMEWORK_ATTR_NAMES.put(0x010103BC, "layout_alignParentEnd");
+		FRAMEWORK_ATTR_NAMES.put(0x010103EA, "autoMirrored");
 		FRAMEWORK_ATTR_NAMES.put(0x010103EE, "accessibilityLiveRegion");
 		FRAMEWORK_ATTR_NAMES.put(0x010103FA, "translationZ");
 		FRAMEWORK_ATTR_NAMES.put(0x010103FB, "tintMode");
@@ -335,6 +336,8 @@ public class aXMLDecoder {
 		FRAMEWORK_ATTR_NAMES.put(0x0101046B, "backgroundTint");
 		FRAMEWORK_ATTR_NAMES.put(0x0101046C, "backgroundTintMode");
 		FRAMEWORK_ATTR_NAMES.put(0x0101049B, "calendarTextColor");
+		FRAMEWORK_ATTR_NAMES.put(0x010104CC, "fillAlpha");
+		FRAMEWORK_ATTR_NAMES.put(0x010104CD, "strokeAlpha");
 		FRAMEWORK_ATTR_NAMES.put(0x010104D1, "accessibilityTraversalBefore");
 		FRAMEWORK_ATTR_NAMES.put(0x010104D2, "accessibilityTraversalAfter");
 		FRAMEWORK_ATTR_NAMES.put(0x010104E0, "windowLightStatusBar");
@@ -345,6 +348,7 @@ public class aXMLDecoder {
 		FRAMEWORK_ATTR_NAMES.put(0x010104F6, "resizeableActivity");
 		FRAMEWORK_ATTR_NAMES.put(0x010104F7, "supportsPictureInPicture");
 		FRAMEWORK_ATTR_NAMES.put(0x01010505, "directBootAware");
+		FRAMEWORK_ATTR_NAMES.put(0x0101051E, "fillType");
 		FRAMEWORK_ATTR_NAMES.put(0x01010527, "networkSecurityConfig");
 		FRAMEWORK_ATTR_NAMES.put(0x0101052C, "roundIcon");
 		FRAMEWORK_ATTR_NAMES.put(0x01010532, "font");
@@ -629,13 +633,24 @@ public class aXMLDecoder {
             case TypedValue.TYPE_INT_COLOR_ARGB8 -> String.format("#%08X", data); // AARRGGBB
 
             case TypedValue.TYPE_INT_COLOR_RGB8 ->
-                    String.format("#%06X", data & 0x00FFFFFF); // RRGGBB
+                    String.format("#%08X", 0xFF000000 | (data & 0x00FFFFFF)); // force opaque FFRRGGBB
 
-            case TypedValue.TYPE_INT_COLOR_ARGB4 ->
-                    String.format("#%04X", data & 0x0000FFFF); // ARGB (4 bits each)
+            case TypedValue.TYPE_INT_COLOR_ARGB4 -> {
+                int a = (data >> 12) & 0xF;
+                int r = (data >> 8) & 0xF;
+                int g = (data >> 4) & 0xF;
+                int b = data & 0xF;
+                yield String.format("#%08X", (a << 28) | (a << 24) | (r << 20) | (r << 16)
+                        | (g << 12) | (g << 8) | (b << 4) | b); // full AARRGGBB
+            }
 
-            case TypedValue.TYPE_INT_COLOR_RGB4 ->
-                    String.format("#%03X", data & 0x00000FFF); // RGB (4 bits each)
+            case TypedValue.TYPE_INT_COLOR_RGB4 -> {
+                int r = (data >> 8) & 0xF;
+                int g = (data >> 4) & 0xF;
+                int b = data & 0xF;
+                yield String.format("#%08X", 0xFF000000 | (r << 20) | (r << 16)
+                        | (g << 12) | (g << 8) | (b << 4) | b); // force opaque FFRRGGBB
+            }
 
             default -> {
                 String v = parser.getAttributeValue(index);

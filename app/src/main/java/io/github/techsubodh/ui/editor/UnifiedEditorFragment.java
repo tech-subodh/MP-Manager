@@ -89,6 +89,7 @@ import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.io.File;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
@@ -2160,9 +2161,13 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
     private static final int FILE_MENU_METHODS = 13;
     private static final int FILE_MENU_PREFS = 14;
     private static final int FILE_MENU_CLOSE = 15;
+    private static final int FILE_MENU_PREVIEW = 16;
 
     public void showFileMenu(View anchor) {
         PopupMenus.show(anchor, menu -> {
+            if (isVectorOrSvgEditorMode()) {
+                menu.add(0, FILE_MENU_PREVIEW, 0, "Preview").setIcon(R.drawable.image_24px);
+            }
             menu.add(0, FILE_MENU_FILE, 0, R.string.file).setIcon(R.drawable.baseline_insert_drive_file_24);
             menu.add(0, FILE_MENU_SEARCH, 0, R.string.search).setIcon(R.drawable.baseline_search_24);
             menu.add(0, FILE_MENU_SYNTAX, 0, R.string.syntax).setIcon(R.drawable.baseline_text_snippet_24);
@@ -2198,6 +2203,7 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
             menu.add(0, FILE_MENU_CLOSE, 0, R.string.close_file).setIcon(R.drawable.baseline_exit_to_app_24);
         }, clicked -> {
             switch (clicked.getItemId()) {
+                case FILE_MENU_PREVIEW -> previewCurrentVectorOrSvgBuffer();
                 case FILE_MENU_FILE -> showSubFileMenu(anchor);
                 case FILE_MENU_SEARCH -> searchPanel.setVisibility(View.VISIBLE);
                 case FILE_MENU_SYNTAX -> showSyntaxDialog();
@@ -2271,6 +2277,44 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                 }
             }
             return true;
+        });
+    }
+
+    private boolean isVectorOrSvgEditorMode() {
+        String lowerTitle = title == null ? "" : title.toLowerCase(Locale.ROOT);
+        if (lowerTitle.endsWith(".svg") || lowerTitle.endsWith(".svgz")) return true;
+        if (editor == null || editor.getText() == null) return false;
+        int len = Math.min(editor.getText().length(), 1024);
+        if (len <= 0) return false;
+        String head = editor.getText().subSequence(0, len).toString().toLowerCase(Locale.ROOT);
+        return head.contains("<vector") || head.contains("<animated-vector")
+                || head.contains("<shape") || head.contains("<svg");
+    }
+
+    private void previewCurrentVectorOrSvgBuffer() {
+        Activity act = getActivity();
+        if (act == null || editor == null || editor.getText() == null) return;
+        String text = editor.getText().toString();
+        String lowerTitle = title == null ? "" : title.toLowerCase(Locale.ROOT);
+        boolean isSvg = lowerTitle.endsWith(".svg") || lowerTitle.endsWith(".svgz")
+                || text.substring(0, Math.min(text.length(), 512)).toLowerCase(Locale.ROOT).contains("<svg");
+        String ext = isSvg ? ".svg" : ".xml";
+        String displayName = !TextUtils.isEmpty(title) ? title : ("preview" + ext);
+        AppExecutors.io().execute(() -> {
+            try {
+                File dir = new File(act.getCacheDir(), "vector_preview");
+                if (!dir.exists()) dir.mkdirs();
+                File out = new File(dir, "live_preview" + ext);
+                try (java.io.FileOutputStream fos = new java.io.FileOutputStream(out)) {
+                    fos.write(text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                }
+                AppExecutors.runOnUiIfAlive(act, () ->
+                        io.github.techsubodh.ui.viewer.VectorImageViewerActivity.open(
+                                act, out.getAbsolutePath(), displayName, false));
+            } catch (Exception e) {
+                AppExecutors.runOnUiIfAlive(act, () ->
+                        MpFeedback.show(act, "Preview failed: " + e.getMessage(), null));
+            }
         });
     }
 
