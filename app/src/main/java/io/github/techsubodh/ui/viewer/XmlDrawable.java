@@ -38,7 +38,7 @@ import java.util.Map;
  * {@code @drawable/...} references are inflated by the framework instead, so
  * those keep 100% fidelity.</p>
  */
-final class XmlDrawable extends Drawable {
+public final class XmlDrawable extends Drawable {
 
     private static final Map<String, Integer> STATE_ATTRS = new HashMap<>();
 

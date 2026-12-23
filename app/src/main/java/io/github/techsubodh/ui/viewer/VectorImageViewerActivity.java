@@ -235,7 +235,7 @@ public class VectorImageViewerActivity extends BaseActivity {
 
     private static String formatMeta(MetaInfo m) {
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US);
-        String date = m.lastModified > 0 ? sdf.format(new Date(m.lastModified())) : "";
+        String date = m.lastModified > 0 ? sdf.format(new Date(m.lastModified)) : "";
         String size = formatByteSize(Math.max(0L, m.sizeBytes));
         String dims = (m.width > 0 && m.height > 0) ? String.format(Locale.US, " (%dx%d)", m.width, m.height) : "";
         return (date.isEmpty() ? "" : date + "  ") + size + dims;
