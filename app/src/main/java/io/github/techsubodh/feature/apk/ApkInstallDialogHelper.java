@@ -38,6 +38,7 @@ import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.widget.Toast;
 import android.provider.Settings;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
@@ -125,6 +126,29 @@ public class ApkInstallDialogHelper {
      * Shizuku permission, progress, and result popups.
      */
     public void installSingleApkStacked(File apkFile, @Nullable Runnable onInstalledSuccess) {
+        installSingleApkStacked(apkFile, null, onInstalledSuccess, null);
+    }
+
+    /**
+     * Shizuku-aware single APK install flow triggered from the APK Info dialog.
+     * Verifies signing certificate consistency against any installed copy first
+     * (when enabled in preferences), and keeps the APK Info dialog open
+     * underneath so progressive dark dimming layers cleanly across Warning,
+     * Shizuku permission, progress, and result popups.
+     *
+     * @param onUninstalled         optional callback invoked on UI thread once a
+     *                              conflicting installed app has been uninstalled,
+     *                              so the open APK Info dialog can immediately
+     *                              hide stale installed-app metadata rows.
+     * @param onInstalledSuccess    optional callback invoked once install succeeds.
+     * @param uninstallCleanupOut   optional 1-slot array populated with a cleanup
+     *                              runnable to unregister the temporary uninstall
+     *                              receiver if the APK Info dialog is dismissed.
+     */
+    public void installSingleApkStacked(File apkFile,
+                                        @Nullable Runnable onUninstalled,
+                                        @Nullable Runnable onInstalledSuccess,
+                                        @Nullable Runnable[] uninstallCleanupOut) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed() || apkFile == null) {
             return;
         }
@@ -137,7 +161,8 @@ public class ApkInstallDialogHelper {
             String mismatchPkg = findSignatureMismatchPackage(appCtx, apkFile);
             AppExecutors.runOnUiIfAlive(activity, () -> {
                 if (mismatchPkg != null) {
-                    showSignatureMismatchWarningDialog(apkFile, mismatchPkg, onInstalledSuccess);
+                    showSignatureMismatchWarningDialog(apkFile, mismatchPkg,
+                            onUninstalled, onInstalledSuccess, uninstallCleanupOut);
                 } else {
                     proceedWithShizukuOrSystemInstall(apkFile, onInstalledSuccess);
                 }
@@ -161,6 +186,18 @@ public class ApkInstallDialogHelper {
         }
         // Case A: Shizuku is running, permission not granted yet -> prompt on top of APK Info.
         requestShizukuPermissionThenInstall(apkFile, onInstalledSuccess);
+    }
+
+    private static boolean isPackageInstalled(Context context, String packageName) {
+        if (context == null || packageName == null || packageName.isEmpty()) return false;
+        try {
+            context.getPackageManager().getPackageInfo(packageName, 0);
+            return true;
+        } catch (PackageManager.NameNotFoundException ignored) {
+            return false;
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     @Nullable
@@ -227,8 +264,11 @@ public class ApkInstallDialogHelper {
         return hashes;
     }
 
-    private void showSignatureMismatchWarningDialog(File apkFile, String packageName,
-                                                    @Nullable Runnable onInstalledSuccess) {
+    private void showSignatureMismatchWarningDialog(File apkFile,
+                                                    String packageName,
+                                                    @Nullable Runnable onUninstalled,
+                                                    @Nullable Runnable onInstalledSuccess,
+                                                    @Nullable Runnable[] uninstallCleanupOut) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
         MaterialAlertDialogBuilder builder = BaseDialog.builder(activity);
         View view = LayoutInflater.from(builder.getContext())
@@ -249,7 +289,7 @@ public class ApkInstallDialogHelper {
 
         okBtn.setOnClickListener(v -> {
             dismissDialogSafely(warningDialog);
-            uninstallThenInstall(apkFile, packageName, onInstalledSuccess);
+            uninstallThenInstall(apkFile, packageName, onUninstalled, onInstalledSuccess, uninstallCleanupOut);
         });
         cancelBtn.setOnClickListener(v -> dismissDialogSafely(warningDialog));
         directBtn.setOnClickListener(v -> {
@@ -262,18 +302,25 @@ public class ApkInstallDialogHelper {
         }
     }
 
-    private void uninstallThenInstall(File apkFile, String packageName,
-                                      @Nullable Runnable onInstalledSuccess) {
+    private void uninstallThenInstall(File apkFile,
+                                      String packageName,
+                                      @Nullable Runnable onUninstalled,
+                                      @Nullable Runnable onInstalledSuccess,
+                                      @Nullable Runnable[] uninstallCleanupOut) {
+        final File pendingInstallApkFile = apkFile;
+        final String pendingInstallPackageName = packageName;
+        final Context appCtx = activity.getApplicationContext();
+
         AppExecutors.io().execute(() -> {
             boolean removed = false;
             if (isShizukuRunning() && isShizukuGranted()) {
                 try {
-                    String cmd = "pm uninstall " + io.github.techsubodh.util.text.ShellQuote.escapeShellArg(packageName);
+                    String cmd = "pm uninstall " + io.github.techsubodh.util.text.ShellQuote.escapeShellArg(pendingInstallPackageName);
                     io.github.techsubodh.privilege.internal.ShizukuShell.Result res =
                             io.github.techsubodh.privilege.internal.ShizukuShell.exec(cmd, 60);
                     if (res != null && res.success && res.stdout != null
                             && res.stdout.toLowerCase(Locale.ROOT).contains("success")) {
-                        removed = true;
+                        removed = !isPackageInstalled(appCtx, pendingInstallPackageName);
                     }
                 } catch (Throwable ignored) {
                 }
@@ -281,13 +328,147 @@ public class ApkInstallDialogHelper {
             final boolean silentDone = removed;
             AppExecutors.runOnUiIfAlive(activity, () -> {
                 if (silentDone) {
-                    proceedWithShizukuOrSystemInstall(apkFile, onInstalledSuccess);
+                    if (onUninstalled != null) onUninstalled.run();
+                    proceedWithShizukuOrSystemInstall(pendingInstallApkFile, onInstalledSuccess);
                 } else {
-                    AppReinstaller.uninstall(activity, packageName, () ->
-                            proceedWithShizukuOrSystemInstall(apkFile, onInstalledSuccess));
+                    startSystemUninstallWatcher(pendingInstallApkFile, pendingInstallPackageName,
+                            onUninstalled, onInstalledSuccess, uninstallCleanupOut);
                 }
             });
         });
+    }
+
+    /**
+     * Launches Android's standard uninstall dialog and tracks completion via a
+     * temporary {@link BroadcastReceiver} for {@link Intent#ACTION_PACKAGE_REMOVED}
+     * combined with an {@code onResume} check so cancelling leaves APK Info intact
+     * while confirming refreshes APK Info and auto-starts installation.
+     */
+    private void startSystemUninstallWatcher(File pendingInstallApkFile,
+                                             String pendingInstallPackageName,
+                                             @Nullable Runnable onUninstalled,
+                                             @Nullable Runnable onInstalledSuccess,
+                                             @Nullable Runnable[] uninstallCleanupOut) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+
+        final Application app = activity.getApplication();
+        final Context appCtx = activity.getApplicationContext();
+        final AtomicBoolean resolved = new AtomicBoolean(false);
+        final AtomicBoolean leftForUninstall = new AtomicBoolean(false);
+        final BroadcastReceiver[] receiverRef = new BroadcastReceiver[1];
+        final Application.ActivityLifecycleCallbacks[] lifeRef = new Application.ActivityLifecycleCallbacks[1];
+
+        final Runnable cleanup = () -> {
+            BroadcastReceiver r = receiverRef[0];
+            receiverRef[0] = null;
+            if (r != null) {
+                try {
+                    activity.unregisterReceiver(r);
+                } catch (Throwable ignored) {
+                }
+            }
+            Application.ActivityLifecycleCallbacks lc = lifeRef[0];
+            lifeRef[0] = null;
+            if (app != null && lc != null) {
+                try {
+                    app.unregisterActivityLifecycleCallbacks(lc);
+                } catch (Throwable ignored) {
+                }
+            }
+            if (uninstallCleanupOut != null && uninstallCleanupOut.length > 0) {
+                uninstallCleanupOut[0] = null;
+            }
+        };
+
+        final Runnable onConfirmedUninstalled = () -> {
+            if (!resolved.compareAndSet(false, true)) return;
+            cleanup.run();
+            AppExecutors.runOnUiIfAlive(activity, () -> {
+                if (onUninstalled != null) onUninstalled.run();
+                proceedWithShizukuOrSystemInstall(pendingInstallApkFile, onInstalledSuccess);
+            });
+        };
+
+        if (uninstallCleanupOut != null && uninstallCleanupOut.length > 0) {
+            if (uninstallCleanupOut[0] != null) {
+                uninstallCleanupOut[0].run();
+            }
+            uninstallCleanupOut[0] = () -> {
+                resolved.set(true);
+                cleanup.run();
+            };
+        }
+
+        BroadcastReceiver receiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                if (intent == null || !Intent.ACTION_PACKAGE_REMOVED.equals(intent.getAction())) return;
+                if (intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) return;
+                Uri data = intent.getData();
+                String removedPkg = data != null ? data.getSchemeSpecificPart() : null;
+                if (!pendingInstallPackageName.equals(removedPkg)) return;
+                if (!isPackageInstalled(appCtx, pendingInstallPackageName)) {
+                    onConfirmedUninstalled.run();
+                }
+            }
+        };
+        receiverRef[0] = receiver;
+        IntentFilter filter = new IntentFilter(Intent.ACTION_PACKAGE_REMOVED);
+        filter.addDataScheme("package");
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                activity.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
+            } else {
+                activity.registerReceiver(receiver, filter);
+            }
+        } catch (Throwable ignored) {
+            receiverRef[0] = null;
+        }
+
+        Application.ActivityLifecycleCallbacks lifecycle = new Application.ActivityLifecycleCallbacks() {
+            @Override public void onActivityCreated(Activity a, Bundle b) {}
+            @Override public void onActivityStarted(Activity a) {}
+            @Override public void onActivityPaused(Activity a) {
+                if (a == activity) leftForUninstall.set(true);
+            }
+            @Override public void onActivityResumed(Activity a) {
+                if (a != activity || !leftForUninstall.get() || resolved.get()) return;
+                // Wait briefly so ACTION_PACKAGE_REMOVED and PackageManager settle.
+                a.getWindow().getDecorView().postDelayed(() -> {
+                    if (resolved.get() || activity.isFinishing() || activity.isDestroyed()) return;
+                    if (!isPackageInstalled(appCtx, pendingInstallPackageName)) {
+                        onConfirmedUninstalled.run();
+                    } else {
+                        // User cancelled uninstall: clear pending state and leave APK Info untouched.
+                        if (resolved.compareAndSet(false, true)) {
+                            cleanup.run();
+                        }
+                    }
+                }, 200);
+            }
+            @Override public void onActivityStopped(Activity a) {}
+            @Override public void onActivitySaveInstanceState(Activity a, Bundle outState) {}
+            @Override public void onActivityDestroyed(Activity a) {
+                if (a == activity) {
+                    resolved.set(true);
+                    cleanup.run();
+                }
+            }
+        };
+        lifeRef[0] = lifecycle;
+        if (app != null) {
+            app.registerActivityLifecycleCallbacks(lifecycle);
+        }
+
+        try {
+            Intent deleteIntent = new Intent(Intent.ACTION_DELETE,
+                    Uri.parse("package:" + pendingInstallPackageName));
+            activity.startActivity(deleteIntent);
+        } catch (Throwable t) {
+            resolved.set(true);
+            cleanup.run();
+            Toast.makeText(activity, R.string.failed_to_open, Toast.LENGTH_SHORT).show();
+        }
     }
 
     private static boolean isShizukuRunning() {

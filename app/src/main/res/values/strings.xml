@@ -4274,4 +4274,5 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="failed_to_open">Failed to Open</string>
     <string name="not_implemented_yet">Not implemented yet</string>
     <string name="help">Help</string>
+    <string name="locate_its_location">Locate its location</string>
 </resources>

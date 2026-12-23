@@ -1780,22 +1780,30 @@ public class ApkInfoDialogs {
             ad.dismiss();
             showApkMoreDialog(file, fileName, filePath, pane1);
         });
+        final Runnable[] uninstallCleanupRef = {null};
         installBtn.setOnClickListener(v ->
-            new ApkInstallDialogHelper(context).installSingleApkStacked(file, () -> {
-                if (!ad.isShowing() || context.isFinishing() || context.isDestroyed()) return;
-                String targetPkg = resolvedPkgRef[0];
-                if (TextUtils.isEmpty(targetPkg)) {
-                    try {
-                        PackageInfo pi = context.getPackageManager().getPackageArchiveInfo(filePath, 0);
-                        if (pi != null) targetPkg = pi.packageName;
-                    } catch (Exception ignored) {
+            new ApkInstallDialogHelper(context).installSingleApkStacked(
+                file,
+                () -> {
+                    if (!ad.isShowing() || context.isFinishing() || context.isDestroyed()) return;
+                    clearInstalledInfo(display);
+                },
+                () -> {
+                    if (!ad.isShowing() || context.isFinishing() || context.isDestroyed()) return;
+                    String targetPkg = resolvedPkgRef[0];
+                    if (TextUtils.isEmpty(targetPkg)) {
+                        try {
+                            PackageInfo pi = context.getPackageManager().getPackageArchiveInfo(filePath, 0);
+                            if (pi != null) targetPkg = pi.packageName;
+                        } catch (Exception ignored) {
+                        }
                     }
-                }
-                if (TextUtils.isEmpty(targetPkg)) return;
-                refreshInstalledInfo(display, targetPkg, candVerCodeRef[0],
-                        apkInstalled, apkFirstInstall, apkLastUpdate, apkUid,
-                        apkDataDirectory1, apkDataDirectory2, apkFilePath);
-            }));
+                    if (TextUtils.isEmpty(targetPkg)) return;
+                    refreshInstalledInfo(display, targetPkg, candVerCodeRef[0],
+                            apkInstalled, apkFirstInstall, apkLastUpdate, apkUid,
+                            apkDataDirectory1, apkDataDirectory2, apkFilePath);
+                },
+                uninstallCleanupRef));
         viewBtn.setOnClickListener(v -> {
             ad.dismiss();
             openZipFile(file);
@@ -2097,7 +2105,12 @@ public class ApkInfoDialogs {
                 });
             }
         });
-        ad.setOnDismissListener(d -> loader.cancel());
+        ad.setOnDismissListener(d -> {
+            loader.cancel();
+            if (uninstallCleanupRef[0] != null) {
+                uninstallCleanupRef[0].run();
+            }
+        });
 
         View.OnLongClickListener lcl = v -> {
             if (v instanceof TextView tv) CopyUtil.copyToClipboard(ad, tv.getText());
@@ -2124,6 +2137,27 @@ public class ApkInfoDialogs {
         apkDataDirectory1.setOnLongClickListener(lcl);
         apkDataDirectory2.setOnLongClickListener(lcl);
         loader.start();
+    }
+
+    /**
+     * Immediately hides installed-app metadata rows in an open APK Info dialog
+     * when the conflicting installed package is uninstalled before auto-install.
+     */
+    private static void clearInstalledInfo(View display) {
+        if (display == null) return;
+        int[] rowIds = {
+                R.id.rowInstalled,
+                R.id.rowDataDirectory1,
+                R.id.rowDataDirectory2,
+                R.id.rowApkPath,
+                R.id.rowFirstInstall,
+                R.id.rowLastUpdate,
+                R.id.rowUid
+        };
+        for (int id : rowIds) {
+            View row = display.findViewById(id);
+            if (row != null) row.setVisibility(View.GONE);
+        }
     }
 
     private void refreshInstalledInfo(View display, String packageName, long candVerCode,
@@ -2154,6 +2188,8 @@ public class ApkInfoDialogs {
                     comparison.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
         apkInstalled.setText(comparison);
+        View rowInstalled = display.findViewById(R.id.rowInstalled);
+        if (rowInstalled != null) rowInstalled.setVisibility(View.VISIBLE);
         DateFormat dateFormat = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT);
         if (installedPackage.firstInstallTime > 0) {
             apkFirstInstall.setText(dateFormat.format(new Date(installedPackage.firstInstallTime)));
@@ -2169,6 +2205,8 @@ public class ApkInfoDialogs {
             display.findViewById(R.id.rowUid).setVisibility(View.VISIBLE);
             if (!TextUtils.isEmpty(installedApp.sourceDir)) {
                 apkFilePath.setText(installedApp.sourceDir);
+                View rowApkPath = display.findViewById(R.id.rowApkPath);
+                if (rowApkPath != null) rowApkPath.setVisibility(View.VISIBLE);
             }
             if (!TextUtils.isEmpty(installedApp.dataDir)) {
                 apkDataDirectory1.setText(installedApp.dataDir);

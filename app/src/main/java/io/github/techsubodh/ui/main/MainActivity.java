@@ -6008,6 +6008,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         // pane folder and bumps paneLoadGen1, which would silently cancel a
         // locate or shared-archive load started before it on warm launches.
         try {
+            ExternalUriRouter.handleIfViewIntent(this, getIntent());
             // Shared-entry "Archive viewer": browse the archive itself in pane 1
             // instead of locating its parent folder. locatePath was set alongside
             // it only to put startup into locate mode (pane 1 left for here).
@@ -6160,6 +6161,23 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         }
         MpFeedback.show(this, rss.getString(R.string.cannot_open_item), findViewById(R.id.bottomBar));
         ensurePaneNotBlank(true);
+    }
+
+    /** Opens the MT-style APK Info dialog for an externally viewed .apk file. */
+    void openApkInfoFromExternal(File file, String fileName) {
+        if (file == null || isFinishing() || isDestroyed()) return;
+        try {
+            RecyclerView.Adapter<?> a = paneView(true).getAdapter();
+            if (a instanceof MainFilesArrayAdapter ma && ma.getFileOpener() != null) {
+                ma.getFileOpener().openWithForFile(file, fileName);
+                return;
+            }
+            new ApkToolsHandler(this, new DialogUtil(this), uiHelper, true, null)
+                    .showApkInfoDialog(file, fileName);
+        } catch (Throwable ignored) {
+            android.widget.Toast.makeText(this, R.string.failed_to_open,
+                    android.widget.Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void openBookmarkShortcut() {

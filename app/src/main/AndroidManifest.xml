@@ -119,6 +119,35 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density"
             android:exported="true">
         </activity>
+        <!-- Dedicated Open-with entry displaying "Locate its location" directly
+             under the app name "SB Manager", matching MT Manager. -->
+        <activity-alias
+            android:name=".LocateFileAlias"
+            android:targetActivity="io.github.techsubodh.ui.main.MainActivity"
+            android:label="@string/locate_its_location"
+            android:icon="@mipmap/ic_launcher"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="*/*" />
+                <data android:mimeType="application/zip" />
+                <data android:mimeType="application/x-zip-compressed" />
+                <data android:mimeType="application/vnd.android.package-archive" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/gzip" />
+                <data android:mimeType="application/x-gzip" />
+                <data android:mimeType="application/java-archive" />
+                <data android:mimeType="application/x-7z-compressed" />
+                <data android:mimeType="application/x-rar-compressed" />
+                <data android:mimeType="application/vnd.rar" />
+                <data android:mimeType="application/x-tar" />
+            </intent-filter>
+        </activity-alias>
         <!--
             Launcher icon customization: the MAIN/LAUNCHER intent filter lives
             on activity-aliases so the icon can be switched at runtime with
@@ -752,8 +781,6 @@
                   <intent-filter>
                       <action android:name="android.intent.action.SEND" />
                       <action android:name="android.intent.action.SEND_MULTIPLE" />
-                      <action android:name="android.intent.action.VIEW" />
-                      <action android:name="android.intent.action.EDIT" />
                       <category android:name="android.intent.category.DEFAULT" />
                       <data android:mimeType="*/*" />
                   </intent-filter>
