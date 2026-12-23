@@ -772,7 +772,27 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                 return true;
             });
         }
+        setupMtQuickSymbolBar(root);
         updateInteractiveStatusStrip();
+    }
+
+    private void setupMtQuickSymbolBar(@NonNull View root) {
+        bindQuickSymbol(root, R.id.sym_tab, "\t");
+        bindQuickSymbol(root, R.id.sym_slash, "/");
+        bindQuickSymbol(root, R.id.sym_plus, "+");
+        bindQuickSymbol(root, R.id.sym_minus, "-");
+        bindQuickSymbol(root, R.id.sym_star, "*");
+        bindQuickSymbol(root, R.id.sym_eq, "=");
+        bindQuickSymbol(root, R.id.sym_lt, "<");
+    }
+
+    private void bindQuickSymbol(@NonNull View root, int viewId, @NonNull String text) {
+        View btn = root.findViewById(viewId);
+        if (btn == null) return;
+        btn.setOnClickListener(v -> {
+            if (editor == null || !editor.isEditable()) return;
+            editor.insertText(text, text.length());
+        });
     }
 
     private static String eolLabel(@NonNull LineSeparator separator) {
@@ -782,10 +802,14 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
 
     private void updateInteractiveStatusStrip() {
         if (editor == null) return;
+        int line = editor.getCursor().getLeftLine();
+        int col = editor.getCursor().getLeftColumn();
         if (statusCursorBtn != null) {
-            int line = editor.getCursor().getLeftLine();
-            int col = editor.getCursor().getLeftColumn();
             statusCursorBtn.setText(EditorStatusHelper.formatCursorLabel(line, col));
+        }
+        Activity hostAct = getActivity();
+        if (hostAct instanceof TextEditorActivity tea) {
+            tea.updateCursorBadge(line, col);
         }
         if (statusEolBtn != null) {
             // O(1): Sora tracks the separator used when the file was loaded
@@ -1129,7 +1153,20 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
         }
         applyPackEditorColors();
         if (arscResourceSyntax) ArscResourceLanguage.applyColors(editor.getColorScheme());
+        if (isMtXmlActive()) {
+            MtXmlLanguage.applyColors(editor.getColorScheme(), MtXmlLanguage.isDarkMode(getContext()));
+        }
         recordAppliedThemeSignature();
+    }
+
+    private boolean isMtXmlActive() {
+        if (editor == null) return false;
+        Language lang = editor.getEditorLanguage();
+        if (lang instanceof MtXmlLanguage) return true;
+        if (lang instanceof ColorPreviewLanguageWrapper w) {
+            return w.getDelegate() instanceof MtXmlLanguage;
+        }
+        return false;
     }
 
     private void applyPackEditorColors() {
@@ -2972,6 +3009,21 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                 break;
         }
         final int generation = syntaxPolicy.currentGeneration();
+        if ("text.xml".equals(scope) && !arscResourceSyntax && !isSmali) {
+            boolean wasEditable = editor.getEditable();
+            MtXmlLanguage xmlLang = new MtXmlLanguage(editor);
+            ColorPreviewLanguageWrapper wrapper = new ColorPreviewLanguageWrapper(xmlLang, editor);
+            editor.setEditorLanguage(wrapper);
+            EditorColorScheme scheme = editor.getColorScheme();
+            if (scheme == null) {
+                scheme = new io.github.rosemoe.sora.widget.schemes.SchemeGitHub();
+                editor.setColorScheme(scheme);
+            }
+            MtXmlLanguage.applyColors(scheme, MtXmlLanguage.isDarkMode(getContext()));
+            editor.setEditable(wasEditable);
+            syntaxPolicy.onLanguageApplied(wrapper, generation);
+            return;
+        }
         final Context appContext = requireContext().getApplicationContext();
         final String finalScope = scope;
         AppExecutors.io().execute(() -> {

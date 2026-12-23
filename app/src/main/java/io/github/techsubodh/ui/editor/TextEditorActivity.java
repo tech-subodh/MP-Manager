@@ -143,7 +143,9 @@ public class TextEditorActivity extends BaseActivity implements UnifiedEditorFra
     private DrawerLayout drawerLayout;
     private FastScrollerRecyclerView tabsRecyclerView;
     private TabRowAdapter tabAdapter;
-    private ImageButton btnUndo, btnRedo, btnSave, btnWebPreview, btnEdit, btnFile;
+    private ImageButton btnPin, btnUndo, btnRedo, btnSave, btnWebPreview, btnEdit, btnFile;
+    private android.widget.TextView tvSubFilename, tvSubCursor, tvSubBadge;
+    private boolean isPinned = false;
     private int previewCheckToken = 0;
 
     private Uri currentFileUri;
@@ -470,12 +472,30 @@ public class TextEditorActivity extends BaseActivity implements UnifiedEditorFra
 
     private void initViews() {
         drawerLayout = findViewById(R.id.drawer_layout);
+        btnPin = findViewById(R.id.btn_pin);
         btnUndo = findViewById(R.id.btn_undo);
         btnRedo = findViewById(R.id.btn_redo);
         btnSave = findViewById(R.id.btn_save);
         btnWebPreview = findViewById(R.id.btn_web_preview);
         btnEdit = findViewById(R.id.btn_edit);
         btnFile = findViewById(R.id.btn_file);
+        tvSubFilename = findViewById(R.id.tv_editor_sub_filename);
+        tvSubCursor = findViewById(R.id.tv_editor_sub_cursor);
+        tvSubBadge = findViewById(R.id.tv_editor_sub_badge);
+        if (btnPin != null) {
+            btnPin.setOnClickListener(v -> {
+                isPinned = !isPinned;
+                if (isPinned) {
+                    getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                    btnPin.setColorFilter(0xFF64B5F6);
+                    MpFeedback.show(this, "Pinned", null);
+                } else {
+                    getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                    btnPin.setColorFilter(0xFFFFFFFF);
+                    MpFeedback.show(this, "Unpinned", null);
+                }
+            });
+        }
         if (btnWebPreview != null) {
             TooltipCompat.setTooltipText(btnWebPreview, getString(R.string.wp_action_open_preview));
         }
@@ -488,6 +508,13 @@ public class TextEditorActivity extends BaseActivity implements UnifiedEditorFra
         Toolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationContentDescription(getString(R.string.navigation_drawer_open));
         toolbar.setNavigationOnClickListener(v -> drawerLayout.openDrawer(GravityCompat.START));
+    }
+
+    /** Updates the right-aligned cursor position in the #424242 sub-header strip. */
+    public void updateCursorBadge(int line, int col) {
+        if (tvSubCursor != null) {
+            tvSubCursor.setText((line + 1) + ":" + (col + 1));
+        }
     }
 
     private void initEditorFragment() {
@@ -638,7 +665,22 @@ public class TextEditorActivity extends BaseActivity implements UnifiedEditorFra
     private void updateTitleBar() {
         EditorTab t = getCurrentTab();
         Toolbar toolbar = findViewById(R.id.toolbar);
-        toolbar.setSubtitle(t != null ? t.title : null);
+        if (toolbar != null) {
+            toolbar.setTitle(null);
+            toolbar.setSubtitle(null);
+        }
+        if (tvSubFilename != null) {
+            tvSubFilename.setText(t != null ? t.title : "");
+        }
+        if (tvSubBadge != null) {
+            tvSubBadge.setVisibility(t != null && t.axml ? View.VISIBLE : View.GONE);
+        }
+        UnifiedEditorFragment f = getFragment();
+        if (f != null && f.getEditor() != null) {
+            updateCursorBadge(
+                    f.getEditor().getCursor().getLeftLine(),
+                    f.getEditor().getCursor().getLeftColumn());
+        }
     }
 
     private void selectTab(int index) {
@@ -2256,6 +2298,12 @@ public class TextEditorActivity extends BaseActivity implements UnifiedEditorFra
         if (t != null && t.modified && f != null && f.getEditor() != null) {
             onCloseRequested();
         } else if (!consumePendingArchiveUpdate(t)) super.onBackPressed();
+    }
+
+    @Override
+    public void finish() {
+        super.finish();
+        overridePendingTransition(android.R.anim.slide_in_left, android.R.anim.slide_out_right);
     }
 
     private void backupForSave(File directFile, String rootOriginal) {

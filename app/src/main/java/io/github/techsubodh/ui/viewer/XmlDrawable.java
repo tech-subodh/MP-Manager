@@ -510,16 +510,14 @@ public final class XmlDrawable extends Drawable {
         if (raw == null) return false;
         String s = raw.trim().toLowerCase(Locale.ROOT);
         if (s.equals("@null") || s.equals("@empty") || s.equals("null")
+                || s.equals("@0106000d") || s.equals("@0x0106000d")
                 || s.equals("@android:color/transparent")
                 || s.equals("@color/transparent")) {
             return true;
         }
         if (s.startsWith("#")) {
-            try {
-                return Color.alpha(Color.parseColor(s)) == 0;
-            } catch (IllegalArgumentException ignored) {
-                return false;
-            }
+            Integer parsed = DrawableResolver.parseColorLiteral(s);
+            return parsed != null && Color.alpha(parsed) == 0;
         }
         return false;
     }

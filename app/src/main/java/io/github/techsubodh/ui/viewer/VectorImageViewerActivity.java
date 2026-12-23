@@ -50,8 +50,8 @@ public class VectorImageViewerActivity extends BaseActivity {
     private static final int MAX_VECTOR_PX = 1024;
     private static final int MAX_BITMAP_PX = 2048;
 
-    // Cycles: Pure Black -> Neutral Grey -> Pure White
-    private static final int[] BG_COLORS = {0xFF000000, 0xFF808080, 0xFFFFFFFF};
+    // Cycles: Pure Black -> Pure White -> Neutral Grey
+    private static final int[] BG_COLORS = {0xFF000000, 0xFFFFFFFF, 0xFF808080};
     private int bgIndex = 0;
 
     private FrameLayout viewerRoot;
@@ -96,7 +96,7 @@ public class VectorImageViewerActivity extends BaseActivity {
         }
         context.startActivity(intent);
         if (context instanceof Activity activity) {
-            activity.overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+            activity.overridePendingTransition(R.anim.mp_slide_in_right, R.anim.mp_slide_out_left);
         }
     }
 
@@ -163,15 +163,16 @@ public class VectorImageViewerActivity extends BaseActivity {
         int bg = BG_COLORS[bgIndex];
         viewerRoot.setBackgroundColor(bg);
         boolean lightBg = bg == 0xFFFFFFFF;
-        int fg = lightBg ? 0xFF212121 : 0xFFFFFFFF;
-        int subFg = lightBg ? 0xFF616161 : 0xDDF0F0F0;
-        int barBg = lightBg ? 0xCCF5F5F5 : (bg == 0xFF808080 ? 0x66000000 : 0x88000000);
+        // On White background, use a clean neutral grey strip so white header icons & text remain 100% legible.
+        int fg = 0xFFFFFFFF;
+        int subFg = 0xE6F5F5F5;
+        int barBg = lightBg ? 0xD9616161 : (bg == 0xFF808080 ? 0x66000000 : 0x88000000);
         topBar.setBackgroundColor(barBg);
         tvFilename.setTextColor(fg);
         tvMeta.setTextColor(subFg);
         btnBack.setColorFilter(fg);
         btnToggleBg.setColorFilter(fg);
-        tvPagerCounter.setBackgroundColor(lightBg ? 0xCCEEEEEE : 0x66000000);
+        tvPagerCounter.setBackgroundColor(lightBg ? 0xD9616161 : 0x66000000);
         tvPagerCounter.setTextColor(fg);
     }
 

@@ -13,75 +13,140 @@
 
         <com.google.android.material.appbar.AppBarLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:background="#333333"
+            app:elevation="4dp">
 
             <com.google.android.material.appbar.MaterialToolbar
                 android:id="@+id/toolbar"
                 android:layout_width="match_parent"
                 android:layout_height="?attr/actionBarSize"
-                app:navigationIcon="@drawable/baseline_menu_24">
+                android:background="#333333"
+                app:navigationIcon="@drawable/baseline_menu_24"
+                app:navigationIconTint="#FFFFFF"
+                app:titleTextColor="#FFFFFF"
+                app:subtitleTextColor="#E0FFFFFF">
 
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="match_parent"
                     android:layout_gravity="end"
+                    android:gravity="center_vertical"
                     android:orientation="horizontal">
+
+                    <ImageButton
+                        android:id="@+id/btn_pin"
+                        android:layout_width="44dp"
+                        android:layout_height="match_parent"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Pin file"
+                        android:src="@drawable/ic_pin_mt"
+                        app:tint="#FFFFFF" />
 
                     <ImageButton
                         android:id="@+id/btn_undo"
                         android:enabled="false"
-                        android:layout_width="48dp"
+                        android:layout_width="44dp"
                         android:layout_height="match_parent"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:src="@drawable/undo_24px"
+                        app:tint="#FFFFFF"
                         android:contentDescription="@string/undo"/>
 
                     <ImageButton
                         android:id="@+id/btn_redo"
                         android:enabled="false"
-                        android:layout_width="48dp"
+                        android:layout_width="44dp"
                         android:layout_height="match_parent"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:src="@drawable/undo_24px"
                         android:scaleX="-1"
+                        app:tint="#FFFFFF"
                         android:contentDescription="@string/redo"/>
 
                     <ImageButton
                         android:id="@+id/btn_save"
-                        android:layout_width="48dp"
+                        android:layout_width="44dp"
                         android:layout_height="match_parent"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:src="@drawable/save_24px"
+                        app:tint="#FFFFFF"
                         android:contentDescription="@string/save"/>
 
                     <ImageButton
                         android:id="@+id/btn_web_preview"
-                        android:layout_width="48dp"
+                        android:layout_width="44dp"
                         android:layout_height="match_parent"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:src="@drawable/ic_eye_mt"
-                        app:tint="?attr/colorControlNormal"
+                        app:tint="#FFFFFF"
                         android:visibility="gone"
                         android:contentDescription="@string/wp_action_open_preview"/>
 
                     <ImageButton
                         android:id="@+id/btn_edit"
-                        android:layout_width="48dp"
+                        android:layout_width="44dp"
                         android:layout_height="match_parent"
                         android:background="?attr/selectableItemBackgroundBorderless"
-                        android:src="@drawable/editor_text_select_start"
+                        android:src="@drawable/edit_24px"
+                        app:tint="#FFFFFF"
                         android:contentDescription="@string/edit"/>
 
                     <ImageButton
                         android:id="@+id/btn_file"
-                        android:layout_width="48dp"
+                        android:layout_width="44dp"
                         android:layout_height="match_parent"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:src="@drawable/baseline_more_vert_24"
+                        app:tint="#FFFFFF"
                         android:contentDescription="@string/file_options"/>
 
                 </LinearLayout>
             </com.google.android.material.appbar.MaterialToolbar>
+
+            <LinearLayout
+                android:id="@+id/editor_sub_header"
+                android:layout_width="match_parent"
+                android:layout_height="26dp"
+                android:background="#424242"
+                android:elevation="2dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp">
+
+                <TextView
+                    android:id="@+id/tv_editor_sub_filename"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="middle"
+                    android:maxLines="1"
+                    android:textColor="#F0F0F0"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tv_editor_sub_cursor"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:maxLines="1"
+                    android:text="1:1"
+                    android:textColor="#E0E0E0"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tv_editor_sub_badge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:maxLines="1"
+                    android:text="AXML"
+                    android:textColor="#E0E0E0"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </LinearLayout>
         </com.google.android.material.appbar.AppBarLayout>
 
         <FrameLayout
@@ -102,7 +167,9 @@
             android:id="@+id/drawer_toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            app:title="@string/opened_files" />
+            android:background="#333333"
+            app:title="@string/opened_files"
+            app:titleTextColor="#FFFFFF" />
 
         <modder.hub.dexeditor.views.FastScrollerRecyclerView
             android:id="@+id/tabs_recycler_view"

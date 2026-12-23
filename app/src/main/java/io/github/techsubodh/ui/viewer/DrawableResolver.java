@@ -377,6 +377,7 @@ final class DrawableResolver {
     }
 
     private Integer resolveFrameworkColor(int id) {
+        if (id == 0x0106000D) return Color.TRANSPARENT;
         if (id == 0 || (id >>> 24) != 0x01) return null;
         try {
             return ContextCompat.getColor(context, id);
@@ -394,9 +395,15 @@ final class DrawableResolver {
      */
     Integer colorOrNull(String raw) {
         if (raw == null) return null;
-        Integer lit = parseColorLiteral(raw);
-        if (lit != null) return lit;
         String s = raw.trim();
+        String lower = s.toLowerCase(Locale.ROOT);
+        if (lower.equals("@0106000d") || lower.equals("@0x0106000d")
+                || lower.equals("@android:color/transparent")
+                || lower.equals("@color/transparent")) {
+            return Color.TRANSPARENT;
+        }
+        Integer lit = parseColorLiteral(s);
+        if (lit != null) return lit;
         if (s.startsWith("@")) {
             Integer fw = resolveFrameworkColor(resolveId(s));
             if (fw != null) return fw;

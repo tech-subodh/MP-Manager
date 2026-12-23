@@ -70,9 +70,12 @@ public final class VectorMediaWorkflows {
 
         showRadioDialog(activity, original.getName(), items, which -> {
             switch (which) {
-                case 0 -> activity.startActivity(editorIntent
-                        .putExtra("axml", true)
-                        .putExtra("path", readable.getPath()));
+                case 0 -> {
+                    activity.startActivity(editorIntent
+                            .putExtra("axml", true)
+                            .putExtra("path", readable.getPath()));
+                    activity.overridePendingTransition(R.anim.mp_slide_in_right, R.anim.mp_slide_out_left);
+                }
                 case 1 -> AxmlStringPoolActivity.open(activity, readable, original);
                 case 2 -> VectorImageViewerActivity.open(activity, readable.getPath(),
                         original.getName(), false);
@@ -90,7 +93,10 @@ public final class VectorMediaWorkflows {
         String[] items = {"Edit code", "View image", "Xml2Svg", "Xml2Png"};
         showRadioDialog(activity, original.getName(), items, which -> {
             switch (which) {
-                case 0 -> activity.startActivity(editorIntent.putExtra("path", readable.getPath()));
+                case 0 -> {
+                    activity.startActivity(editorIntent.putExtra("path", readable.getPath()));
+                    activity.overridePendingTransition(R.anim.mp_slide_in_right, R.anim.mp_slide_out_left);
+                }
                 case 1 -> VectorImageViewerActivity.open(activity, readable.getPath(),
                         original.getName(), false);
                 case 2 -> convertXmlToSvgAsync(activity, pane1, readable, original);
@@ -109,7 +115,10 @@ public final class VectorMediaWorkflows {
             switch (which) {
                 case 0 -> VectorImageViewerActivity.open(activity, readable.getPath(),
                         original.getName(), false);
-                case 1 -> activity.startActivity(editorIntent.putExtra("path", readable.getPath()));
+                case 1 -> {
+                    activity.startActivity(editorIntent.putExtra("path", readable.getPath()));
+                    activity.overridePendingTransition(R.anim.mp_slide_in_right, R.anim.mp_slide_out_left);
+                }
                 case 2 -> convertSvgToXmlAsync(activity, pane1, readable, original);
                 case 3 -> showToPngDialog(activity, pane1, readable, original, true);
                 default -> { }
@@ -142,42 +151,120 @@ public final class VectorMediaWorkflows {
         dialog.show();
     }
 
-    // ------------------------------------------------------------------ naming
+    // ------------------------------------------------------------------ target & naming
+
+    private static final class TargetInfo {
+        final File dir;
+        final boolean targetPane1;
+        final boolean isOpposite;
+
+        TargetInfo(@NonNull File dir, boolean targetPane1, boolean isOpposite) {
+            this.dir = dir;
+            this.targetPane1 = targetPane1;
+            this.isOpposite = isOpposite;
+        }
+    }
+
+    @Nullable
+    private static TargetInfo resolveTargetDir(@NonNull MainActivity activity,
+                                               boolean sourcePane1, @NonNull File sourceFile) {
+        boolean oppPane1 = !sourcePane1;
+        if (!isPaneInVirtualArchive(activity, oppPane1)) {
+            File oppDir = activity.paneFolder(oppPane1);
+            if (isRealWritableDir(oppDir)) {
+                return new TargetInfo(oppDir, oppPane1, true);
+            }
+        }
+        if (!isPaneInVirtualArchive(activity, sourcePane1)) {
+            File srcDir = activity.paneFolder(sourcePane1);
+            if (isRealWritableDir(srcDir)) {
+                return new TargetInfo(srcDir, sourcePane1, false);
+            }
+            File parent = sourceFile.getParentFile();
+            if (isRealWritableDir(parent)) {
+                return new TargetInfo(parent, sourcePane1, false);
+            }
+        }
+        return null;
+    }
+
+    private static boolean isPaneInVirtualArchive(@NonNull MainActivity activity, boolean pane1) {
+        try {
+            androidx.recyclerview.widget.RecyclerView rv = activity.paneView(pane1);
+            if (rv != null && rv.getAdapter() instanceof io.github.techsubodh.ui.main.MainFilesArrayAdapter adapter) {
+                return adapter.isInZip;
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
+    private static boolean isRealWritableDir(@Nullable File dir) {
+        if (dir == null || !dir.isDirectory()) return false;
+        String cls = dir.getClass().getSimpleName();
+        if ("RemoteFile".equals(cls) || "FTPFileWrapper".equals(cls)) {
+            return false;
+        }
+        String abs = dir.getAbsolutePath();
+        if (abs == null || abs.isEmpty()) return false;
+        String norm = abs.endsWith("/") ? abs : abs + "/";
+        if (norm.equals("/")
+                || norm.startsWith("/bin/")
+                || norm.startsWith("/etc/")
+                || norm.startsWith("/system/")
+                || norm.startsWith("/system_ext/")
+                || norm.startsWith("/vendor/")
+                || norm.startsWith("/product/")
+                || norm.startsWith("/odm/")
+                || norm.startsWith("/proc/")
+                || norm.startsWith("/sys/")
+                || norm.startsWith("/dev/")
+                || norm.startsWith("/apex/")
+                || norm.startsWith("/bootstrap-apex/")) {
+            return false;
+        }
+        try {
+            return dir.canWrite();
+        } catch (SecurityException ignored) {
+            return false;
+        }
+    }
 
     /**
-     * Collision-safe sibling naming: {@code name.ext}, {@code name(1).ext},
-     * {@code name(2).ext}, ... Never overwrites an existing file.
+     * Collision-safe naming inside {@code targetDir}: {@code name.ext},
+     * {@code name(1).ext}, {@code name(2).ext}, ... Never overwrites an existing file.
      */
-    public static File uniqueParenSibling(@NonNull File source, @NonNull String newExt) {
-        File dir = source.getParentFile();
-        if (dir == null) dir = new File(".");
+    public static File uniqueParenSibling(@NonNull File targetDir, @NonNull File source, @NonNull String newExt) {
         String name = source.getName();
         int dot = name.lastIndexOf('.');
         String base = dot > 0 ? name.substring(0, dot) : name;
         String ext = newExt.startsWith(".") ? newExt : "." + newExt;
-        File candidate = new File(dir, base + ext);
+        File candidate = new File(targetDir, base + ext);
         if (!candidate.exists()) return candidate;
         int n = 1;
         while (n < 10000) {
-            File numbered = new File(dir, base + "(" + n + ")" + ext);
+            File numbered = new File(targetDir, base + "(" + n + ")" + ext);
             if (!numbered.exists()) return numbered;
             n++;
         }
-        return new File(dir, base + "_" + System.currentTimeMillis() + ext);
+        return new File(targetDir, base + "_" + System.currentTimeMillis() + ext);
+    }
+
+    /** Backward-compatible overload targeting the source file's parent directory. */
+    public static File uniqueParenSibling(@NonNull File source, @NonNull String newExt) {
+        File dir = source.getParentFile();
+        return uniqueParenSibling(dir != null ? dir : new File("."), source, newExt);
     }
 
     private static void notifyCreatedAndHighlight(@NonNull MainActivity activity,
-                                                  boolean pane1, @NonNull File outFile) {
+                                                  @NonNull TargetInfo target, @NonNull File outFile) {
         AppExecutors.runOnUiIfAlive(activity, () -> {
             String name = outFile.getName();
-            activity.markGreen(pane1, name);
-            File parent = outFile.getParentFile();
-            if (parent != null) {
-                activity.loadFolderInPane(parent, pane1);
-            }
+            activity.markGreen(target.targetPane1, name);
+            activity.loadFolderInPane(target.dir, target.targetPane1);
             activity.handler.postDelayed(() -> {
-                activity.markGreen(pane1, name);
-                activity.highlightAndFocusItem(pane1, name);
+                activity.markGreen(target.targetPane1, name);
+                activity.highlightAndFocusItem(target.targetPane1, name);
             }, 220);
             Toast.makeText(activity, "Created: " + name, Toast.LENGTH_SHORT).show();
         });
@@ -185,16 +272,21 @@ public final class VectorMediaWorkflows {
 
     // ----------------------------------------------------------------- Svg2Xml
 
-    private static void convertSvgToXmlAsync(@NonNull MainActivity activity, boolean pane1,
+    private static void convertSvgToXmlAsync(@NonNull MainActivity activity, boolean sourcePane1,
                                              @NonNull File readable, @NonNull File original) {
+        TargetInfo target = resolveTargetDir(activity, sourcePane1, original);
+        if (target == null) {
+            Toast.makeText(activity, "Target directory is not writable", Toast.LENGTH_SHORT).show();
+            return;
+        }
         AppExecutors.io().execute(() -> {
             try {
                 SvgVectorConverter.Result result = SvgVectorConverter.convertFile(readable);
-                File out = uniqueParenSibling(original, ".xml");
+                File out = uniqueParenSibling(target.dir, original, ".xml");
                 try (FileOutputStream fos = new FileOutputStream(out)) {
                     fos.write(result.vectorXml().getBytes(StandardCharsets.UTF_8));
                 }
-                notifyCreatedAndHighlight(activity, pane1, out);
+                notifyCreatedAndHighlight(activity, target, out);
             } catch (Throwable t) {
                 AppExecutors.runOnUiIfAlive(activity, () -> Toast.makeText(
                         activity, "Svg2Xml failed: " + t.getMessage(), Toast.LENGTH_LONG).show());
@@ -204,18 +296,23 @@ public final class VectorMediaWorkflows {
 
     // ----------------------------------------------------------------- Xml2Svg
 
-    private static void convertXmlToSvgAsync(@NonNull MainActivity activity, boolean pane1,
+    private static void convertXmlToSvgAsync(@NonNull MainActivity activity, boolean sourcePane1,
                                              @NonNull File readable, @NonNull File original) {
+        TargetInfo target = resolveTargetDir(activity, sourcePane1, original);
+        if (target == null) {
+            Toast.makeText(activity, "Target directory is not writable", Toast.LENGTH_SHORT).show();
+            return;
+        }
         AppExecutors.io().execute(() -> {
             try {
                 byte[] data = readAllBytes(readable);
                 String xml = ApkDrawableRenderer.decodeXml(data);
                 String svg = vectorXmlToSvg(xml);
-                File out = uniqueParenSibling(original, ".svg");
+                File out = uniqueParenSibling(target.dir, original, ".svg");
                 try (FileOutputStream fos = new FileOutputStream(out)) {
                     fos.write(svg.getBytes(StandardCharsets.UTF_8));
                 }
-                notifyCreatedAndHighlight(activity, pane1, out);
+                notifyCreatedAndHighlight(activity, target, out);
             } catch (Throwable t) {
                 AppExecutors.runOnUiIfAlive(activity, () -> Toast.makeText(
                         activity, "Xml2Svg failed: " + t.getMessage(), Toast.LENGTH_LONG).show());
@@ -406,11 +503,18 @@ public final class VectorMediaWorkflows {
                 etWidth.setText(String.valueOf(startW));
                 etHeight.setText(String.valueOf(startH));
                 btnLock.setImageResource(R.drawable.lock_24px);
+                btnLock.clearColorFilter();
                 btnLock.setOnClickListener(v -> {
                     locked[0] = !locked[0];
                     btnLock.setImageResource(locked[0]
                             ? R.drawable.lock_24px : R.drawable.lock_open_24px);
-                    btnLock.setColorFilter(locked[0] ? MT_BLUE : 0xFF888888);
+                    if (locked[0]) {
+                        btnLock.clearColorFilter();
+                        btnLock.setAlpha(1.0f);
+                    } else {
+                        btnLock.setColorFilter(0xFF888888);
+                        btnLock.setAlpha(0.65f);
+                    }
                 });
 
                 etWidth.addTextChangedListener(new TextWatcher() {
@@ -468,9 +572,14 @@ public final class VectorMediaWorkflows {
         });
     }
 
-    private static void renderToPngAsync(@NonNull MainActivity activity, boolean pane1,
+    private static void renderToPngAsync(@NonNull MainActivity activity, boolean sourcePane1,
                                          @NonNull File readable, @NonNull File original,
                                          boolean isSvg, int outW, int outH) {
+        TargetInfo target = resolveTargetDir(activity, sourcePane1, original);
+        if (target == null) {
+            Toast.makeText(activity, "Target directory is not writable", Toast.LENGTH_SHORT).show();
+            return;
+        }
         AppExecutors.io().execute(() -> {
             Bitmap bm = null;
             Bitmap exact = null;
@@ -499,11 +608,11 @@ public final class VectorMediaWorkflows {
                 if (exact == null) {
                     throw new IOException("Unable to rasterize graphic");
                 }
-                File out = uniqueParenSibling(original, ".png");
+                File out = uniqueParenSibling(target.dir, original, ".png");
                 try (FileOutputStream fos = new FileOutputStream(out)) {
                     exact.compress(Bitmap.CompressFormat.PNG, 100, fos);
                 }
-                notifyCreatedAndHighlight(activity, pane1, out);
+                notifyCreatedAndHighlight(activity, target, out);
             } catch (Throwable t) {
                 AppExecutors.runOnUiIfAlive(activity, () -> Toast.makeText(
                         activity, (isSvg ? "Svg2Png" : "Xml2Png") + " failed: " + t.getMessage(),

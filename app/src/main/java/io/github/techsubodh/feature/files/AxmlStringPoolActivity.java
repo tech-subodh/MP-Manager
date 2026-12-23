@@ -2,6 +2,7 @@ package io.github.techsubodh.feature.files;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -22,6 +23,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.honey.product.R;
 
+import org.json.JSONArray;
+
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -36,6 +39,7 @@ import io.github.techsubodh.feature.apk.ApkInstallDialogHelper;
 import io.github.techsubodh.privilege.api.PrivilegeManager;
 import io.github.techsubodh.ui.common.base.BaseActivity;
 import io.github.techsubodh.ui.common.base.BaseDialog;
+import io.github.techsubodh.ui.common.util.PopupMenus;
 import io.github.techsubodh.ui.editor.TextEditorActivity;
 import io.github.techsubodh.util.misc.AppExecutors;
 
@@ -47,6 +51,10 @@ public class AxmlStringPoolActivity extends BaseActivity {
 
     public static final String EXTRA_PATH = "path";
     public static final String EXTRA_ORIGINAL_PATH = "original_path";
+
+    private static final String PREFS_POOL = "axml_pool_prefs";
+    private static final String KEY_RECENT_FILTERS = "recent_filters";
+    private static final int MAX_RECENT_FILTERS = 10;
 
     private static final int MENU_SAVE = 1;
     private static final int MENU_FILTER = 2;
@@ -80,6 +88,15 @@ public class AxmlStringPoolActivity extends BaseActivity {
             intent.putExtra(EXTRA_ORIGINAL_PATH, original.getAbsolutePath());
         }
         context.startActivity(intent);
+        if (context instanceof android.app.Activity act) {
+            act.overridePendingTransition(R.anim.mp_slide_in_right, R.anim.mp_slide_out_left);
+        }
+    }
+
+    @Override
+    public void finish() {
+        super.finish();
+        overridePendingTransition(android.R.anim.slide_in_left, android.R.anim.slide_out_right);
     }
 
     @Override
@@ -204,13 +221,13 @@ public class AxmlStringPoolActivity extends BaseActivity {
     }
 
     private void showOverflowMenu(View anchor) {
-        PopupMenu menu = new PopupMenu(this, anchor);
-        menu.getMenu().add(0, MENU_SAVE, 0, "Save");
-        menu.getMenu().add(0, MENU_FILTER, 1, "Filter");
-        menu.getMenu().add(0, MENU_REPLACE, 2, "Replace");
-        menu.getMenu().add(0, MENU_SOURCE, 3, "Source");
-        menu.getMenu().add(0, MENU_EXIT, 4, "Exit");
-        menu.setOnMenuItemClickListener(item -> {
+        PopupMenus.show(anchor, menu -> {
+            menu.add(0, MENU_SAVE, 0, "Save").setIcon(R.drawable.save_24px);
+            menu.add(0, MENU_FILTER, 1, "Filter").setIcon(R.drawable.baseline_filter_list_24);
+            menu.add(0, MENU_REPLACE, 2, "Replace").setIcon(R.drawable.find_replace_24px);
+            menu.add(0, MENU_SOURCE, 3, "Source").setIcon(R.drawable.code_24px);
+            menu.add(0, MENU_EXIT, 4, "Exit").setIcon(R.drawable.baseline_exit_to_app_24);
+        }, item -> {
             switch (item.getItemId()) {
                 case MENU_SAVE -> savePoolAsync(false);
                 case MENU_FILTER -> showFilterDialog();
@@ -223,7 +240,6 @@ public class AxmlStringPoolActivity extends BaseActivity {
             }
             return true;
         });
-        menu.show();
     }
 
     private void showEditStringDialog(int poolIndex) {
@@ -254,17 +270,71 @@ public class AxmlStringPoolActivity extends BaseActivity {
         styleDialogButtons(dialog);
     }
 
+    private List<String> loadRecentFilters() {
+        List<String> list = new ArrayList<>();
+        try {
+            SharedPreferences prefs = getSharedPreferences(PREFS_POOL, MODE_PRIVATE);
+            String raw = prefs.getString(KEY_RECENT_FILTERS, "[]");
+            JSONArray arr = new JSONArray(raw);
+            for (int i = 0; i < arr.length(); i++) {
+                String v = arr.optString(i, "");
+                if (!v.isEmpty() && !list.contains(v)) list.add(v);
+            }
+        } catch (Throwable ignored) {
+        }
+        return list;
+    }
+
+    private void saveRecentFilter(String query) {
+        if (query == null || query.isEmpty()) return;
+        List<String> list = loadRecentFilters();
+        list.remove(query);
+        list.add(0, query);
+        while (list.size() > MAX_RECENT_FILTERS) list.remove(list.size() - 1);
+        JSONArray arr = new JSONArray();
+        for (String s : list) arr.put(s);
+        getSharedPreferences(PREFS_POOL, MODE_PRIVATE)
+                .edit()
+                .putString(KEY_RECENT_FILTERS, arr.toString())
+                .apply();
+    }
+
     private void showFilterDialog() {
         View view = LayoutInflater.from(this).inflate(R.layout.dialog_string_pool_filter, null);
         EditText etQuery = view.findViewById(R.id.etFilterQuery);
+        ImageButton btnRecent = view.findViewById(R.id.btnRecentFilters);
         CheckBox cbMatchCase = view.findViewById(R.id.cbMatchCase);
         CheckBox cbRegex = view.findViewById(R.id.cbRegex);
         CheckBox cbExact = view.findViewById(R.id.cbExactMatch);
 
         etQuery.setText(filterQuery);
+        etQuery.setSelection(etQuery.getText().length());
         cbMatchCase.setChecked(filterMatchCase);
         cbRegex.setChecked(filterRegex);
         cbExact.setChecked(filterExact);
+
+        if (btnRecent != null) {
+            btnRecent.setOnClickListener(v -> {
+                List<String> recents = loadRecentFilters();
+                if (recents.isEmpty()) {
+                    Toast.makeText(this, "No recent filters", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                PopupMenu popup = new PopupMenu(this, v);
+                for (int i = 0; i < recents.size(); i++) {
+                    popup.getMenu().add(0, i, i, recents.get(i));
+                }
+                popup.setOnMenuItemClickListener(item -> {
+                    CharSequence t = item.getTitle();
+                    if (t != null) {
+                        etQuery.setText(t);
+                        etQuery.setSelection(t.length());
+                    }
+                    return true;
+                });
+                popup.show();
+            });
+        }
 
         AlertDialog dialog = BaseDialog.builder(this)
                 .setTitle("Filter")
@@ -272,6 +342,7 @@ public class AxmlStringPoolActivity extends BaseActivity {
                 .setNegativeButton("CANCEL", null)
                 .setPositiveButton("OK", (d, w) -> {
                     filterQuery = etQuery.getText().toString();
+                    saveRecentFilter(filterQuery);
                     filterMatchCase = cbMatchCase.isChecked();
                     filterRegex = cbRegex.isChecked();
                     filterExact = cbExact.isChecked();
