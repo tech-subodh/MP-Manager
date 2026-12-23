@@ -3007,7 +3007,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         if (!restrictedAppData && !(folder instanceof io.github.techsubodh.privilege.internal.ShizukuFile)) {
             try {
                 files = folder.listFiles(this::isNotHidden);
-            } catch (SecurityException | RuntimeException ignored) {
+            } catch (RuntimeException ignored) {
                 files = null;
             }
         }
@@ -3028,7 +3028,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         if (files == null && restrictedAppData) {
             try {
                 files = folder.listFiles(this::isNotHidden);
-            } catch (SecurityException | RuntimeException ignored) {
+            } catch (RuntimeException ignored) {
                 files = null;
             }
         }
