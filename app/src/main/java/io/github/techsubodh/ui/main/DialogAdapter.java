@@ -80,24 +80,34 @@ public class DialogAdapter extends RecyclerView.Adapter<DialogAdapter.ViewHolder
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         FileMenuOrder.MenuItem item = items.get(position);
+        String baseLabel = item.label();
+        if (grid && (FileMenuOrder.COPY.equals(item.id()) || FileMenuOrder.MOVE.equals(item.id()))
+                && !baseLabel.contains("->") && !baseLabel.contains("<-")
+                && !baseLabel.contains("→") && !baseLabel.contains("←")) {
+            baseLabel = baseLabel + (context.lastPaneSelected == 1 ? " →" : " ←");
+        }
         // MT marks rows with extra long-press behaviour with a blue dot.
         boolean marked = longPressIds.contains(item.id()) && !disabledIds.contains(item.id());
         if (marked) {
-            SpannableStringBuilder label = new SpannableStringBuilder(item.label()).append(" •");
+            SpannableStringBuilder label = new SpannableStringBuilder(baseLabel).append(" •");
             label.setSpan(new ForegroundColorSpan(0xFF2196F3), label.length() - 1, label.length(),
                     Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             holder.label.setText(label);
         } else {
-            holder.label.setText(item.label());
+            holder.label.setText(baseLabel);
         }
         Drawable drawable = ResourcesCompat.getDrawable(context.getResources(), FileMenuOrder.iconFor(context, item.id(), false, false), null);
         if (drawable != null) {
-            int i = Extensions.dp2px(context, 24);
+            drawable = drawable.mutate();
+            int i = Extensions.dp2px(context, grid ? 22 : 24);
             drawable.setBounds(0, 0, i, i);
-            DrawableCompat.setTint(drawable, MaterialColors.getColor(holder.label, android.R.attr.colorPrimary));
+            int tint = grid
+                    ? MaterialColors.getColor(holder.label, com.google.android.material.R.attr.colorOnSurfaceVariant)
+                    : MaterialColors.getColor(holder.label, android.R.attr.colorPrimary);
+            DrawableCompat.setTint(drawable, tint);
         }
         holder.label.setCompoundDrawablesRelative(drawable, null, null, null);
-        holder.label.setCompoundDrawablePadding(Extensions.dp2px(context, 8));
+        holder.label.setCompoundDrawablePadding(Extensions.dp2px(context, grid ? 14 : 8));
 
         // disabledIds is computed off the UI thread (canonical path checks do
         // filesystem I/O); the reference equality here is a free fallback.

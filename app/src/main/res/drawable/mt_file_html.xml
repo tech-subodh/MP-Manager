@@ -1,0 +1,28 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- MT Manager blue HTML globe tile -->
+    <path
+        android:fillColor="#FF2196F3"
+        android:pathData="M10,0H38C43.523,0 48,4.477 48,10V38C48,43.523 43.523,48 38,48H10C4.477,48 0,43.523 0,38V10C0,4.477 4.477,0 10,0Z" />
+    <!-- Outer globe circle -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.4"
+        android:fillColor="#00000000"
+        android:pathData="M24,11A13,13 0,1 0,24 37A13,13 0,1 0,24 11Z" />
+    <!-- Vertical meridian ellipse -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.0"
+        android:fillColor="#00000000"
+        android:pathData="M24,11C19.5,14.5 17.8,19.1 17.8,24C17.8,28.9 19.5,33.5 24,37C28.5,33.5 30.2,28.9 30.2,24C30.2,19.1 28.5,14.5 24,11Z" />
+    <!-- Horizontal equator + latitude bands -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.0"
+        android:fillColor="#00000000"
+        android:pathData="M11,24H37M13.2,17.8H34.8M13.2,30.2H34.8" />
+</vector>

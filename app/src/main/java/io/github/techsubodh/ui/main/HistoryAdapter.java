@@ -32,11 +32,18 @@ public class HistoryAdapter extends ArrayAdapter<NavigationHistoryEntry> {
     private final MainActivity context;
     private boolean batchMode;
     private Set<Integer> selectedPositions = Collections.emptySet();
+    private final List<NavigationHistoryEntry> allItems = new ArrayList<>();
+    private String filterQuery = "";
 
     public HistoryAdapter(MainActivity context, List<NavigationHistoryEntry> values) {
         super(context, android.R.layout.simple_list_item_1, new ArrayList<>());
         this.context = context;
-        if (values != null) addNewestFirst(values);
+        if (values != null) {
+            for (int i = values.size() - 1; i >= 0; i--) {
+                allItems.add(values.get(i));
+            }
+        }
+        rebuildFiltered();
     }
 
     /** Sets the batch selection state. The adapter copies the position set. */
@@ -47,17 +54,42 @@ public class HistoryAdapter extends ArrayAdapter<NavigationHistoryEntry> {
     }
 
     public void setData(List<NavigationHistoryEntry> values) {
-        setNotifyOnChange(false);
-        clear();
-        if (values != null) addNewestFirst(values);
-        notifyDataSetChanged();
+        allItems.clear();
+        if (values != null) {
+            for (int i = values.size() - 1; i >= 0; i--) {
+                allItems.add(values.get(i));
+            }
+        }
+        rebuildFiltered();
     }
 
-    /** Shows the newest history entry first and older entries below it. */
-    private void addNewestFirst(List<NavigationHistoryEntry> values) {
-        for (int i = values.size() - 1; i >= 0; i--) {
-            add(values.get(i));
+    public void setFilter(String query) {
+        String normalized = query == null ? "" : query.trim().toLowerCase(java.util.Locale.ROOT);
+        if (normalized.equals(this.filterQuery)) return;
+        this.filterQuery = normalized;
+        rebuildFiltered();
+    }
+
+    private void rebuildFiltered() {
+        setNotifyOnChange(false);
+        clear();
+        if (filterQuery.isEmpty()) {
+            addAll(allItems);
+        } else {
+            for (NavigationHistoryEntry entry : allItems) {
+                File f = entry.file();
+                String name = f != null ? f.getName() : "";
+                String path = f != null ? SafFile.displayPathOf(f) : "";
+                if (f instanceof RemoteFile remote) path = remote.displayPath();
+                String zipPath = entry.zipPath() != null ? entry.zipPath() : "";
+                if (name.toLowerCase(java.util.Locale.ROOT).contains(filterQuery)
+                        || path.toLowerCase(java.util.Locale.ROOT).contains(filterQuery)
+                        || zipPath.toLowerCase(java.util.Locale.ROOT).contains(filterQuery)) {
+                    add(entry);
+                }
+            }
         }
+        notifyDataSetChanged();
     }
 
     @NonNull
@@ -89,11 +121,14 @@ public class HistoryAdapter extends ArrayAdapter<NavigationHistoryEntry> {
         fileDateView.setText(path);
         fileDateView.setContentDescription(context.rss.getString(R.string.filepath));
 
-        fileIconView.setColorFilter(null);
         if (entry.isOpenedFile()) {
-            fileIconView.setImageDrawable(FileIconSpec.forPath(fileName, false, context.theme).drawable(context));
+            File iconTarget = (entry.isZip() && !TextUtils.isEmpty(entry.zipPath()))
+                    ? new File(entry.zipPath()) : file;
+            FileIconLoader.bindUnifiedIcon(context, iconTarget, false, fileIconView);
+        } else if (entry.isZip()) {
+            FileIconLoader.bindUnifiedIcon(context, file, false, fileIconView);
         } else {
-            fileIconView.setImageDrawable((entry.isZip() ? FileIconSpec.ARCHIVE : FileIconSpec.FOLDER).drawable(context));
+            FileIconLoader.bindUnifiedIcon(context, file, true, fileIconView);
         }
         return convertView;
     }

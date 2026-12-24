@@ -1,0 +1,22 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- MT Manager purple database tile -->
+    <path
+        android:fillColor="#FF9E5DB5"
+        android:pathData="M10,0H38C43.523,0 48,4.477 48,10V38C48,43.523 43.523,48 38,48H10C4.477,48 0,43.523 0,38V10C0,4.477 4.477,0 10,0Z" />
+    <!-- Top disc (filled oval) -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M24,11C17.92,11 13,13.01 13,15.5C13,17.99 17.92,20 24,20C30.08,20 35,17.99 35,15.5C35,13.01 30.08,11 24,11Z" />
+    <!-- Middle band -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M13,19.4V25.2C13,27.69 17.92,29.7 24,29.7C30.08,29.7 35,27.69 35,25.2V19.4C32.45,21.05 28.47,22.0 24,22.0C19.53,22.0 15.55,21.05 13,19.4Z" />
+    <!-- Bottom band -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M13,28.8V33.6C13,36.09 17.92,38.1 24,38.1C30.08,38.1 35,36.09 35,33.6V28.8C32.45,30.45 28.47,31.4 24,31.4C19.53,31.4 15.55,30.45 13,28.8Z" />
+</vector>

@@ -176,18 +176,29 @@ public class EntryDialogs {
         }
         MaterialAlertDialogBuilder renameDialog = dialogUtil.getDialogBuilder();
         Context dialogContext = renameDialog.getContext();
-        com.google.android.material.textfield.TextInputLayout rnm =
-                MpFields.outlinedText(dialogContext, context.getString(R.string.enter_name), null, false);
-        rnm.setEndIconMode(com.google.android.material.textfield.TextInputLayout.END_ICON_CLEAR_TEXT);
-        EditText renameInput = rnm.getEditText();
-        if (renameInput == null) return;
+        float d = dialogContext.getResources().getDisplayMetrics().density;
+        boolean dark = io.github.techsubodh.ui.common.theme.ThemeRegistry.isDarkTheme(dialogContext);
+
+        LinearLayout container = new LinearLayout(dialogContext);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setPadding(Math.round(20 * d), Math.round(10 * d), Math.round(20 * d), Math.round(4 * d));
+
+        EditText renameInput = new EditText(dialogContext);
         renameInput.setSingleLine(true);
         renameInput.setText(fileName);
+        renameInput.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 16f);
+        renameInput.setTextColor(dark ? 0xFFE6E6E6 : 0xFF212121);
+        renameInput.setHintTextColor(dark ? 0x80E6E6E6 : 0x80212121);
+        renameInput.setHint(context.getString(R.string.enter_name));
+        renameInput.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF2196F3));
+        renameInput.setHighlightColor(0x4D2196F3);
+        renameInput.setPadding(Math.round(2 * d), Math.round(10 * d), Math.round(2 * d), Math.round(8 * d));
+        io.github.techsubodh.ui.common.util.MtSelectionBarHelper.attach(renameInput);
+
         boolean renameIsFile = isInZip ? (entry != null && !entry.isDirectory()) : (file != null && file.isFile());
-        renameInput.setOnLongClickListener(v -> {
-            RenameHelper.selectBaseName(renameInput, renameIsFile);
-            return true;
-        });
+        container.addView(renameInput, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
         // Renaming an entry rewrites the archive, which breaks the APK's
         // signature. Offer to re-sign when the container being browsed is an
         // APK, the same way the add-to-zip and modified-file dialogs do.
@@ -196,10 +207,6 @@ public class EntryDialogs {
         final boolean zipIsApk = zipFile != null && !deferStage && ApkIconHelper.isApkArchiveName(zipFile.getName());
         final SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(context);
         final boolean[] sign = {zipIsApk && settings.getBoolean("autosign", true)};
-        LinearLayout container = new LinearLayout(dialogContext);
-        container.setOrientation(LinearLayout.VERTICAL);
-        container.addView(rnm, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         if (zipIsApk) {
             View signRow = LayoutInflater.from(dialogContext).inflate(R.layout.dialog_sign_option, container, false);
             MaterialCheckBox autosign = signRow.findViewById(R.id.autosign);
@@ -212,20 +219,10 @@ public class EntryDialogs {
             container.addView(signRow);
         }
         renameDialog
-                .setTitle(context.rss.getString(R.string.rename_1, fileName))
+                .setTitle(context.getString(R.string.rename))
                 .setView(container)
                 .setNegativeButton(android.R.string.cancel, null)
-                .setNeutralButton(android.R.string.paste, (dialog1, which) -> {
-                    int selectionStart = renameInput.getSelectionStart();
-                    int selectionEnd = renameInput.getSelectionEnd();
-                    if (selectionStart != selectionEnd) {
-                        renameInput.getText().delete(selectionStart, selectionEnd);
-                    }
-                    CharSequence text = ((ClipboardManager) context
-                            .getSystemService(Context.CLIPBOARD_SERVICE)).getText();
-                    if (!TextUtils.isEmpty(text))
-                        renameInput.getText().insert(selectionStart, text);
-                })
+                .setNeutralButton(android.R.string.paste, null)
                 .setPositiveButton(android.R.string.ok, (dialog3, which) -> {
                     String s = renameInput.getText().toString();
                     if (s.isEmpty()) {
@@ -244,8 +241,6 @@ public class EntryDialogs {
                                     }
                                 });
                         if (signIt) {
-                            // The rename rewrites the archive; sign it afterwards
-                            // so the APK stays installable.
                             SignWrapper.requireAuth(context, sw -> {
                                 RenameUtil.renameZipEntry(context, entry, target,
                                         state.currentZipPath(), pane1,
@@ -286,29 +281,50 @@ public class EntryDialogs {
                     }
                 });
         AlertDialog ad = renameDialog.create();
-        ad.setOnShowListener(d -> {
+        io.github.techsubodh.feature.apk.ApkInstallDialogHelper.applyMtDialogWindow(ad);
+        android.view.Window win = ad.getWindow();
+        if (win != null) {
+            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+            bg.setColor(dark ? 0xFF2C2C2C : 0xFFFFFFFF);
+            bg.setCornerRadius(5f * d);
+            win.setBackgroundDrawable(bg);
+            win.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
+                win.getDecorView().setElevation(16f * d);
+            }
+        }
+        ad.setOnShowListener(d1 -> {
+            android.widget.Button pos = ad.getButton(AlertDialog.BUTTON_POSITIVE);
+            android.widget.Button neg = ad.getButton(AlertDialog.BUTTON_NEGATIVE);
+            android.widget.Button neu = ad.getButton(AlertDialog.BUTTON_NEUTRAL);
+            for (android.widget.Button b : new android.widget.Button[]{pos, neg, neu}) {
+                if (b != null) {
+                    b.setTextColor(0xFF2196F3);
+                    b.setAllCaps(true);
+                }
+            }
+            if (neu != null) {
+                neu.setOnClickListener(v6 -> {
+                    int selectionStart = Math.max(0, Math.min(renameInput.getSelectionStart(), renameInput.getSelectionEnd()));
+                    int selectionEnd = Math.max(0, Math.max(renameInput.getSelectionStart(), renameInput.getSelectionEnd()));
+                    ClipboardManager cm = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+                    CharSequence text = cm == null ? null : cm.getText();
+                    if (!TextUtils.isEmpty(text)) {
+                        renameInput.getText().replace(selectionStart, selectionEnd, text);
+                    }
+                });
+            }
             renameInput.requestFocus();
             RenameHelper.selectBaseName(renameInput, renameIsFile);
-            InputMethodManager imm = (InputMethodManager) context.getSystemService(Context.INPUT_METHOD_SERVICE);
-            if (imm != null) imm.showSoftInput(renameInput, InputMethodManager.SHOW_IMPLICIT);
-        });
-        try {
-            if (ad.getWindow() != null) ad.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
-        } catch (Exception ignored) {}
-        dialogUtil.styleAlertDialog(ad);
-        android.widget.Button pasteBtn = ad.getButton(AlertDialog.BUTTON_NEUTRAL);
-        if (pasteBtn != null) {
-            pasteBtn.setOnClickListener(v6 -> {
-                int selectionStart = renameInput.getSelectionStart();
-                int selectionEnd = renameInput.getSelectionEnd();
-                if (selectionStart != selectionEnd) {
-                    renameInput.getText().delete(selectionStart, selectionEnd);
-                }
-                ClipboardManager cm = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
-                CharSequence text = cm == null ? null : cm.getText();
-                if (!TextUtils.isEmpty(text))
-                    renameInput.getText().insert(selectionStart, text);
+            renameInput.post(() -> {
+                RenameHelper.selectBaseName(renameInput, renameIsFile);
+                InputMethodManager imm = (InputMethodManager) context.getSystemService(Context.INPUT_METHOD_SERVICE);
+                if (imm != null) imm.showSoftInput(renameInput, InputMethodManager.SHOW_IMPLICIT);
             });
+        });
+        dialogUtil.styleAlertDialog(ad);
+        if (!ad.isShowing()) {
+            try { ad.show(); } catch (Exception ignored) {}
         }
     }
 

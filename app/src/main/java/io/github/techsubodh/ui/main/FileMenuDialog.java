@@ -1,9 +1,15 @@
 package io.github.techsubodh.ui.main;
 
 import android.content.Context;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
+import android.transition.AutoTransition;
+import android.transition.TransitionManager;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
@@ -14,21 +20,38 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import io.github.techsubodh.ui.common.base.BaseDialog;
-import io.github.techsubodh.ui.common.util.AppFont;
-import io.github.techsubodh.ui.common.util.DialogUtil;
-
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 
-import io.github.techsubodh.ui.main.MainActivity;
 import com.honey.product.R;
-import io.github.techsubodh.ui.main.DialogAdapter;
+import io.github.techsubodh.ui.common.base.BaseDialog;
+import io.github.techsubodh.ui.common.theme.ThemeRegistry;
+import io.github.techsubodh.ui.common.util.AppFont;
+import io.github.techsubodh.ui.common.util.DialogUtil;
 import io.github.techsubodh.util.misc.AppExecutors;
 
-/** Shared file-menu presentation, including the user's order and grid/sheet preference. */
+/** Shared file-menu presentation: compact MT Manager 2-column grid with expandable extras. */
 public final class FileMenuDialog {
+
+    /** Exact 10 core actions shown by default in compact MT Manager 2-column mode. */
+    private static final List<String> CORE_GRID_ORDER = Arrays.asList(
+            FileMenuOrder.COPY,
+            FileMenuOrder.MOVE,
+            FileMenuOrder.DELETE,
+            FileMenuOrder.RENAME,
+            FileMenuOrder.TOOLS,
+            FileMenuOrder.COMPRESS,
+            FileMenuOrder.PROPERTIES,
+            FileMenuOrder.SHARE,
+            FileMenuOrder.OPEN_WITH,
+            FileMenuOrder.BOOKMARK
+    );
+
     private static void promoteLocateItems(List<FileMenuOrder.MenuItem> items) {
         FileMenuOrder.MenuItem locateOther = null;
         FileMenuOrder.MenuItem locateSame = null;
@@ -61,11 +84,6 @@ public final class FileMenuDialog {
         show(activity, title, visible, inArchive, disabled, action, null);
     }
 
-    /**
-     * @param longPressAction invoked instead of {@code action} when a row is
-     *                        long-pressed; the dialog is dismissed first. May
-     *                        be null — rows then only respond to taps.
-     */
     public static void show(MainActivity activity, String title, List<FileMenuOrder.MenuItem> visible,
                             boolean inArchive, Set<String> disabled, Consumer<String> action,
                             Consumer<String> longPressAction) {
@@ -77,10 +95,6 @@ public final class FileMenuDialog {
         show(activity, title, visible, inArchive, disabled, action, longPressAction, markers);
     }
 
-    /**
-     * @param longPressIds rows that actually carry a long-press action. Only
-     *                     these get the MT blue dot and a long-click handler.
-     */
     public static void show(MainActivity activity, String title, List<FileMenuOrder.MenuItem> visible,
                             boolean inArchive, Set<String> disabled, Consumer<String> action,
                             Consumer<String> longPressAction, Set<String> longPressIds) {
@@ -98,13 +112,23 @@ public final class FileMenuDialog {
                     ? BaseDialog.inflate(dialogContext, R.layout.dialog_file_menu)
                     : LayoutInflater.from(dialogContext).inflate(R.layout.dialog_file_menu, null);
             applyBodyChrome(view);
+
+            ViewGroup root = view.findViewById(R.id.fileMenuRoot);
+            View headerRow = view.findViewById(R.id.fileMenuHeaderRow);
             ((TextView) view.findViewById(R.id.fileMenuTitle)).setText(title);
             RecyclerView list = view.findViewById(R.id.fileMenuList);
+            RecyclerView extrasList = view.findViewById(R.id.fileMenuExtrasList);
+            View expandBar = view.findViewById(R.id.fileMenuExpandBar);
+            View expandDivider = view.findViewById(R.id.fileMenuExpandDivider);
+            ImageView expandIcon = view.findViewById(R.id.fileMenuExpandIcon);
             View hint = view.findViewById(R.id.fileMenuLongPressHint);
+            View hintDivider = view.findViewById(R.id.fileMenuHintDivider);
+
             boolean hasLongPress = longPressAction != null && longPressIds != null && !longPressIds.isEmpty();
             if (hint != null) {
                 if (hasLongPress && FileMenuOrder.showLongPressHint(activity)) {
                     hint.setVisibility(View.VISIBLE);
+                    if (hintDivider != null) hintDivider.setVisibility(View.VISIBLE);
                     TextView hintText = hint.findViewById(R.id.fileMenuLongPressHintText);
                     if (hintText != null) {
                         String raw = activity.getString(R.string.long_press_menu_hint);
@@ -118,37 +142,104 @@ public final class FileMenuDialog {
                     }
                     hint.findViewById(R.id.fileMenuLongPressHintClose).setOnClickListener(v -> {
                         hint.setVisibility(View.GONE);
+                        if (hintDivider != null) hintDivider.setVisibility(View.GONE);
                         FileMenuOrder.dismissLongPressHint(activity);
                     });
                 } else {
                     hint.setVisibility(View.GONE);
+                    if (hintDivider != null) hintDivider.setVisibility(View.GONE);
                 }
             }
+
             Runnable[] dismiss = {() -> {}};
             view.findViewById(R.id.fileMenuEditButton).setOnClickListener(v -> {
                 dismiss[0].run();
                 FileMenuCustomizer.show(activity);
             });
+
             if (grid) {
                 view.findViewById(R.id.fileMenuHandle).setVisibility(View.GONE);
+                if (headerRow != null) headerRow.setVisibility(View.GONE);
+
+                // Partition into exact 10 core MT actions + collapsible extras
+                Map<String, FileMenuOrder.MenuItem> byId = new HashMap<>();
+                for (FileMenuOrder.MenuItem item : items) {
+                    byId.putIfAbsent(item.id(), item);
+                }
+                List<FileMenuOrder.MenuItem> coreItems = new ArrayList<>();
+                for (String coreId : CORE_GRID_ORDER) {
+                    FileMenuOrder.MenuItem hit = byId.remove(coreId);
+                    if (hit != null) coreItems.add(hit);
+                }
+                List<FileMenuOrder.MenuItem> extraItems = new ArrayList<>();
+                for (FileMenuOrder.MenuItem item : items) {
+                    if (byId.containsKey(item.id())) {
+                        extraItems.add(item);
+                    }
+                }
+                if (coreItems.isEmpty()) {
+                    coreItems.addAll(extraItems);
+                    extraItems.clear();
+                }
+
                 list.setLayoutManager(new GridLayoutManager(activity, 2));
-                int edge = (int) (12 * activity.getResources().getDisplayMetrics().density + 0.5f);
-                list.setPadding(edge, list.getPaddingTop(), edge, list.getPaddingBottom());
-            } else list.setLayoutManager(new LinearLayoutManager(activity));
-            DialogAdapter adapter = new DialogAdapter(activity, items, inArchive, grid, disabled, position -> {
-                dismiss[0].run();
-                action.accept(items.get(position).id());
-            }, longPressIds);
-            if (hasLongPress) {
-                adapter.setOnItemLongClickListener(position -> {
+                DialogAdapter coreAdapter = new DialogAdapter(activity, coreItems, inArchive, true, disabled, position -> {
                     dismiss[0].run();
-                    longPressAction.accept(items.get(position).id());
-                });
-            }
-            list.setAdapter(adapter);
-            if (grid) {
+                    action.accept(coreItems.get(position).id());
+                }, longPressIds);
+                if (hasLongPress) {
+                    coreAdapter.setOnItemLongClickListener(position -> {
+                        dismiss[0].run();
+                        longPressAction.accept(coreItems.get(position).id());
+                    });
+                }
+                list.setAdapter(coreAdapter);
+
+                if (!extraItems.isEmpty() && extrasList != null && expandBar != null) {
+                    extrasList.setLayoutManager(new GridLayoutManager(activity, 2));
+                    DialogAdapter extraAdapter = new DialogAdapter(activity, extraItems, inArchive, true, disabled, position -> {
+                        dismiss[0].run();
+                        action.accept(extraItems.get(position).id());
+                    }, longPressIds);
+                    if (hasLongPress) {
+                        extraAdapter.setOnItemLongClickListener(position -> {
+                            dismiss[0].run();
+                            longPressAction.accept(extraItems.get(position).id());
+                        });
+                    }
+                    extrasList.setAdapter(extraAdapter);
+                    if (expandDivider != null) expandDivider.setVisibility(View.VISIBLE);
+                    expandBar.setVisibility(View.VISIBLE);
+                    boolean[] expanded = {false};
+                    expandBar.setOnClickListener(v -> {
+                        expanded[0] = !expanded[0];
+                        if (root != null) {
+                            AutoTransition t = new AutoTransition();
+                            t.setDuration(180);
+                            TransitionManager.beginDelayedTransition(root, t);
+                        }
+                        extrasList.setVisibility(expanded[0] ? View.VISIBLE : View.GONE);
+                        if (expandIcon != null) {
+                            expandIcon.animate().rotation(expanded[0] ? 180f : 0f).setDuration(180).start();
+                        }
+                    });
+                }
+
                 AlertDialog dialog = builder.setView(view).create();
                 io.github.techsubodh.feature.apk.ApkInstallDialogHelper.applyMtDialogWindow(dialog);
+                Window win = dialog.getWindow();
+                if (win != null) {
+                    float density = activity.getResources().getDisplayMetrics().density;
+                    boolean dark = ThemeRegistry.isDarkTheme(activity);
+                    GradientDrawable bg = new GradientDrawable();
+                    bg.setColor(dark ? 0xFF2C2C2C : 0xFFFFFFFF);
+                    bg.setCornerRadius(5f * density);
+                    win.setBackgroundDrawable(bg);
+                    win.setDimAmount(0.45f);
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        win.getDecorView().setElevation(16f * density);
+                    }
+                }
                 if (!activity.isFinishing() && !activity.isDestroyed()) {
                     dialog.show();
                     DialogUtil.keepButtonsHorizontal(dialog);
@@ -161,6 +252,18 @@ public final class FileMenuDialog {
                 };
                 applyChrome(dialog);
             } else {
+                list.setLayoutManager(new LinearLayoutManager(activity));
+                DialogAdapter adapter = new DialogAdapter(activity, items, inArchive, false, disabled, position -> {
+                    dismiss[0].run();
+                    action.accept(items.get(position).id());
+                }, longPressIds);
+                if (hasLongPress) {
+                    adapter.setOnItemLongClickListener(position -> {
+                        dismiss[0].run();
+                        longPressAction.accept(items.get(position).id());
+                    });
+                }
+                list.setAdapter(adapter);
                 sheet.setContentView(view);
                 dismiss[0] = sheet::dismiss;
                 sheet.show();
@@ -168,9 +271,6 @@ public final class FileMenuDialog {
         });
     }
 
-    // Static header/note texts inflated through the dialog context bypass
-    // the activity inflater's app-font factory; rows keep it via the
-    // adapter's activity inflater. No-op without a custom font.
     private static void applyBodyChrome(View root) {
         if (root instanceof TextView text) AppFont.applyTo(text);
         if (root instanceof ViewGroup group) {

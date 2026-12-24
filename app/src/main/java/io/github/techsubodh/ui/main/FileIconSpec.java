@@ -49,13 +49,14 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
     public static final FileIconSpec JAR = spec(R.drawable.ic_file_jar, 0xFF8C5A44, R.string.shortcut_icon_archive);
     public static final FileIconSpec KOTLIN = spec(R.drawable.code_24px, 0xFF7F52FF, R.string.shortcut_icon_kotlin);
     public static final FileIconSpec XML = spec(R.drawable.mt_file_xml, 0xFF3B6CE2, R.string.shortcut_icon_xml);
+    public static final FileIconSpec HTML = spec(R.drawable.mt_file_html, 0xFF2196F3, R.string.shortcut_icon_xml);
     public static final FileIconSpec JSON = spec(R.drawable.mt_file_text, 0xFF3B6CE2, R.string.shortcut_icon_json);
     public static final FileIconSpec PYTHON = spec(R.drawable.code_24px, 0xFF306998, R.string.shortcut_icon_python);
     public static final FileIconSpec SMALI = spec(R.drawable.code_24px, 0xFF00897B, R.string.shortcut_icon_smali);
     public static final FileIconSpec JS = spec(R.drawable.code_24px, 0xFFF9A825, R.string.shortcut_icon_js);
     public static final FileIconSpec ELF = spec(R.drawable.terminal_24px, 0xFF37474F, R.string.shortcut_icon_elf);
     public static final FileIconSpec DISK = spec(R.drawable.ic_disk_drive_24px, 0xFF455A64, R.string.shortcut_icon_disk);
-    public static final FileIconSpec DATABASE = spec(R.drawable.ic_database_24px, 0xFF00695C, R.string.shortcut_icon_database);
+    public static final FileIconSpec DATABASE = spec(R.drawable.mt_file_db, 0xFF9E5DB5, R.string.shortcut_icon_database);
     public static final FileIconSpec FONT = spec(R.drawable.ic_font_aa_24px, 0xFFD84315, R.string.shortcut_icon_font);
     public static final FileIconSpec BINARY = spec(R.drawable.mt_file_blank, 0xFF607D8B, R.string.shortcut_icon_binary);
     public static final FileIconSpec SO = spec(R.drawable.mt_file_so, 0xFF607D8B, R.string.shortcut_icon_binary);
@@ -73,7 +74,7 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
 
     public static List<FileIconSpec> all() {
         return List.of(FOLDER, FILE, APK, SPLIT_APK, IMAGE, VIDEO, RIVE, AUDIO, DEX, ARSC, ARCHIVE, STICKER, PDF, TEXT,
-                JAVA, KOTLIN, XML, JSON, PYTHON, SMALI, JS,
+                JAVA, KOTLIN, XML, HTML, JSON, PYTHON, SMALI, JS,
                 ELF, DISK, DATABASE, FONT, SO, BINARY, PROTO, DOCUMENT, SHEET, SLIDE, SCRIPT, BACKUP, CERTIFICATE);
     }
 
@@ -83,7 +84,8 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
         return switch (extWithDot) {
             case ".java" -> JAVA;
             case ".kt", ".kts" -> KOTLIN;
-            case ".xml", ".axml", ".html", ".htm", ".xhtml" -> XML;
+            case ".html", ".htm", ".xhtml" -> HTML;
+            case ".xml", ".axml" -> XML;
             case ".json", ".yaml", ".yml", ".toml" -> JSON;
             case ".py", ".pyw" -> PYTHON;
             case ".smali" -> SMALI;
@@ -114,6 +116,7 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
         FileIconSpec codeSpec = codeSpecForExt(extension);
         if (codeSpec != null) return codeSpec;
         if (".properties".equals(extension)) return TEXT;
+        if (isDbSidecarExt(extension)) return FILE;
         if (isDatabaseExt(extension)) return DATABASE;
         if (isFontExt(extension)) return FONT;
         if (".so".equals(extension)) return SO;
@@ -132,13 +135,17 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
         return FILE;
     }
 
+    static boolean isDbSidecarExt(String ext) {
+        return ".db-shm".equals(ext) || ".db-wal".equals(ext) || ".db-journal".equals(ext)
+                || ".workdb-wal".equals(ext) || ".workdb-shm".equals(ext);
+    }
+
     static boolean isDatabaseExt(String ext) {
         return ".db".equals(ext) || ".sqlite".equals(ext) || ".sqlite3".equals(ext)
-                || ".db-wal".equals(ext) || ".db-shm".equals(ext) || ".db-journal".equals(ext)
-                || ".workdb".equals(ext) || ".workdb-wal".equals(ext) || ".workdb-shm".equals(ext)
-                || ".ldb".equals(ext) || ".dbf".equals(ext) || ".mdb".equals(ext) || ".accdb".equals(ext)
-                || ".rdb".equals(ext) || ".realm".equals(ext) || ".kdbx".equals(ext)
-                || ".wallet".equals(ext) || ".keychain".equals(ext);
+                || ".workdb".equals(ext) || ".ldb".equals(ext) || ".dbf".equals(ext)
+                || ".mdb".equals(ext) || ".accdb".equals(ext) || ".rdb".equals(ext)
+                || ".realm".equals(ext) || ".kdbx".equals(ext) || ".wallet".equals(ext)
+                || ".keychain".equals(ext);
     }
 
     static int standardTileDrawable(FileIconSpec spec) {
@@ -149,6 +156,8 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
         if (spec == PDF) return R.drawable.ic_file_pdf;
         if (spec == ZIP) return R.drawable.ic_file_zip;
         if (spec == XML) return R.drawable.mt_file_xml;
+        if (spec == HTML) return R.drawable.mt_file_html;
+        if (spec == DATABASE) return R.drawable.mt_file_db;
         if (spec == DEX) return R.drawable.mt_file_dex;
         if (spec == ARSC) return R.drawable.mt_file_arsc;
         if (spec == SO) return R.drawable.mt_file_so;
@@ -234,6 +243,7 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
         if (this == JAVA) return "java";
         if (this == KOTLIN) return "kotlin";
         if (this == XML) return "xml";
+        if (this == HTML) return "html";
         if (this == JSON) return "json";
         if (this == PYTHON) return "python";
         if (this == SMALI) return "smali";

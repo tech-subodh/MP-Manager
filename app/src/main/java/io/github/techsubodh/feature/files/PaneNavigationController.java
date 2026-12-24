@@ -142,6 +142,16 @@ public class PaneNavigationController {
 
     public void push(boolean pane1, NavigationHistoryEntry entry) {
         if (entry == null) return;
+        boolean historyEnabled = true;
+        if (persistenceContext != null) {
+            try {
+                historyEnabled = androidx.preference.PreferenceManager
+                        .getDefaultSharedPreferences(persistenceContext)
+                        .getBoolean("pref_enable_history", true);
+            } catch (Exception ignored) {
+            }
+        }
+        if (!historyEnabled && entry.isOpenedFile()) return;
         List<NavigationHistoryEntry> history = historyFor(pane1);
         int historyIndex = pane1 ? pane1HistoryIndex : pane2HistoryIndex;
         if (historyIndex < -1) historyIndex = -1;
@@ -160,6 +170,14 @@ public class PaneNavigationController {
             history.add(insertPos, stamped(entry));
             setIndex(pane1, insertPos);
             if (prunePane(pane1, System.currentTimeMillis())) persist();
+            refresh();
+            return;
+        }
+        if (!historyEnabled) {
+            // Keep minimal single-slot cursor without growing persistent History.
+            history.clear();
+            history.add(stamped(entry));
+            setIndex(pane1, 0);
             refresh();
             return;
         }

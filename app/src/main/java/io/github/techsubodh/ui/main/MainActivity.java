@@ -345,6 +345,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
     private int pendingBackgroundDrawerClose;
 
     public RightMenuController getRightMenu() { return rightMenu; }
+    public SortFilterController getSortFilter() { return sortFilter; }
     public SidebarController getSidebar() { return sidebar; }
     /** Same-pane copy/move: long-press Copy/Move in the file menu, navigate, paste. */
     private final SamePanePasteController samePanePaste = new SamePanePasteController(this);
@@ -1985,7 +1986,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
 
             View moreOptionsMenu = findViewById(R.id.moreOptionsMenu);
             moreOptionsMenu.setOnLongClickListener(this::showMsgOnLongPress);
-            moreOptionsMenu.setOnClickListener(v -> toggleRightMenuDrawer());
+            moreOptionsMenu.setOnClickListener(v -> io.github.techsubodh.feature.files.TopOverflowPopup.show(this, v));
             setupPluginToolbarButton();
 
             View upButton = findViewById(R.id.upButton);

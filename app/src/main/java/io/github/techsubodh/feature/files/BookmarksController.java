@@ -25,6 +25,8 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import io.github.techsubodh.ui.common.components.MpFeedback;
 import io.github.techsubodh.ui.common.util.PopupMenus;
+import io.github.techsubodh.ui.common.util.MtPopupMenu;
+import io.github.techsubodh.feature.apk.ApkInstallDialogHelper;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -95,6 +97,9 @@ public class BookmarksController {
     private boolean organizeMode;
     private BookmarkListController activeOrganizeController;
     private boolean drawerVisible;
+    private View bookmarksSearchBar;
+    private EditText bookmarksSearchInput;
+    private String searchQuery = "";
     /** True once group/label metadata is loaded (views not required). */
     private boolean metaLoaded;
 
@@ -294,19 +299,35 @@ public class BookmarksController {
             }
         });
 
-        activity.findViewById(R.id.bookmarksReorderButton).setOnClickListener(v -> toggleOrganizeMode());
+        bookmarksSearchBar = activity.findViewById(R.id.bookmarksSearchBar);
+        bookmarksSearchInput = activity.findViewById(R.id.bookmarksSearchInput);
+        View searchClose = activity.findViewById(R.id.bookmarksSearchClose);
+        activity.findViewById(R.id.bookmarksReorderButton).setOnClickListener(v -> toggleSearchBar(true));
+        if (searchClose != null) searchClose.setOnClickListener(v -> toggleSearchBar(false));
+        if (bookmarksSearchInput != null) {
+            bookmarksSearchInput.addTextChangedListener(new TextWatcher() {
+                @Override public void beforeTextChanged(CharSequence cs, int a, int b, int c) {}
+                @Override public void onTextChanged(CharSequence cs, int a, int b, int c) {
+                    applySearchFilter(cs != null ? cs.toString() : "");
+                }
+                @Override public void afterTextChanged(Editable e) {}
+            });
+        }
         activity.findViewById(R.id.bookmarksMenuButton).setOnClickListener(this::showBookmarksBarMenu);
         activity.findViewById(R.id.bookmarksCloseButton).setOnClickListener(v -> activity.closeBookmarksDrawer());
         activity.findViewById(R.id.batchCopy).setOnClickListener(v -> batchCopyOrMove(true));
         activity.findViewById(R.id.batchMove).setOnClickListener(v -> batchCopyOrMove(false));
         activity.findViewById(R.id.batchDelete).setOnClickListener(v -> batchDeleteSelected());
         activity.findViewById(R.id.batchCancel).setOnClickListener(v -> exitBookmarkBatchMode());
-        applyBookmarksBarHeight(PreferenceManager.getDefaultSharedPreferences(activity).getInt("bookmarks_bar_pct", 35));
+        applyBookmarksBarHeight(PreferenceManager.getDefaultSharedPreferences(activity).getInt("bookmarks_bar_pct", 50));
         updateReorderButtonForTab(bookmarksTabs != null ? bookmarksTabs.getSelectedTabPosition() : 0);
     }
 
     public void setDrawerVisible(boolean visible) {
         drawerVisible = visible;
+        if (!visible && bookmarksSearchBar != null && bookmarksSearchBar.getVisibility() == View.VISIBLE) {
+            toggleSearchBar(false);
+        }
         if (mainBookmarkController != null) {
             mainBookmarkController.adapter.setMarqueeActive(visible, mainBookmarkController.recyclerView);
         }
@@ -493,6 +514,7 @@ public class BookmarksController {
         BookmarkListController controller = new BookmarkListController(group, rv, store.loadGroup(group));
         controller.adapter.setMarqueeActive(drawerVisible, rv);
         groupControllers.put(group, controller);
+        controller.adapter.setFilter(searchQuery);
         rv.setAdapter(controller.adapter);
         attachBookmarkTouchHelper(controller);
         return rv;
@@ -612,42 +634,58 @@ public class BookmarksController {
         activity.findViewById(R.id.batchMove).setVisibility(View.VISIBLE);
     }
 
+    private void toggleSearchBar(boolean show) {
+        if (bookmarksSearchBar == null) return;
+        android.view.inputmethod.InputMethodManager imm =
+                (android.view.inputmethod.InputMethodManager) activity.getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (show) {
+            bookmarksSearchBar.setVisibility(View.VISIBLE);
+            bookmarksSearchBar.setAlpha(0f);
+            bookmarksSearchBar.animate().alpha(1f).setDuration(140).start();
+            if (bookmarksSearchInput != null) {
+                bookmarksSearchInput.requestFocus();
+                if (imm != null) imm.showSoftInput(bookmarksSearchInput, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT);
+            }
+        } else {
+            bookmarksSearchBar.setVisibility(View.GONE);
+            if (bookmarksSearchInput != null) {
+                if (imm != null) imm.hideSoftInputFromWindow(bookmarksSearchInput.getWindowToken(), 0);
+                bookmarksSearchInput.setText("");
+                bookmarksSearchInput.clearFocus();
+            }
+            applySearchFilter("");
+        }
+    }
+
+    private void applySearchFilter(String query) {
+        searchQuery = query == null ? "" : query;
+        HistoryAdapter ha = historyAdapter();
+        if (ha != null) ha.setFilter(searchQuery);
+        if (bookmarksAdapter != null) bookmarksAdapter.setFilter(searchQuery);
+        for (BookmarkListController ctrl : groupControllers.values()) {
+            ctrl.adapter.setFilter(searchQuery);
+        }
+    }
+
     private void showBookmarksBarMenu(View anchor) {
         int tabIndex = selectedTabIndex();
-        if (isHistoryTab(tabIndex)) {
-            PopupMenus.show(anchor, menu -> {
-                menu.add(0, 1, 0, R.string.clear_history)
-                        .setIcon(R.drawable.baseline_delete_24);
-                menu.add(0, 2, 1, R.string.history_settings)
-                        .setIcon(R.drawable.baseline_settings_24);
-            }, item -> {
-                switch (item.getItemId()) {
-                    case 1 -> showClearHistoryDialog();
-                    case 2 -> showHistorySettingsDialog();
-                    default -> { return false; }
-                }
-                return true;
-            });
-            return;
-        }
         String currentGroup = groupForTab(tabIndex);
-        PopupMenus.show(anchor, menu -> {
-            menu.add(0, 1, 0, R.string.add_group).setIcon(R.drawable.add_24px);
-            menu.add(0, 2, 1, R.string.adjust_height);
-            if (currentGroup != null) {
-                menu.add(0, 3, 2, R.string.delete_group).setIcon(R.drawable.baseline_delete_24);
-            }
-        }, item -> {
-            switch (item.getItemId()) {
-                case 1 -> showAddGroupDialog();
-                case 2 -> showAdjustHeightDialog();
-                case 3 -> {
-                    if (currentGroup != null) confirmDeleteGroup(currentGroup);
-                }
-                default -> { return false; }
-            }
-            return true;
-        });
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
+        boolean historyEnabled = prefs.getBoolean("pref_enable_history", true);
+        List<MtPopupMenu.Item> items = new ArrayList<>();
+        items.add(MtPopupMenu.Item.action(activity.getString(R.string.add_group),
+                R.drawable.add_24px, this::showAddGroupDialog));
+        items.add(MtPopupMenu.Item.action(activity.getString(R.string.adjust_height),
+                R.drawable.ic_adjust_height_24, this::showAdjustHeightDialog));
+        items.add(MtPopupMenu.Item.checkbox("Enable history", R.drawable.ic_history,
+                historyEnabled, () -> prefs.edit().putBoolean("pref_enable_history", !historyEnabled).apply()));
+        items.add(MtPopupMenu.Item.action(activity.getString(R.string.clear_history),
+                R.drawable.baseline_delete_24, this::showClearHistoryDialog));
+        if (currentGroup != null) {
+            items.add(MtPopupMenu.Item.action(activity.getString(R.string.delete_group),
+                    R.drawable.baseline_delete_24, () -> confirmDeleteGroup(currentGroup)));
+        }
+        MtPopupMenu.show(anchor, items, 210, android.view.Gravity.END);
     }
 
     private int selectedTabIndex() {
@@ -813,70 +851,43 @@ public class BookmarksController {
 
     private void showAdjustHeightDialog() {
         SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
-        int currentPct = settings.getInt("bookmarks_bar_pct", 35);
+        int currentPct = Math.max(25, Math.min(100, settings.getInt("bookmarks_bar_pct", 50)));
         MaterialAlertDialogBuilder builder = BaseDialog.builder(activity);
         Context dialogContext = builder.getContext();
         View view = BaseDialog.inflate(dialogContext, R.layout.dialog_adjust_height);
-        TextInputEditText input = view.findViewById(R.id.heightInput);
         SeekBar seekBar = view.findViewById(R.id.heightSeekBar);
-        input.setText(String.valueOf(currentPct));
-        seekBar.setProgress(currentPct - 15);
+        seekBar.setMax(75);
+        seekBar.setProgress(currentPct - 25);
+
+        builder
+                .setTitle(activity.getString(R.string.adjust_height) + " (" + currentPct + "%)")
+                .setView(view)
+                .setPositiveButton(R.string.close, null);
+
+        AlertDialog dialog = DialogUtil.showHorizontal(builder);
+        ApkInstallDialogHelper.applyMtDialogWindow(dialog);
+        android.widget.Button closeBtn = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        if (closeBtn != null) {
+            closeBtn.setTextColor(0xFF2196F3);
+            closeBtn.setAllCaps(true);
+        }
+        android.view.Window win = dialog.getWindow();
+        if (win != null) {
+            win.setDimAmount(0.28f);
+        }
 
         seekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
-            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                int pct = progress + 15;
-                input.setText(String.valueOf(pct));
-                input.setSelection(input.length());
-                applyBookmarksBarHeight(pct); // live preview while scrolling
+            public void onProgressChanged(SeekBar sb, int progress, boolean fromUser) {
+                int pct = Math.max(25, Math.min(100, progress + 25));
+                dialog.setTitle(activity.getString(R.string.adjust_height) + " (" + pct + "%)");
+                applyBookmarksBarHeight(pct);
+                settings.edit().putInt("bookmarks_bar_pct", pct).apply();
             }
 
-            @Override
-            public void onStartTrackingTouch(SeekBar seekBar) {
-            }
-
-            @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {
-            }
+            @Override public void onStartTrackingTouch(SeekBar sb) {}
+            @Override public void onStopTrackingTouch(SeekBar sb) {}
         });
-
-        input.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                try {
-                    int pct = Integer.parseInt(s.toString());
-                    if (pct >= 15 && pct <= 90) {
-                        seekBar.setProgress(pct - 15);
-                        applyBookmarksBarHeight(pct);
-                    }
-                } catch (NumberFormatException ignored) {
-                }
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-            }
-        });
-
-        builder
-                .setTitle(activity.getString(R.string.adjust_height))
-                .setView(KeyboardUtil.boundedScroll(dialogContext, view))
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(android.R.string.ok, (d, which) -> {
-                    try {
-                        int pct = Math.max(15, Math.min(90, Integer.parseInt(input.getText().toString().trim())));
-                        settings.edit().putInt("bookmarks_bar_pct", pct).apply();
-                        applyBookmarksBarHeight(pct);
-                    } catch (NumberFormatException ignored) {
-                    }
-                });
-        // Cancel restores the saved height after any live preview
-        builder.setOnDismissListener(d -> applyBookmarksBarHeight(settings.getInt("bookmarks_bar_pct", 35)));
-        KeyboardUtil.resizeForIme(DialogUtil.showHorizontal(builder));
     }
 
     private boolean handleBookmarkListClick(BookmarkListController controller, int position) {
@@ -1268,18 +1279,15 @@ public class BookmarksController {
 
     private void updateReorderButtonForTab(int tabPosition) {
         ImageButton btn = activity.findViewById(R.id.bookmarksReorderButton);
-        if (btn != null) {
-            btn.setVisibility(isHistoryTab(tabPosition) ? View.GONE : View.VISIBLE);
-        }
+        if (btn != null) btn.setVisibility(View.VISIBLE);
         updateReorderButtonUi();
     }
 
     private void updateReorderButtonUi() {
         ImageButton btn = activity.findViewById(R.id.bookmarksReorderButton);
         if (btn == null) return;
-        btn.setImageResource(organizeMode ? R.drawable.baseline_check_circle_24 : R.drawable.edit_24px);
-        btn.setContentDescription(activity.getString(
-                organizeMode ? R.string.done_organizing_sidebar : R.string.reorder_bookmarks));
+        btn.setImageResource(R.drawable.baseline_search_24);
+        btn.setContentDescription(activity.getString(R.string.search));
     }
 
     private void persistBookmarkOrder(BookmarkListController controller) {
@@ -1337,9 +1345,21 @@ public class BookmarksController {
         for (String token : saved) {
             if (token != null && valid.remove(token)) tabOrder.add(token);
         }
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
+        if (!prefs.getBoolean("bookmarks_history_first_v1", false)) {
+            prefs.edit().putBoolean("bookmarks_history_first_v1", true)
+                    .putInt("bookmarks_last_tab", 0).apply();
+            if (tabOrder.size() == 2
+                    && TAB_BOOKMARKS.equals(tabOrder.get(0))
+                    && TAB_HISTORY.equals(tabOrder.get(1))) {
+                tabOrder.clear();
+                tabOrder.add(TAB_HISTORY);
+                tabOrder.add(TAB_BOOKMARKS);
+            }
+        }
         List<String> defaults = new ArrayList<>();
-        defaults.add(TAB_BOOKMARKS);
         defaults.add(TAB_HISTORY);
+        defaults.add(TAB_BOOKMARKS);
         for (String group : bookmarkGroups) defaults.add(TAB_GROUP_PREFIX + group);
         for (String token : defaults) {
             if (!tabOrder.contains(token)) tabOrder.add(token);

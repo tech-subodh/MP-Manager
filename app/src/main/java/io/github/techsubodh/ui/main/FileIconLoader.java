@@ -358,6 +358,38 @@ public class FileIconLoader {
         }
     }
 
+    private static final Map<MainActivity, FileIconLoader> unifiedLoaders = new java.util.WeakHashMap<>();
+
+    /**
+     * Binds a file or directory icon using the exact same unified icon/thumbnail
+     * engine and async LRU cache as the main dual-pane file list.
+     */
+    public static void bindUnifiedIcon(MainActivity activity, File file, boolean isDirectory, ImageView iconView) {
+        if (activity == null || iconView == null || file == null) return;
+        FileIconLoader loader;
+        synchronized (unifiedLoaders) {
+            loader = unifiedLoaders.get(activity);
+            if (loader == null) {
+                loader = new FileIconLoader(activity, false, true);
+                unifiedLoaders.put(activity, loader);
+            }
+        }
+        loader.bindUnifiedIconInternal(file, isDirectory, iconView);
+    }
+
+    private void bindUnifiedIconInternal(File file, boolean isDirectory, ImageView iconView) {
+        syncThemeIcons();
+        iconView.setColorFilter(null);
+        String path = file.getPath();
+        if (isDirectory) {
+            iconView.setTag(path);
+            iconView.setImageDrawable(cloneForView(cachedFolderIcon));
+            return;
+        }
+        iconView.setTag(path);
+        setupNonFolderIconView(path, iconView);
+    }
+
     /** Refreshes display prefs (scale, date format, permissions) after Settings edits. */
     public void reloadDisplayPrefs() {
         this.dateTextSize = UiPrefs.dateSize(UiPrefs.getScale(context));
@@ -1929,6 +1961,8 @@ public class FileIconLoader {
                         }
                     }
                 }
+            } else if (FileIconSpec.isDbSidecarExt(ext)) {
+                resolved = cachedFileIcon;
             } else if (FileIconSpec.isDatabaseExt(ext)) {
                 resolved = cachedDbIcon;
             } else if (FileIconSpec.isFontExt(ext)) {
@@ -2353,7 +2387,7 @@ public class FileIconLoader {
         cachedTextIcon = FileIconSpec.TEXT.drawable(context);
         cachedCodeIcons.put(FileIconSpec.JAVA, cachedJavaIcon);
         for (FileIconSpec codeSpec : new FileIconSpec[]{
-                FileIconSpec.KOTLIN, FileIconSpec.XML,
+                FileIconSpec.KOTLIN, FileIconSpec.XML, FileIconSpec.HTML,
                 FileIconSpec.JSON, FileIconSpec.PYTHON, FileIconSpec.SMALI, FileIconSpec.JS}) {
             cachedCodeIcons.put(codeSpec, codeSpec.drawable(context));
         }

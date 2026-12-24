@@ -50,11 +50,43 @@ public class BookmarksAdapter extends RecyclerView.Adapter<BookmarksAdapter.View
     public final ArrayList<File> values;
     private final Callbacks callbacks;
     private boolean marqueeActive;
+    private String filterQuery = "";
+    private final ArrayList<Integer> visibleIndices = new ArrayList<>();
 
     public BookmarksAdapter(MainActivity context, ArrayList<File> values, Callbacks callbacks) {
         this.context = context;
         this.values = values;
         this.callbacks = callbacks;
+    }
+
+    public void setFilter(String query) {
+        String normalized = query == null ? "" : query.trim().toLowerCase(java.util.Locale.ROOT);
+        if (normalized.equals(this.filterQuery)) return;
+        this.filterQuery = normalized;
+        rebuildFilter();
+        notifyDataSetChanged();
+    }
+
+    private void rebuildFilter() {
+        visibleIndices.clear();
+        if (filterQuery.isEmpty()) return;
+        for (int i = 0; i < values.size(); i++) {
+            File f = SafFs.wrap(values.get(i));
+            String label = callbacks != null ? callbacks.labelOf(f) : null;
+            String name = f.getName();
+            String path = SafFile.displayPathOf(f);
+            if ((label != null && label.toLowerCase(java.util.Locale.ROOT).contains(filterQuery))
+                    || (name != null && name.toLowerCase(java.util.Locale.ROOT).contains(filterQuery))
+                    || (path != null && path.toLowerCase(java.util.Locale.ROOT).contains(filterQuery))) {
+                visibleIndices.add(i);
+            }
+        }
+    }
+
+    private int realIndex(int adapterPos) {
+        if (filterQuery.isEmpty()) return adapterPos;
+        if (adapterPos < 0 || adapterPos >= visibleIndices.size()) return RecyclerView.NO_POSITION;
+        return visibleIndices.get(adapterPos);
     }
 
     public void setMarqueeActive(boolean active, @Nullable RecyclerView list) {
@@ -71,6 +103,7 @@ public class BookmarksAdapter extends RecyclerView.Adapter<BookmarksAdapter.View
     }
 
     public boolean dragMove(int fromPos, int toPos) {
+        if (!filterQuery.isEmpty()) return false;
         if (fromPos < 0 || toPos < 0 || fromPos >= values.size() || toPos >= values.size() || fromPos == toPos) {
             return false;
         }
@@ -84,7 +117,9 @@ public class BookmarksAdapter extends RecyclerView.Adapter<BookmarksAdapter.View
 
     @Override
     public int getItemCount() {
-        return values.size();
+        if (filterQuery.isEmpty()) return values.size();
+        rebuildFilter();
+        return visibleIndices.size();
     }
 
     @NonNull
@@ -122,7 +157,9 @@ public class BookmarksAdapter extends RecyclerView.Adapter<BookmarksAdapter.View
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        File file = values.get(position);
+        int realPos = realIndex(position);
+        if (realPos < 0 || realPos >= values.size()) return;
+        File file = values.get(realPos);
         holder.itemView.setElevation(0f);
         holder.itemView.setTranslationY(0f);
 
@@ -131,8 +168,8 @@ public class BookmarksAdapter extends RecyclerView.Adapter<BookmarksAdapter.View
         MarqueeTextHelper.setActive(holder.name, marqueeActive);
 
         boolean batch = callbacks != null && callbacks.isBatchMode();
-        boolean organize = callbacks != null && callbacks.isOrganizeMode();
-        holder.itemView.setBackgroundColor(batch && callbacks.isBatchSelected(position)
+        boolean organize = callbacks != null && callbacks.isOrganizeMode() && filterQuery.isEmpty();
+        holder.itemView.setBackgroundColor(batch && callbacks.isBatchSelected(realPos)
                 ? MaterialColors.getColor(holder.itemView, com.google.android.material.R.attr.colorPrimaryContainer, Color.LTGRAY)
                 : Color.TRANSPARENT);
 
@@ -141,11 +178,11 @@ public class BookmarksAdapter extends RecyclerView.Adapter<BookmarksAdapter.View
             holder.deleteButton.setVisibility(View.VISIBLE);
             holder.dragHandle.setVisibility(View.VISIBLE);
             holder.editButton.setOnClickListener(v -> {
-                int pos = holder.getBindingAdapterPosition();
+                int pos = realIndex(holder.getBindingAdapterPosition());
                 if (pos != RecyclerView.NO_POSITION && callbacks != null) callbacks.onEditClicked(pos);
             });
             holder.deleteButton.setOnClickListener(v -> {
-                int pos = holder.getBindingAdapterPosition();
+                int pos = realIndex(holder.getBindingAdapterPosition());
                 if (pos != RecyclerView.NO_POSITION && callbacks != null) callbacks.onDeleteClicked(pos);
             });
             holder.dragHandle.setOnTouchListener((v, event) -> {
@@ -164,11 +201,11 @@ public class BookmarksAdapter extends RecyclerView.Adapter<BookmarksAdapter.View
             holder.deleteButton.setOnClickListener(null);
             holder.dragHandle.setOnTouchListener(null);
             holder.itemView.setOnClickListener(v -> {
-                int pos = holder.getBindingAdapterPosition();
+                int pos = realIndex(holder.getBindingAdapterPosition());
                 if (pos != RecyclerView.NO_POSITION && callbacks != null) callbacks.onBookmarkClicked(pos);
             });
             holder.itemView.setOnLongClickListener(v -> {
-                int pos = holder.getBindingAdapterPosition();
+                int pos = realIndex(holder.getBindingAdapterPosition());
                 if (pos != RecyclerView.NO_POSITION && callbacks != null) {
                     callbacks.onBookmarkLongClicked(pos, v);
                     return true;
@@ -203,9 +240,7 @@ public class BookmarksAdapter extends RecyclerView.Adapter<BookmarksAdapter.View
                 pathView.setVisibility(View.VISIBLE);
             }
         }
-        iconView.setColorFilter(null);
-        iconView.setImageDrawable(
-                FileIconSpec.forPath(file.getPath(), !file.isFile(), activity.theme).drawable(activity));
+        FileIconLoader.bindUnifiedIcon(activity, file, !file.isFile(), iconView);
     }
 
     public static final class ViewHolder extends RecyclerView.ViewHolder {
