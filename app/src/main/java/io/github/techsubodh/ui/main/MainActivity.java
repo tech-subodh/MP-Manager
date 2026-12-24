@@ -4125,6 +4125,11 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
     }
 
     private void loadZipFolderInPaneUnchecked(File zipFile, String path, boolean pane1, boolean addToHistory,
+                                              Runnable afterBind) {
+        loadZipFolderInPaneUnchecked(zipFile, path, pane1, addToHistory, afterBind, true);
+    }
+
+    private void loadZipFolderInPaneUnchecked(File zipFile, String path, boolean pane1, boolean addToHistory,
                                               Runnable afterBind, boolean showModalProgress) {
         invalidatePaneLoad(pane1);
         final long gen = pane1 ? paneLoadGen1 : paneLoadGen2;
