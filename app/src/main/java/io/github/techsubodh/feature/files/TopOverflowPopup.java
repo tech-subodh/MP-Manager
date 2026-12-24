@@ -19,7 +19,7 @@ import io.github.techsubodh.feature.system.shell.CommandShellActivity;
 import io.github.techsubodh.ui.common.util.MtPopupMenu;
 import io.github.techsubodh.ui.main.MainActivity;
 import io.github.techsubodh.ui.main.MainFilesArrayAdapter;
-import io.github.techsubodh.util.archive.ZipEntryInfo;
+import io.github.techsubodh.domain.files.ZipEntryInfo;
 
 /**
  * Standardized 12-item MT Manager-style compact top-right 3-dot overflow menu,
