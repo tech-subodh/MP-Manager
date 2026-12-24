@@ -118,6 +118,8 @@ public class ArscTextActivity extends BaseActivity {
         ImageButton b = new ImageButton(this);
         b.setImageResource(icon);
         b.setContentDescription(desc);
+        androidx.core.widget.ImageViewCompat.setImageTintList(
+                b, android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE));
         int size = (int) (48 * getResources().getDisplayMetrics().density + 0.5f);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(size, ViewGroup.LayoutParams.MATCH_PARENT);
         b.setLayoutParams(params);
@@ -227,7 +229,9 @@ public class ArscTextActivity extends BaseActivity {
         FrameLayout holder = new FrameLayout(this);
         holder.setId(R.id.arsc_text_editor_container);
         main.addView(holder, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        io.github.techsubodh.ui.editor.EditorChromeHelper.installTransitions(this);
         setContentView(main);
+        io.github.techsubodh.ui.editor.EditorChromeHelper.applySeamlessDarkStatusBar(this, toolbar);
         fragment = UnifiedEditorFragment.newInstance(null, "ArscText", null, UnifiedEditorFragment.TYPE_TEXT);
         getSupportFragmentManager().beginTransaction().replace(R.id.arsc_text_editor_container, fragment).commit();
         getSupportFragmentManager().executePendingTransactions();
@@ -406,9 +410,6 @@ public class ArscTextActivity extends BaseActivity {
                     }
                 }
                 feedback(getString(R.string.arsc_text_entries, entryCount));
-                EditorLongPressHints.showIfNeeded(ArscTextActivity.this, "arsc_text", R.string.arsc_editor,
-                        EditorLongPressHints.minimizeHint(),
-                        EditorLongPressHints.translateHint());
             });
         });
     }
@@ -490,17 +491,24 @@ public class ArscTextActivity extends BaseActivity {
             finishWithResult();
             return;
         }
+        String fileTitle = (data != null && data.arscFile != null)
+                ? data.arscFile.getName() : getString(R.string.unsaved_changes);
         applyDialogChrome(DialogUtil.showHorizontal(BaseDialog.builder(this)
-                .setTitle(R.string.unsaved_changes)
-                .setMessage(R.string.save_before_exit)
-                .setPositiveButton(R.string.save, (d, w) -> applyText(this::finishWithResult))
-                .setNegativeButton(R.string.discard, (d, w) -> finishWithResult())
-                .setNeutralButton(R.string.minimize, (d, w) -> MinimizedEditors.minimize(this, getMinimizeTitle()))));
+                .setTitle(fileTitle)
+                .setMessage("Do you want to save the file?")
+                .setNegativeButton("DON'T SAVE", (d, w) -> finishWithResult())
+                .setPositiveButton("SAVE AND EXIT", (d, w) -> applyText(this::finishWithResult))));
     }
 
     @Override
     public void onBackPressed() {
         confirmExit();
+    }
+
+    @Override
+    public void finish() {
+        super.finish();
+        io.github.techsubodh.ui.editor.EditorChromeHelper.applyCloseTransition(this);
     }
 
     void openBlock(TypeBlock tb, String highlightName) {

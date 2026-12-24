@@ -332,6 +332,7 @@ public class HexEditorActivity extends BaseActivity {
         }
         if (saveState.result() != null) setEditorResult(757, saveState.result());
         busy = saveState.isSaving();
+        EditorChromeHelper.installTransitions(this);
         setContentView(R.layout.activity_hex_editor);
 
         String path = getIntent().getStringExtra("path");
@@ -384,6 +385,7 @@ public class HexEditorActivity extends BaseActivity {
             actionBar.setHomeAsUpIndicator(androidx.appcompat.R.drawable.abc_ic_ab_back_material);
         }
         toolbar.setNavigationOnClickListener(v -> handleBack());
+        EditorChromeHelper.applySeamlessDarkStatusBar(this, toolbar);
 
         tapDetector = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
             @Override
@@ -472,9 +474,6 @@ public class HexEditorActivity extends BaseActivity {
                 recycler.post(() -> setCursor(Math.min(initialOffset, Math.max(0, size - 1)), true));
             }
         }
-        EditorLongPressHints.showIfNeeded(this, "hex_editor", R.string.hex_editor,
-                EditorLongPressHints.minimizeHint(),
-                EditorLongPressHints.hint(R.string.lp_target_hex_byte, R.string.lp_action_hex_select));
     }
 
     private void setupSearch() {
@@ -2004,14 +2003,19 @@ public class HexEditorActivity extends BaseActivity {
             finish();
             return;
         }
+        String fileTitle = file != null ? file.getName() : getString(R.string.hex_unsaved);
         AlertDialog dialog = DialogUtil.showHorizontal(BaseDialog.builder(this)
-                .setTitle(getString(R.string.hex_unsaved))
-                .setMessage(getString(R.string.hex_discard_unsaved))
-                .setNegativeButton(R.string.minimize, (d, w) ->
-                        MinimizedEditors.minimize(this, R.string.hex_editor, getHexMinimizeTitle()))
-                .setPositiveButton(R.string.save, (d, w) -> saveChanges(true))
-                .setNeutralButton(R.string.delete, (d, w) -> finish()));
+                .setTitle(fileTitle)
+                .setMessage("Do you want to save the file?")
+                .setNegativeButton("DON'T SAVE", (d, w) -> finish())
+                .setPositiveButton("SAVE AND EXIT", (d, w) -> saveChanges(true)));
         applyDialogChrome(dialog);
+    }
+
+    @Override
+    public void finish() {
+        super.finish();
+        EditorChromeHelper.applyCloseTransition(this);
     }
 
     @Override
@@ -2154,7 +2158,8 @@ public class HexEditorActivity extends BaseActivity {
             PopupMenus.installOverflowButtonLongClick(toolbar,
                     () -> MinimizedEditors.minimize(this, R.string.hex_editor, getHexMinimizeTitle()));
         }
-        ThemeRegistry.tintMenuIcons(this, menu);
+        EditorChromeHelper.styleDarkToolbar(toolbar);
+        EditorChromeHelper.tintMenuIconsWhite(menu);
         updateToolbarState();
         return true;
     }

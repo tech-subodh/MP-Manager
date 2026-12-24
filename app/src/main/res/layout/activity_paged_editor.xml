@@ -9,8 +9,10 @@
         android:id="@+id/pagedToolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
+        android:background="#333333"
         app:title="@string/paged_editor_title"
-        app:titleTextColor="?attr/mpTopBarContentColor" />
+        app:titleTextColor="#FFFFFF"
+        app:subtitleTextColor="#E0FFFFFF" />
 
     <FrameLayout
         android:id="@+id/paged_editor_container"

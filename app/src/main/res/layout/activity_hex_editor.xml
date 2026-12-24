@@ -14,8 +14,10 @@
         android:id="@+id/hexToolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
+        android:background="#333333"
         app:title="Hex Editor"
-        app:titleTextColor="?attr/mpTopBarContentColor" />
+        app:titleTextColor="#FFFFFF"
+        app:subtitleTextColor="#E0FFFFFF" />
 
     <include
         android:id="@+id/searchPanel"

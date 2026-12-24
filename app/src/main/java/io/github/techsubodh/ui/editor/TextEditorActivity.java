@@ -170,9 +170,14 @@ public class TextEditorActivity extends BaseActivity implements UnifiedEditorFra
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        EditorChromeHelper.installTransitions(this);
         setContentView(R.layout.activity_editor);
 
         initViews();
+        EditorChromeHelper.applySeamlessDarkStatusBar(
+                this,
+                findViewById(R.id.editor_app_bar),
+                findViewById(R.id.drawer_toolbar));
         WebProjectDetector.init(this);
         setupListeners();
         initEditorFragment();
@@ -196,10 +201,6 @@ public class TextEditorActivity extends BaseActivity implements UnifiedEditorFra
             // error next to the file actually being opened.
             handleIntent(getIntent());
         }
-        EditorLongPressHints.showIfNeeded(this, "text_editor", R.string.text_editor,
-                EditorLongPressHints.minimizeHint(),
-                EditorLongPressHints.hint(R.string.lp_target_save, R.string.lp_action_save_copy),
-                EditorLongPressHints.translateHint());
     }
 
     @Override
@@ -515,8 +516,17 @@ public class TextEditorActivity extends BaseActivity implements UnifiedEditorFra
 
     /** Updates the right-aligned cursor position in the #424242 sub-header strip. */
     public void updateCursorBadge(int line, int col) {
+        updateCursorBadge(line, col, 0);
+    }
+
+    /** Updates cursor position and optional selection char count: {@code 11:36 (22)} or {@code 11:36}. */
+    public void updateCursorBadge(int line, int col, int selectedCount) {
         if (tvSubCursor != null) {
-            tvSubCursor.setText((line + 1) + ":" + (col + 1));
+            if (selectedCount > 0) {
+                tvSubCursor.setText((line + 1) + ":" + (col + 1) + " (" + selectedCount + ")");
+            } else {
+                tvSubCursor.setText((line + 1) + ":" + (col + 1));
+            }
         }
     }
 
@@ -2268,17 +2278,17 @@ public class TextEditorActivity extends BaseActivity implements UnifiedEditorFra
                 applyDialogChrome(shownDialog);
                 return;
             }
-            AlertDialog shownDialog = DialogUtil.showHorizontal(BaseDialog.builder(this).setTitle(R.string.changes_made)
-                    .setPositiveButton(R.string.save_and_exit, (dialog, which) ->
-                            saveFile(() -> completeSaveAndExitResult(t)))
-                    .setNegativeButton(R.string.dont_save, (dialog, which) -> {
+            String fileTitle = (t.title != null && !t.title.isEmpty()) ? t.title : getString(R.string.changes_made);
+            AlertDialog shownDialog = DialogUtil.showHorizontal(BaseDialog.builder(this)
+                    .setTitle(fileTitle)
+                    .setMessage("Do you want to save the file?")
+                    .setNegativeButton("DON'T SAVE", (dialog, which) -> {
                         discardTabChanges(t);
                         manualFinish = true;
                         finish();
                     })
-                    .setNeutralButton(R.string.minimize, (dialog, which) ->
-                            MinimizedEditors.minimize(this, R.string.text_editor, getTabMinimizeTitle(t)))
-                    .setMessage(getString(R.string.confirm_save, t.title)));
+                    .setPositiveButton("SAVE AND EXIT", (dialog, which) ->
+                            saveFile(() -> completeSaveAndExitResult(t))));
             applyDialogChrome(shownDialog);
         } else if (!consumePendingArchiveUpdate(t)) {
             finish();

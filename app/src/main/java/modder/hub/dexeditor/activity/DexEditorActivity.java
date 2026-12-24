@@ -283,7 +283,10 @@ public class DexEditorActivity extends BaseActivity {
         // BaseActivity already applied the registered theme plugin. Re-applying a
         // legacy style int here overrode it with a possibly different theme, which
         // is what made the tabs bar and dialogs render black in light mode.
+        io.github.techsubodh.ui.editor.EditorChromeHelper.installTransitions(this);
         setContentView(R.layout.dex_editor);
+        io.github.techsubodh.ui.editor.EditorChromeHelper.applySeamlessDarkStatusBar(
+                this, findViewById(R.id._app_bar), findViewById(R.id.drawer_toolbar));
 
         initialize(savedInstanceState);
         session = new ViewModelProvider(this).get(DexEditorSession.class);
@@ -396,6 +399,12 @@ public class DexEditorActivity extends BaseActivity {
         if (discard && classTree != null) classTree.saveStateListener = (changed, saved) -> {};
         super.onDestroy();
         UnifiedEditorFragment.clearCache();
+    }
+
+    @Override
+    public void finish() {
+        super.finish();
+        io.github.techsubodh.ui.editor.EditorChromeHelper.applyCloseTransition(this);
     }
 
     @Override
@@ -1004,7 +1013,7 @@ public class DexEditorActivity extends BaseActivity {
      */
     private void tintMenuIcons(Menu menu) {
         try {
-            int tint = onSurfaceColor();
+            int tint = Color.WHITE;
             for (int i = 0; i < menu.size(); i++) {
                 tintMenuItemAndSubmenu(menu.getItem(i), tint);
             }
@@ -1085,7 +1094,7 @@ public class DexEditorActivity extends BaseActivity {
             if (wrapItem != null) {
                 wrapItem.setVisible(!isGraph);
                 android.content.SharedPreferences ep = getSharedPreferences("editor_prefs", MODE_PRIVATE);
-                wrapItem.setChecked(ep.getBoolean("wrap_text", ep.getBoolean("pref_word_wrap", false)));
+                wrapItem.setChecked(ep.getBoolean("wrap_text", ep.getBoolean("pref_word_wrap", true)));
             }
             handleUndoRedo();
         } else {
@@ -1635,16 +1644,13 @@ public class DexEditorActivity extends BaseActivity {
 
             if (undo != null) {
                 if (undo.getIcon() != null) {
-                    // Used to force Color.WHITE here, which re-whitened the icons
-                    // on every undo/redo change and made them invisible on the
-                    // light toolbar no matter what onCreateOptionsMenu tinted.
-                    DrawableCompat.setTint(undo.getIcon(), onSurfaceColor());
+                    DrawableCompat.setTint(undo.getIcon(), Color.WHITE);
                 }
                 io.github.techsubodh.ui.editor.EditorToolbarState.applyMenuItem(undo, fragment.getEditor().canUndo());
             }
             if (redo != null) {
                 if (redo.getIcon() != null) {
-                    DrawableCompat.setTint(redo.getIcon(), onSurfaceColor());
+                    DrawableCompat.setTint(redo.getIcon(), Color.WHITE);
                 }
                 io.github.techsubodh.ui.editor.EditorToolbarState.applyMenuItem(redo, fragment.getEditor().canRedo());
             }
@@ -3882,12 +3888,6 @@ public class DexEditorActivity extends BaseActivity {
                         if (retainedView.editorVisible && retainedView.selectedTab >= 0
                                 && retainedView.selectedTab < tabs.size()) showEditor(retainedView.selectedTab);
                         else if (openTabRequested < 0) showTreeView();
-                        EditorLongPressHints.showIfNeeded(DexEditorActivity.this, "dex_editor", R.string.dex_editor_plus,
-                                EditorLongPressHints.minimizeHint(),
-                                EditorLongPressHints.hint(R.string.lp_target_class_header, R.string.lp_action_class_menu),
-                                EditorLongPressHints.hint(R.string.lp_target_method_header, R.string.lp_action_select_method),
-                                EditorLongPressHints.hint(R.string.lp_target_dex_tree_item, R.string.lp_action_dex_tree_menu),
-                                EditorLongPressHints.translateHint());
                     } catch (Exception e) {
                         handleUiThreadError(e);
                     }

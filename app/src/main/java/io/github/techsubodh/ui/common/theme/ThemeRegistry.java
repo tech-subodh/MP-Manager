@@ -380,6 +380,11 @@ public final class ThemeRegistry {
             }
             if (child instanceof androidx.appcompat.widget.Toolbar toolbar) {
                 try {
+                    if (io.github.techsubodh.ui.editor.EditorChromeHelper.isDarkHeaderEditor(activity)) {
+                        io.github.techsubodh.ui.editor.EditorChromeHelper.styleDarkToolbar(toolbar);
+                        any = true;
+                        continue;
+                    }
                     toolbar.setBackground(new ColorDrawable(attrColor(activity, R.attr.mpTopBarSurface)));
                     int topBarContent = attrColor(activity, R.attr.mpTopBarContentColor);
                     int topBarSubtitle = attrColor(activity, R.attr.mpTopBarSubtitleColor);
@@ -479,7 +484,9 @@ public final class ThemeRegistry {
             boolean lightBars = !isDarkTheme(activity);
             int surfaceColor = MaterialColors.getColor(activity,
                     com.google.android.material.R.attr.colorSurface, Color.TRANSPARENT);
-            int statusBarColor = attrColor(activity, android.R.attr.statusBarColor);
+            int statusBarColor = io.github.techsubodh.ui.editor.EditorChromeHelper.isDarkHeaderEditor(activity)
+                    ? io.github.techsubodh.ui.editor.EditorChromeHelper.DARK_TOOLBAR_COLOR
+                    : attrColor(activity, android.R.attr.statusBarColor);
             if (statusBarColor == Color.TRANSPARENT) statusBarColor = surfaceColor;
             int navigationBarColor = attrColor(activity, android.R.attr.navigationBarColor);
             if (navigationBarColor == Color.TRANSPARENT) navigationBarColor = surfaceColor;

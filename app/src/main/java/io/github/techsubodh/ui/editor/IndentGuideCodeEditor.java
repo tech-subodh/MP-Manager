@@ -8,10 +8,15 @@ import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.util.AttributeSet;
+import android.util.TypedValue;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+
+import com.honey.product.R;
 
 import java.util.List;
 
@@ -21,14 +26,19 @@ import io.github.rosemoe.sora.lang.styling.Styles;
 import io.github.rosemoe.sora.text.Content;
 import io.github.rosemoe.sora.widget.CodeEditor;
 import io.github.rosemoe.sora.widget.EditorRenderer;
+import io.github.rosemoe.sora.widget.component.Magnifier;
 import io.github.rosemoe.sora.widget.layout.Layout;
+import io.github.rosemoe.sora.widget.layout.Row;
+import io.github.rosemoe.sora.widget.layout.RowIterator;
 import io.github.rosemoe.sora.widget.schemes.EditorColorScheme;
 import io.github.rosemoe.sora.widget.schemes.SchemeDarcula;
 
 /**
  * {@link CodeEditor} extension whose renderer draws vertical indentation guide lines
- * in both unwrapped and word-wrapped layouts, and supplies a proper vertical scrollbar
- * thumb drawable so the floating line-number indicator bubble is never occluded.
+ * in both unwrapped and word-wrapped layouts, renders MT Manager-style soft-wrap
+ * continuation arrows, clamps pinch-to-zoom to 8sp–22sp, replaces Sora's buggy
+ * magnifier popup with the native system magnifier, and supplies a proper vertical
+ * scrollbar thumb drawable so the floating line-number indicator bubble is never occluded.
  *
  * <p>Stock Sora skips {@code drawBlockLines} completely when word wrap is enabled
  * (falling back only to {@code drawSideBlockLine} in the gutter). Drawing wrapped
@@ -37,6 +47,9 @@ import io.github.rosemoe.sora.widget.schemes.SchemeDarcula;
  * remain clearly framed even when long lines wrap.
  */
 public class IndentGuideCodeEditor extends CodeEditor {
+
+    public static final float MIN_TEXT_SIZE_SP = 8f;
+    public static final float MAX_TEXT_SIZE_SP = 22f;
 
     public IndentGuideCodeEditor(@NonNull Context context) {
         super(context);
@@ -63,7 +76,25 @@ public class IndentGuideCodeEditor extends CodeEditor {
     @Nullable
     private static volatile java.lang.reflect.Method sSetCachedLineNumberWidthMethod;
 
+    private float spToPx(float sp) {
+        return TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_SP, sp, getResources().getDisplayMetrics());
+    }
+
     private void initEditorEnhancements() {
+        // Strictly clamp pinch-to-zoom between 8sp and 22sp.
+        float minPx = Math.max(2f, spToPx(MIN_TEXT_SIZE_SP));
+        float maxPx = Math.max(minPx, spToPx(MAX_TEXT_SIZE_SP));
+        setScaleTextSizes(minPx, maxPx);
+
+        // Replace Sora's built-in Magnifier (which miscomputes popup width as
+        // min(w*3/5, (int)dp)*250 and double-shifts on scroll) with Android's
+        // native Magnifier on API 28+ to prevent text-overlap artifacts.
+        try {
+            replaceComponent(Magnifier.class, new SafeSystemMagnifier(this));
+        } catch (Throwable ignored) {
+        }
+
         // Sora's EditorRenderer reuses `tmpRect` inside drawLineInfoPanel() and then
         // draws `tmpRect` instead of `verticalScrollBarRect` when no thumb drawable
         // is installed, painting a solid rectangle directly over the line indicator.
@@ -86,6 +117,14 @@ public class IndentGuideCodeEditor extends CodeEditor {
             ThemePackEditorColors.applyToScheme(getContext(), base);
             setColorScheme(base);
         }
+    }
+
+    @Override
+    protected void setTextSizePxDirect(float sizePx) {
+        float minPx = Math.max(2f, spToPx(MIN_TEXT_SIZE_SP));
+        float maxPx = Math.max(minPx, spToPx(MAX_TEXT_SIZE_SP));
+        float clamped = Math.max(minPx, Math.min(maxPx, sizePx));
+        super.setTextSizePxDirect(clamped);
     }
 
     @Override
@@ -251,16 +290,182 @@ public class IndentGuideCodeEditor extends CodeEditor {
         }
     }
 
-    /** Renderer subclass adding full vertical block guides in word-wrap mode. */
+    /**
+     * Replaces Sora's built-in {@link Magnifier} (which miscalculates popup width and
+     * double-shifts when scrolled) with Android's native {@link android.widget.Magnifier}
+     * on API 28+, preventing text-overlap artifacts while dragging selection handles.
+     */
+    private static final class SafeSystemMagnifier extends Magnifier {
+        private final CodeEditor host;
+        @Nullable
+        private final android.widget.Magnifier platformMagnifier;
+        private boolean showing;
+        private float lastX = -1f;
+        private float lastY = -1f;
+
+        SafeSystemMagnifier(@NonNull CodeEditor editor) {
+            super(editor);
+            this.host = editor;
+            android.widget.Magnifier created = null;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                try {
+                    created = new android.widget.Magnifier.Builder(editor).build();
+                } catch (Throwable ignored) {
+                }
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                try {
+                    created = new android.widget.Magnifier(editor);
+                } catch (Throwable ignored) {
+                }
+            }
+            this.platformMagnifier = created;
+            super.setEnabled(false);
+        }
+
+        @Override
+        public boolean isEnabled() {
+            return platformMagnifier != null;
+        }
+
+        @Override
+        public void setEnabled(boolean enabled) {
+            if (!enabled) dismiss();
+        }
+
+        @Override
+        public void show(int x, int y) {
+            if (platformMagnifier == null) return;
+            int w = host.getWidth();
+            int h = host.getHeight();
+            if (w <= 0 || h <= 0) return;
+            float cx = Math.max(0f, Math.min(w - 1f, x));
+            float cy = Math.max(0f, Math.min(h - 1f, y));
+            if (showing && Math.abs(cx - lastX) < 1f && Math.abs(cy - lastY) < 1f) {
+                return;
+            }
+            lastX = cx;
+            lastY = cy;
+            try {
+                platformMagnifier.show(cx, cy);
+                showing = true;
+            } catch (Throwable ignored) {
+            }
+        }
+
+        @Override
+        public boolean isShowing() {
+            return showing;
+        }
+
+        @Override
+        public void dismiss() {
+            if (platformMagnifier == null || !showing) return;
+            showing = false;
+            lastX = -1f;
+            lastY = -1f;
+            try {
+                platformMagnifier.dismiss();
+            } catch (Throwable ignored) {
+            }
+        }
+
+        @Override
+        public void updateDisplay() {
+            if (platformMagnifier == null || !showing) return;
+            try {
+                platformMagnifier.update();
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
+    /** Renderer subclass adding full vertical block guides and soft-wrap continuation arrows. */
     private static final class IndentGuideRenderer extends EditorRenderer {
 
         private final IndentGuideCodeEditor owner;
         private final RectF guideRect = new RectF();
         private final float[] charOffsetBuf = new float[2];
+        @Nullable
+        private Drawable wrapEndDrawable;
+        @Nullable
+        private Drawable wrapStartDrawable;
 
         IndentGuideRenderer(@NonNull IndentGuideCodeEditor editor) {
             super(editor);
             this.owner = editor;
+        }
+
+        @Override
+        public void drawView(@NonNull Canvas canvas) {
+            super.drawView(canvas);
+            if (owner.isWordwrap()) {
+                drawSoftWrapArrows(canvas);
+            }
+        }
+
+        private void drawSoftWrapArrows(@NonNull Canvas canvas) {
+            Layout layout = owner.getLayout();
+            if (layout == null) return;
+            int rowCount = layout.getRowCount();
+            if (rowCount <= 0) return;
+            int rowHeight = owner.getRowHeight();
+            if (rowHeight <= 4) return;
+
+            if (wrapEndDrawable == null) {
+                Drawable d = ContextCompat.getDrawable(owner.getContext(), R.drawable.ic_editor_wrap_end);
+                if (d != null) wrapEndDrawable = d.mutate();
+            }
+            if (wrapStartDrawable == null) {
+                Drawable d = ContextCompat.getDrawable(owner.getContext(), R.drawable.ic_editor_wrap_start);
+                if (d != null) wrapStartDrawable = d.mutate();
+            }
+            if (wrapEndDrawable == null && wrapStartDrawable == null) return;
+
+            int firstRow = Math.max(0, owner.getFirstVisibleRow());
+            int lastRow = Math.min(rowCount - 1, Math.max(firstRow, owner.getLastVisibleRow()));
+            if (firstRow > lastRow) return;
+
+            int offsetY = owner.getOffsetY();
+            float textStartX = owner.measureTextRegionOffset() - owner.getOffsetX();
+            float dp = owner.getDpUnit();
+            int iconSize = Math.max(Math.round(dp * 8f), Math.round(rowHeight * 0.52f));
+            iconSize = Math.min(iconSize, Math.max(1, rowHeight - 2));
+            int rightMargin = Math.max(2, Math.round(dp * 3f));
+            int endLeft = owner.getWidth() - rightMargin - iconSize;
+
+            RowIterator it;
+            try {
+                it = layout.obtainRowIterator(firstRow);
+            } catch (Throwable ignored) {
+                return;
+            }
+            for (int r = firstRow; r <= lastRow && it.hasNext(); r++) {
+                Row row;
+                try {
+                    row = it.next();
+                } catch (Throwable ignored) {
+                    break;
+                }
+                if (row == null) continue;
+                int rowTop = owner.getRowTop(r) - offsetY;
+                int iconTop = rowTop + (rowHeight - iconSize) / 2;
+                if (iconTop + iconSize < 0 || iconTop > owner.getHeight()) continue;
+
+                // Right-end arrow indicating this wrapped visual row continues onto the next row.
+                if (!row.isTrailingRow && wrapEndDrawable != null && endLeft > textStartX) {
+                    wrapEndDrawable.setBounds(endLeft, iconTop, endLeft + iconSize, iconTop + iconSize);
+                    wrapEndDrawable.draw(canvas);
+                }
+
+                // Start arrow on indented continuation rows (never overlaps code when indent == 0).
+                if (!row.isLeadingRow && wrapStartDrawable != null && row.renderTranslateX >= iconSize + dp) {
+                    int startLeft = Math.round(textStartX + row.renderTranslateX - iconSize - dp);
+                    if (startLeft >= Math.round(textStartX)) {
+                        wrapStartDrawable.setBounds(startLeft, iconTop, startLeft + iconSize, iconTop + iconSize);
+                        wrapStartDrawable.draw(canvas);
+                    }
+                }
+            }
         }
 
         @Override

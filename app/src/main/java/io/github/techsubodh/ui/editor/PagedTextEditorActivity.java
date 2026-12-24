@@ -127,6 +127,7 @@ public class PagedTextEditorActivity extends BaseActivity
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        EditorChromeHelper.installTransitions(this);
         setContentView(R.layout.activity_paged_editor);
 
         String path = getIntent().getStringExtra(EXTRA_PATH);
@@ -150,6 +151,7 @@ public class PagedTextEditorActivity extends BaseActivity
             actionBar.setHomeAsUpIndicator(androidx.appcompat.R.drawable.abc_ic_ab_back_material);
         }
         toolbar.setNavigationOnClickListener(v -> onBackPressed());
+        EditorChromeHelper.applySeamlessDarkStatusBar(this, toolbar);
 
         pageLabel = findViewById(R.id.paged_page_label);
         prevButton = findViewById(R.id.paged_prev);
@@ -657,20 +659,24 @@ public class PagedTextEditorActivity extends BaseActivity
             cleanupSessionAndFinish();
             return;
         }
+        String fileTitle = sourceFile != null ? sourceFile.getName() : getString(R.string.paged_editor_unsaved_title);
         DialogUtil.showHorizontal(BaseDialog.builder(this)
-                .setTitle(R.string.paged_editor_unsaved_title)
-                .setMessage(getString(R.string.paged_editor_unsaved_message,
-                        sourceFile.getName()))
-                .setPositiveButton(R.string.save, (d, w) -> save(true))
-                .setNeutralButton(R.string.paged_editor_discard,
-                        (d, w) -> cleanupSessionAndFinish())
-                .setNegativeButton(android.R.string.cancel, null));
+                .setTitle(fileTitle)
+                .setMessage("Do you want to save the file?")
+                .setNegativeButton("DON'T SAVE", (d, w) -> cleanupSessionAndFinish())
+                .setPositiveButton("SAVE AND EXIT", (d, w) -> save(true)));
     }
 
     @Override
     public boolean onSupportNavigateUp() {
         onBackPressed();
         return true;
+    }
+
+    @Override
+    public void finish() {
+        super.finish();
+        EditorChromeHelper.applyCloseTransition(this);
     }
 
     @Override
@@ -825,6 +831,8 @@ public class PagedTextEditorActivity extends BaseActivity
         saveItem = menu.findItem(R.id.action_save);
         undoItem = menu.findItem(R.id.action_undo);
         redoItem = menu.findItem(R.id.action_redo);
+        EditorChromeHelper.styleDarkToolbar(toolbar);
+        EditorChromeHelper.tintMenuIconsWhite(menu);
         updateControls();
         return true;
     }

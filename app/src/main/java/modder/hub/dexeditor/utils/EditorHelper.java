@@ -120,9 +120,9 @@ public class EditorHelper {
 
     private static final java.util.Map<CodeEditor, Runnable> pendingScans = new java.util.WeakHashMap<>();
 
-    /** Reads the unified word-wrap toggle with legacy key fallback. */
+    /** Reads the unified word-wrap toggle with legacy key fallback (enabled by default). */
     public static boolean isWordWrapEnabled(SharedPreferences prefs) {
-        return prefs != null && prefs.getBoolean("wrap_text", prefs.getBoolean("pref_word_wrap", false));
+        return prefs == null || prefs.getBoolean("wrap_text", prefs.getBoolean("pref_word_wrap", true));
     }
 
     /**
@@ -166,7 +166,7 @@ public class EditorHelper {
         if (applyWordWrap) {
             editor.setWordwrap(wordWrap, antiWordBreak, true);
         }
-        if (prefs.getBoolean("wrap_text", false) != prefs.getBoolean("pref_word_wrap", false)) {
+        if (prefs.getBoolean("wrap_text", true) != prefs.getBoolean("pref_word_wrap", true)) {
             prefs.edit().putBoolean("wrap_text", wordWrap).putBoolean("pref_word_wrap", wordWrap).apply();
         }
 

@@ -115,7 +115,9 @@ public final class HangingIndentWordwrapLayout extends WordwrapLayout {
 
     private static int computeAvailableWidth(@NonNull CodeEditor editor, float miniGraphWidth) {
         float textMeasure = editor.getTextPaint() != null ? editor.getTextPaint().measureText("a") : 0f;
-        return editor.getWidth() - (int) (editor.measureTextRegionOffset() + textMeasure) - ((int) miniGraphWidth) * 2;
+        int wrapArrowReserve = miniGraphWidth > 0f ? ((int) miniGraphWidth) * 2 : Math.round(editor.getDpUnit() * 14f);
+        int available = editor.getWidth() - (int) (editor.measureTextRegionOffset() + textMeasure) - wrapArrowReserve;
+        return Math.max(available, MIN_WRAP_WIDTH_PX);
     }
 
     public boolean canReuse(@Nullable Content currentText, int expectedWidth) {

@@ -67,7 +67,7 @@ public final class VectorMediaWorkflows {
             activity.startActivity(editorIntent
                     .putExtra("axml", true)
                     .putExtra("path", readable.getPath()));
-            activity.overridePendingTransition(R.anim.mp_slide_in_right, R.anim.mp_slide_out_left);
+            io.github.techsubodh.ui.editor.EditorChromeHelper.applyOpenTransition(activity);
         });
     }
 
@@ -99,7 +99,7 @@ public final class VectorMediaWorkflows {
                                               @NonNull Intent editorIntent) {
         showPlainVectorXmlMenu(activity, pane1, readable, original, () -> {
             activity.startActivity(editorIntent.putExtra("path", readable.getPath()));
-            activity.overridePendingTransition(R.anim.mp_slide_in_right, R.anim.mp_slide_out_left);
+            io.github.techsubodh.ui.editor.EditorChromeHelper.applyOpenTransition(activity);
         });
     }
 
@@ -141,7 +141,7 @@ public final class VectorMediaWorkflows {
                         original.getName(), false);
                 case 1 -> {
                     activity.startActivity(editorIntent.putExtra("path", readable.getPath()));
-                    activity.overridePendingTransition(R.anim.mp_slide_in_right, R.anim.mp_slide_out_left);
+                    io.github.techsubodh.ui.editor.EditorChromeHelper.applyOpenTransition(activity);
                 }
                 case 2 -> convertSvgToXmlAsync(activity, pane1, readable, original);
                 case 3 -> showToPngDialog(activity, pane1, readable, original, true);

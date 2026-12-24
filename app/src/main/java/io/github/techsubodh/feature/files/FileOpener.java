@@ -2068,13 +2068,13 @@ public class FileOpener {
                         VectorMediaWorkflows.showPlainXmlMenu(context, file, () -> {
                             context.startActivity(rootAwareEditorIntent(readable, file)
                                     .putExtra("path", readable.getPath()));
-                            context.overridePendingTransition(
-                                    R.anim.mp_slide_in_right, R.anim.mp_slide_out_left);
+                            io.github.techsubodh.ui.editor.EditorChromeHelper.applyOpenTransition(context);
                         });
                     } else {
                         // Binary XML (ABX) opens straight in the editor for decoding.
                         context.startActivity(rootAwareEditorIntent(readable, file)
                                 .putExtra("path", readable.getPath()));
+                        io.github.techsubodh.ui.editor.EditorChromeHelper.applyOpenTransition(context);
                     }
                     notifyFileOpened(readable);
                 } catch (Exception e) {

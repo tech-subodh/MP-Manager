@@ -751,27 +751,9 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
     private TextView statusCharsetBtn;
 
     private void setupInteractiveStatusStrip(@NonNull View root) {
-        statusCursorBtn = root.findViewById(R.id.status_cursor_btn);
-        statusEolBtn = root.findViewById(R.id.status_eol_btn);
-        statusCharsetBtn = root.findViewById(R.id.status_charset_btn);
-        if (statusCursorBtn != null) {
-            statusCursorBtn.setContentDescription(getString(R.string.editor_status_cursor_description));
-            statusCursorBtn.setOnClickListener(v -> showJumpToLineDialog());
-        }
-        if (statusEolBtn != null) {
-            statusEolBtn.setContentDescription(getString(R.string.editor_status_eol_description));
-            statusEolBtn.setOnClickListener(v -> toggleLineEndings());
-        }
-        if (statusCharsetBtn != null) {
-            statusCharsetBtn.setContentDescription(getString(R.string.editor_status_charset_description));
-            // Reuse the encoding-aware dialog instead of a second charset list.
-            // Smali/Java tabs have no TextFileEncoding and hide the control.
-            statusCharsetBtn.setOnClickListener(v -> showCharsetDialog(false));
-            statusCharsetBtn.setOnLongClickListener(v -> {
-                showCharsetDialog(true);
-                return true;
-            });
-        }
+        statusCursorBtn = null;
+        statusEolBtn = null;
+        statusCharsetBtn = null;
         setupMtQuickSymbolBar(root);
         updateInteractiveStatusStrip();
     }
@@ -802,19 +784,18 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
 
     private void updateInteractiveStatusStrip() {
         if (editor == null) return;
-        int line = editor.getCursor().getLeftLine();
-        int col = editor.getCursor().getLeftColumn();
+        Cursor cursor = editor.getCursor();
+        int line = cursor.getLeftLine();
+        int col = cursor.getLeftColumn();
+        int selectedCount = cursor.isSelected() ? Math.max(0, cursor.getRight() - cursor.getLeft()) : 0;
         if (statusCursorBtn != null) {
             statusCursorBtn.setText(EditorStatusHelper.formatCursorLabel(line, col));
         }
         Activity hostAct = getActivity();
         if (hostAct instanceof TextEditorActivity tea) {
-            tea.updateCursorBadge(line, col);
+            tea.updateCursorBadge(line, col, selectedCount);
         }
         if (statusEolBtn != null) {
-            // O(1): Sora tracks the separator used when the file was loaded
-            // (and updated by setLineSeparator), so cursor movement on this
-            // path never scans the document.
             LineSeparator separator = editor.getLineSeparator();
             statusEolBtn.setText(eolLabel(separator != null ? separator : LineSeparator.LF));
         }
@@ -3514,6 +3495,15 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
             return isSmali
                     ? modder.hub.dexeditor.views.TextActionGoToHelper.GoToCapability.LABELS_ONLY
                     : modder.hub.dexeditor.views.TextActionGoToHelper.GoToCapability.NONE;
+        }
+
+        @Override
+        public void onClickSearch(View view, String selectedText) {
+            if (selectedText != null && !selectedText.isEmpty()) {
+                searchFor(selectedText, false, false);
+            } else {
+                showSearchPanel();
+            }
         }
 
         @Override

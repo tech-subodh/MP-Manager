@@ -89,20 +89,23 @@ public class AxmlStringPoolActivity extends BaseActivity {
         }
         context.startActivity(intent);
         if (context instanceof android.app.Activity act) {
-            act.overridePendingTransition(R.anim.mp_slide_in_right, R.anim.mp_slide_out_left);
+            io.github.techsubodh.ui.editor.EditorChromeHelper.applyOpenTransition(act);
         }
     }
 
     @Override
     public void finish() {
         super.finish();
-        overridePendingTransition(android.R.anim.slide_in_left, android.R.anim.slide_out_right);
+        io.github.techsubodh.ui.editor.EditorChromeHelper.applyCloseTransition(this);
     }
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        io.github.techsubodh.ui.editor.EditorChromeHelper.installTransitions(this);
         setContentView(R.layout.activity_axml_string_pool);
+        io.github.techsubodh.ui.editor.EditorChromeHelper.applySeamlessDarkStatusBar(
+                this, findViewById(R.id.toolbar));
 
         filePath = getIntent().getStringExtra(EXTRA_PATH);
         originalPath = getIntent().getStringExtra(EXTRA_ORIGINAL_PATH);
@@ -491,12 +494,14 @@ public class AxmlStringPoolActivity extends BaseActivity {
             finish();
             return;
         }
+        String fileTitle = (originalPath != null && !originalPath.isEmpty())
+                ? new File(originalPath).getName()
+                : (filePath != null ? new File(filePath).getName() : "String pool");
         AlertDialog dialog = BaseDialog.builder(this)
-                .setTitle("Unsaved changes")
-                .setMessage("Save changes to the string pool before exiting?")
-                .setNegativeButton("DISCARD", (d, w) -> finish())
-                .setNeutralButton("CANCEL", null)
-                .setPositiveButton("SAVE", (d, w) -> savePoolAsync(true))
+                .setTitle(fileTitle)
+                .setMessage("Do you want to save the file?")
+                .setNegativeButton("DON'T SAVE", (d, w) -> finish())
+                .setPositiveButton("SAVE AND EXIT", (d, w) -> savePoolAsync(true))
                 .create();
         ApkInstallDialogHelper.applyMtDialogWindow(dialog);
         dialog.show();

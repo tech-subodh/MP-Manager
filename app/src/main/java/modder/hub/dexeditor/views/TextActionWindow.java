@@ -118,6 +118,9 @@ public class TextActionWindow extends EditorTextActionWindow implements View.OnL
 	private ImageButton deleteButton;
 	private ImageButton arscIdButton;
 	private ImageButton arscGotoIdButton;
+	private ImageButton searchButton;
+	private ImageButton moreButton;
+	private android.widget.PopupMenu activeOverflowMenu;
 	
 	private final Map<String, ImageButton> buttonMap = new HashMap<>();
 	private final ArrayList<String> menuItems = new ArrayList<>();
@@ -139,6 +142,8 @@ public class TextActionWindow extends EditorTextActionWindow implements View.OnL
 		void onClickGoTo(View view, String text);
 		void onClickTranslate(View view, String text);
 		void onLongClickTranslate(View view);
+		default void onClickSearch(View view, String selectedText) {
+		}
 		default TextActionGoToHelper.GoToCapability getGoToCapability() {
 			return TextActionGoToHelper.GoToCapability.FULL_DEX;
 		}
@@ -350,139 +355,100 @@ public class TextActionWindow extends EditorTextActionWindow implements View.OnL
 	
 	private void initializeButtons(ViewGroup parent) {
 		parent.removeAllViews();
+		buttonMap.clear();
 		Context context = codeEditor.getContext();
-		
-		HorizontalScrollView scrollView = new HorizontalScrollView(context);
+
+		float dp = codeEditor.getDpUnit();
 		LinearLayout container = new LinearLayout(context);
 		container.setOrientation(LinearLayout.HORIZONTAL);
 		container.setGravity(Gravity.CENTER_VERTICAL);
-		scrollView.addView(container);
-		parent.addView(scrollView);
-		
-		// Get selectable background
+		int hPad = Math.max(2, Math.round(4 * dp));
+		container.setPadding(hPad, 0, hPad, 0);
+		parent.addView(container, new FrameLayout.LayoutParams(
+				ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+		// Get selectable borderless ripple background
 		TypedValue outValue = new TypedValue();
-		context.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, outValue, true);
-		
-		int buttonSize = (int) (45 * codeEditor.getDpUnit());
+		context.getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, outValue, true);
+
+		int buttonSize = Math.round(44 * dp);
 		LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(buttonSize, buttonSize);
-		
-		// Define all possible buttons with their resources
-		Map<String, ButtonConfig> allButtons = new HashMap<>();
-		allButtons.put("panel_btn_select_all", new ButtonConfig(R.drawable.ic_selectall_mt, android.R.string.selectAll));
-		allButtons.put("panel_btn_copy", new ButtonConfig(R.drawable.baseline_content_copy_24, android.R.string.copy));
-		allButtons.put("panel_btn_paste", new ButtonConfig(R.drawable.ic_paste_mt, android.R.string.paste));
-		allButtons.put("goto_btn", new ButtonConfig(R.drawable.ic_goto_mt, R.string.go_to));
-		allButtons.put("translate_btn", new ButtonConfig(R.drawable.ic_translate_mt, R.string.translate));
-		allButtons.put("panel_btn_cut", new ButtonConfig(R.drawable.baseline_content_cut_24, android.R.string.cut));
-		allButtons.put("comment_btn", new ButtonConfig(R.drawable.ic_hash_mt, R.string.comment));
-		allButtons.put("openLink_btn", new ButtonConfig(R.drawable.ic_link_mt, R.string.link));
-		allButtons.put("share_btn", new ButtonConfig(R.drawable.ic_share_mt, R.string.share_text));
-		allButtons.put("panel_btn_long_select", new ButtonConfig(R.drawable.ic_text_select_start_mt, R.string.long_select));
-		allButtons.put("delete_btn", new ButtonConfig(R.drawable.ic_delete_mt, R.string.delete));
-		allButtons.put("id_btn", new ButtonConfig(R.drawable.ic_tag_mt, R.string.arsc_copy_id));
-		allButtons.put("goto_id_btn", new ButtonConfig(R.drawable.ic_goto_mt, R.string.arsc_goto_id));
-		allButtons.put("customize_btn", new ButtonConfig(R.drawable.ic_setting_mt, R.string.customize));
-		
-		// Create buttons in JSON-defined order
-		int pluginButtons = 0;
-		for (String buttonId : menuItems) {
-			ButtonConfig config = allButtons.get(buttonId);
-			// Bound the floating toolbar: built-ins first, then at most
-			// MAX_PLUGIN_TOOLBAR_ITEMS third-party buttons.
-			if (config == null && pluginButtons >= MAX_PLUGIN_TOOLBAR_ITEMS) continue;
-			String pluginTitle = null;
-			int pluginIcon = 0;
-			if (config == null) {
-				// Third-party editor action: installed pack first, then
-				// external (out-of-process) plugin (icon always generic —
-				// plugin resources are not usable in-process).
-				EditorAction ext = null;
-				ExternalActions.Entry entry = null;
-				try {
-					ext = ExtensionRegistry.findEditor(buttonId);
-				} catch (Exception ignored) {
-				}
-				if (ext == null) {
-					try {
-						entry = ExternalActions.findById(
-								ExternalActions.editorEntries(context), buttonId);
-					} catch (Exception ignored) {
-					}
-				}
-				if (ext == null && entry == null) {
-					continue; // Skip unknown button IDs
-				}
-				pluginButtons++;
-				if (ext != null) {
-					pluginTitle = ext.title() == null || ext.title().isEmpty() ? buttonId : ext.title();
-					pluginIcon = ExtensionIcons.resId(context, ext.iconName(), R.drawable.ic_setting_mt);
-				} else {
-					pluginTitle = entry.title == null || entry.title.isEmpty() ? buttonId : entry.title;
-					pluginIcon = R.drawable.ic_setting_mt;
-				}
-			}
 
-			ImageButton button = new ImageButton(context);
-			button.setTag(buttonId);
-			button.setLayoutParams(params);
-			button.setBackgroundResource(outValue.resourceId);
-			button.setImageResource(config == null ? pluginIcon : config.iconRes);
-			button.setOnClickListener(this);
+		// Primary MT Manager bar order: Search, Select All, Cut, Copy, More (⋮).
+		// All secondary actions (including Translate, Paste, Range Search, Go To, etc.)
+		// live cleanly inside the More (⋮) overflow menu so the bar stays compact and crisp.
+		this.searchButton = createPrimaryButton(context, "search_btn",
+				R.drawable.baseline_search_24, context.getString(android.R.string.search_go), params, outValue.resourceId);
+		this.selectAllButton = createPrimaryButton(context, "panel_btn_select_all",
+				R.drawable.ic_selectall_mt, context.getString(android.R.string.selectAll), params, outValue.resourceId);
+		this.cutButton = createPrimaryButton(context, "panel_btn_cut",
+				R.drawable.baseline_content_cut_24, context.getString(android.R.string.cut), params, outValue.resourceId);
+		this.copyButton = createPrimaryButton(context, "panel_btn_copy",
+				R.drawable.baseline_content_copy_24, context.getString(android.R.string.copy), params, outValue.resourceId);
+		this.moreButton = createPrimaryButton(context, "more_btn",
+				R.drawable.baseline_more_vert_24, context.getString(R.string.more_options), params, outValue.resourceId);
 
-			if ("translate_btn".equals(buttonId)) {
-				button.setOnLongClickListener(this);
-			}
+		container.addView(this.searchButton);
+		container.addView(this.selectAllButton);
+		container.addView(this.cutButton);
+		container.addView(this.copyButton);
+		container.addView(this.moreButton);
 
-			container.addView(button);
-			buttonMap.put(buttonId, button);
+		// Secondary actions are displayed inside the More (⋮) overflow popup menu.
+		this.pasteButton = null;
+		this.gotoButton = null;
+		this.translateButton = null;
+		this.longSelectButton = null;
+		this.commentButton = null;
+		this.openLinkButton = null;
+		this.shareButton = null;
+		this.deleteButton = null;
+		this.arscIdButton = null;
+		this.arscGotoIdButton = null;
+		this.customizeButton = null;
+	}
 
-			setTooltipText(button, config == null ? pluginTitle : context.getString(config.tooltipRes));
-		}
-		
-		// Initialize all button variables
-		this.selectAllButton = buttonMap.get("panel_btn_select_all");
-		this.copyButton = buttonMap.get("panel_btn_copy");
-		this.pasteButton = buttonMap.get("panel_btn_paste"); 
-		this.gotoButton = buttonMap.get("goto_btn");
-		this.translateButton = buttonMap.get("translate_btn");
-		this.cutButton = buttonMap.get("panel_btn_cut");
-		this.longSelectButton = buttonMap.get("panel_btn_long_select");
-		this.commentButton = buttonMap.get("comment_btn");
-		this.openLinkButton = buttonMap.get("openLink_btn");
-		this.shareButton = buttonMap.get("share_btn");
-		this.deleteButton = buttonMap.get("delete_btn");
-		this.arscIdButton = buttonMap.get("id_btn");
-		this.arscGotoIdButton = buttonMap.get("goto_id_btn");
-		this.customizeButton = buttonMap.get("customize_btn");
+	private ImageButton createPrimaryButton(Context context, String id, int iconRes,
+	                                        String tooltip, LinearLayout.LayoutParams params,
+	                                        int bgRes) {
+		ImageButton button = new ImageButton(context);
+		button.setTag(id);
+		button.setLayoutParams(params);
+		button.setBackgroundResource(bgRes);
+		button.setImageResource(iconRes);
+		button.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+		int iconPad = Math.round(10 * codeEditor.getDpUnit());
+		button.setPadding(iconPad, iconPad, iconPad, iconPad);
+		button.setOnClickListener(this);
+		setTooltipText(button, tooltip);
+		buttonMap.put(id, button);
+		return button;
 	}
 
 	/** Refreshes the popup surface and icon tints for the active theme. */
 	public void applyTheme() {
 		Context context = codeEditor.getContext();
-		int surfaceColor = ThemeRegistry.elevatedSurfaceColor(context);
-		int onSurfaceColor = ThemeRegistry.onSurfaceColor(context, surfaceColor);
-		int outlineColor = resolveThemeAttrColor(context, com.google.android.material.R.attr.colorOutlineVariant);
-		if (outlineColor == 0) {
-			outlineColor = withAlpha(onSurfaceColor, 0x33);
-		}
+		boolean dark = ThemeRegistry.isDarkTheme(context);
+		int surfaceColor = dark ? 0xFF2E2E2E : 0xFFFFFFFF;
+		int onSurfaceColor = dark ? 0xFFEAEAEA : 0xFF212121;
+		int outlineColor = dark ? 0x33FFFFFF : 0x1F000000;
 
+		float dp = codeEditor.getDpUnit();
 		GradientDrawable backgroundDrawable = new GradientDrawable();
-		backgroundDrawable.setCornerRadius(codeEditor.getDpUnit() * 8.0f);
+		backgroundDrawable.setCornerRadius(dp * 10.0f);
 		backgroundDrawable.setColor(surfaceColor);
-		int strokeWidth = Math.max(1, Math.round(codeEditor.getDpUnit()));
-		backgroundDrawable.setStroke(strokeWidth, outlineColor);
+		backgroundDrawable.setStroke(Math.max(1, Math.round(dp * 0.75f)), outlineColor);
 		rootView.setBackground(backgroundDrawable);
 		rootView.setClipToOutline(true);
+		rootView.setElevation(dp * 6.0f);
+		getPopup().setElevation(dp * 6.0f);
+		getPopup().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
 
 		ColorStateList defaultTint = createIconTintList(onSurfaceColor);
-		ColorStateList jumpTint = createIconTintList(resolveJumpIconColor(surfaceColor));
 		for (Map.Entry<String, ImageButton> entry : buttonMap.entrySet()) {
 			ImageButton button = entry.getValue();
 			if (button == null) continue;
-			ImageViewCompat.setImageTintList(
-					button,
-					isJumpButtonId(entry.getKey()) ? jumpTint : defaultTint
-			);
+			ImageViewCompat.setImageTintList(button, defaultTint);
 		}
 	}
 
@@ -496,7 +462,59 @@ public class TextActionWindow extends EditorTextActionWindow implements View.OnL
 	@Override
 	public void displayWindow() {
 		applyTheme();
-		super.displayWindow();
+		updateButtonStates();
+		if (this.codeEditor == null || this.rootView == null) return;
+
+		float dp = codeEditor.getDpUnit();
+		int margin = Math.round(10 * dp);
+		int editorW = codeEditor.getWidth();
+		int editorH = codeEditor.getHeight();
+		if (editorW <= 0 || editorH <= 0) return;
+
+		// Measure our own rootView (Sora's base displayWindow() measures its unused parent rootView).
+		int widthSpec = View.MeasureSpec.makeMeasureSpec(
+				Math.max(0, editorW - 2 * margin), View.MeasureSpec.AT_MOST);
+		int heightSpec = View.MeasureSpec.makeMeasureSpec(
+				Math.round(48 * dp), View.MeasureSpec.EXACTLY);
+		rootView.measure(widthSpec, heightSpec);
+
+		int popupW = Math.min(rootView.getMeasuredWidth(), Math.max(0, editorW - 2 * margin));
+		int popupH = Math.max(rootView.getMeasuredHeight(), Math.round(46 * dp));
+		setSize(popupW, popupH);
+
+		Cursor cursor = codeEditor.getCursor();
+		RectF leftHandle;
+		RectF rightHandle;
+		int top;
+		if (cursor.isSelected()) {
+			leftHandle = codeEditor.getLeftHandleDescriptor().position;
+			rightHandle = codeEditor.getRightHandleDescriptor().position;
+			top = Math.min(computePopupTop(leftHandle, popupH, dp),
+					computePopupTop(rightHandle, popupH, dp));
+		} else {
+			leftHandle = codeEditor.getInsertHandleDescriptor().position;
+			top = computePopupTop(leftHandle, popupH, dp);
+		}
+		int maxTop = Math.max(margin, editorH - popupH - margin);
+		top = Math.max(margin, Math.min(maxTop, top));
+
+		float leftX = codeEditor.getOffset(cursor.getLeftLine(), cursor.getLeftColumn());
+		float rightX = codeEditor.getOffset(cursor.getRightLine(), cursor.getRightColumn());
+		int desiredLeft = Math.round(((leftX + rightX) * 0.5f) - (popupW * 0.5f));
+		int maxLeft = Math.max(margin, editorW - popupW - margin);
+		int left = Math.max(margin, Math.min(maxLeft, desiredLeft));
+
+		setLocationAbsolutely(left, top);
+		show();
+	}
+
+	private int computePopupTop(RectF handleRect, int popupH, float dp) {
+		float lineTop = handleRect.top - codeEditor.getRowHeight();
+		int above = Math.round(lineTop - popupH - 12 * dp);
+		if (above >= Math.round(8 * dp)) {
+			return above;
+		}
+		return Math.round(handleRect.bottom + 12 * dp);
 	}
 
 	/**
@@ -556,14 +574,155 @@ public class TextActionWindow extends EditorTextActionWindow implements View.OnL
 	@Override
 	public void onClick(View view) {
 		String buttonId = (String) view.getTag();
+		if (buttonId == null) return;
+		if ("more_btn".equals(buttonId)) {
+			showOverflowMenu(view);
+			return;
+		}
+		executeAction(buttonId, view);
+		dismiss();
+	}
+
+	private void showOverflowMenu(View anchor) {
+		Context context = codeEditor.getContext();
+		if (context == null || anchor == null) return;
+		try {
+			if (activeOverflowMenu != null) {
+				activeOverflowMenu.dismiss();
+			}
+		} catch (Exception ignored) {
+		}
+		Cursor cursor = codeEditor.getCursor();
+		boolean selected = cursor.isSelected();
+		boolean editable = codeEditor.isEditable();
+		String selText = selected ? getSelectedText(codeEditor.getText(), cursor.getLeft(), cursor.getRight()) : null;
+
+		android.widget.PopupMenu popup = new android.widget.PopupMenu(context, anchor);
+		activeOverflowMenu = popup;
+		Menu menu = popup.getMenu();
+
+		List<String> overflowIds = new ArrayList<>();
+		if (editable) {
+			MenuItem pasteItem = menu.add(Menu.NONE, overflowIds.size(), overflowIds.size(), android.R.string.paste);
+			pasteItem.setEnabled(codeEditor.hasClip());
+			overflowIds.add("panel_btn_paste");
+		}
+		if (selected) {
+			menu.add(Menu.NONE, overflowIds.size(), overflowIds.size(), "Range Search");
+			overflowIds.add("range_search_btn");
+
+			menu.add(Menu.NONE, overflowIds.size(), overflowIds.size(), R.string.translate);
+			overflowIds.add("translate_btn");
+		}
+		if (getGoToCapability() != TextActionGoToHelper.GoToCapability.NONE
+				&& extractedTextWithLAndSemiColon != null
+				&& !"NotAvailable".equals(extractedTextWithLAndSemiColon)) {
+			int labelRes = extractedTextWithLAndSemiColon.startsWith("\"")
+					? R.string.trace_to_method : R.string.go_to;
+			menu.add(Menu.NONE, overflowIds.size(), overflowIds.size(), labelRes);
+			overflowIds.add("goto_btn");
+		}
+		if (selected && arscIdHandler != null && selText != null) {
+			try {
+				if (arscIdHandler.isArscIdAvailable(selText)) {
+					menu.add(Menu.NONE, overflowIds.size(), overflowIds.size(), R.string.arsc_copy_id);
+					overflowIds.add("id_btn");
+					menu.add(Menu.NONE, overflowIds.size(), overflowIds.size(), R.string.arsc_goto_id);
+					overflowIds.add("goto_id_btn");
+				}
+			} catch (Exception ignored) {
+			}
+		}
+		if (editable) {
+			menu.add(Menu.NONE, overflowIds.size(), overflowIds.size(), R.string.comment);
+			overflowIds.add("comment_btn");
+		}
+		if (selected && editable) {
+			menu.add(Menu.NONE, overflowIds.size(), overflowIds.size(), R.string.delete);
+			overflowIds.add("delete_btn");
+		}
+		if (selected && isLink(selText)) {
+			menu.add(Menu.NONE, overflowIds.size(), overflowIds.size(), R.string.link);
+			overflowIds.add("openLink_btn");
+		}
+		if (selected) {
+			menu.add(Menu.NONE, overflowIds.size(), overflowIds.size(), R.string.share_text);
+			overflowIds.add("share_btn");
+		} else {
+			menu.add(Menu.NONE, overflowIds.size(), overflowIds.size(), R.string.long_select);
+			overflowIds.add("panel_btn_long_select");
+		}
+
+		// Enabled third-party plugin actions
+		int pluginCount = 0;
+		for (String id : menuItems) {
+			if (pluginCount >= MAX_PLUGIN_TOOLBAR_ITEMS) break;
+			if (isBuiltInMenuId(id)) continue;
+			String title = menuTitleFor(id);
+			if (title != null && !title.equals(id)) {
+				menu.add(Menu.NONE, overflowIds.size(), overflowIds.size(), title);
+				overflowIds.add(id);
+				pluginCount++;
+			}
+		}
+
+		menu.add(Menu.NONE, overflowIds.size(), overflowIds.size(), R.string.customize);
+		overflowIds.add("customize_btn");
+
+		popup.setOnMenuItemClickListener(item -> {
+			int idx = item.getItemId();
+			if (idx >= 0 && idx < overflowIds.size()) {
+				executeAction(overflowIds.get(idx), anchor);
+			}
+			dismiss();
+			return true;
+		});
+		popup.setOnDismissListener(p -> {
+			if (activeOverflowMenu == p) {
+				activeOverflowMenu = null;
+			}
+		});
+		try {
+			popup.show();
+		} catch (Exception ignored) {
+		}
+	}
+
+	private static boolean isBuiltInMenuId(String id) {
+		return "panel_btn_select_all".equals(id)
+				|| "panel_btn_copy".equals(id)
+				|| "panel_btn_paste".equals(id)
+				|| "panel_btn_cut".equals(id)
+				|| "goto_btn".equals(id)
+				|| "translate_btn".equals(id)
+				|| "comment_btn".equals(id)
+				|| "openLink_btn".equals(id)
+				|| "share_btn".equals(id)
+				|| "panel_btn_long_select".equals(id)
+				|| "delete_btn".equals(id)
+				|| "id_btn".equals(id)
+				|| "goto_id_btn".equals(id)
+				|| "customize_btn".equals(id);
+	}
+
+	private void executeAction(String buttonId, View view) {
 		Cursor cursor = this.codeEditor.getCursor();
 		if (buttonId == null) return;
 		if (runPluginAction(buttonId)) {
-			dismiss();
 			return;
 		}
 
 		switch (buttonId) {
+			case "search_btn":
+			case "range_search_btn": {
+				String sel = cursor.isSelected()
+						? getSelectedText(this.codeEditor.getText(), cursor.getLeft(), cursor.getRight())
+						: "";
+				if (this.actionCallback != null) {
+					this.actionCallback.onClickSearch(view, sel == null ? "" : sel);
+				}
+				break;
+			}
 			case "panel_btn_select_all":
 			this.codeEditor.selectAll();
 			break;
@@ -647,7 +806,18 @@ public class TextActionWindow extends EditorTextActionWindow implements View.OnL
 			}
 			break;
 		}
-		dismiss();
+	}
+
+	@Override
+	public void dismiss() {
+		try {
+			if (activeOverflowMenu != null) {
+				activeOverflowMenu.dismiss();
+				activeOverflowMenu = null;
+			}
+		} catch (Exception ignored) {
+		}
+		super.dismiss();
 	}
 
 	private Consumer<Intent> externalRunner;
