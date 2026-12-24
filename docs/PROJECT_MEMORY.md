@@ -2,11 +2,9 @@
 
 Persistent recovery reference for every active ticket. Update this file at the end of every work session and after every shipped stage.
 
-Last updated: 2026-12-09 (T1–T3 and T5 shipped; T6 core stages shipped, PR #165)
-Current branch: `feat/re-elf-inspector` (branched from `main` @ `39ae6012`)
-Repo root: `C:\Users\WALTON\Documents\Default Project\repo`
+Last updated: 2026-12-24 (updated package paths for current `main` structure)
+Current branch: `main` (fork remote `origin`: https://github.com/tech-subodh/SB-Manager)
 Upstream: https://github.com/AbdurazaaqMohammed/MP-Manager
-Fork remote: `fork`
 
 ---
 
@@ -67,7 +65,7 @@ Rules: T1–T5 must not be deleted, overwritten, cancelled or lost. T6 has prior
 - Branch `feat/re-elf-inspector` created from `main` @ `39ae6012`.
 - Full codebase audit (see §4).
 - OSS research pass (see `docs/reverse-engineering/RESEARCH_MATRIX.md`).
-- Stage 1: ELF core extension (`feature/re/elf/`) — relocations, PLT/GOT, versions, JNI detection, demangling.
+- Stage 1: ELF core extension (`re/elf/`) — relocations, PLT/GOT, versions, JNI detection, demangling.
 - Stage 2: `NativeAnalyzer` function/block/xref analysis; Capstone 5.0.9 bridge (`c39ba13c`) with ARM/Thumb, AArch64, x86/x86-64, pure-Java fallback.
 - Stage 3: background analysis with progress/cancel, bounded sweeps, report model.
 - Stage 4: `NativeReActivity` nine-tab UI, function inspector dialog (`66c9eb81`), structural pseudocode, file hashes/entropy, go-to address, hex view.
@@ -100,16 +98,17 @@ Remaining work is enhancement-only unless device testing finds a regression.
 
 ## 4. SB Manager architecture audit (facts verified in source)
 
-- **Language/build**: Java 17, Gradle, single `:app` module, `com.android.application`.
+- **Language/build**: Java 17 (plus Kotlin `2.4.20`), multi-module Gradle build (`:app`, `:sdk`, `:plugin-sdk`, `:apkkit`, `:zero-symbol-input-view-v2`, `:packs:pack-*`, `:samples:*`).
 - **SDKs**: `compileSdk 37`, `targetSdk 37`, `minSdk 23`, `multiDexEnabled true`.
 - **Flavors**: `full` and `lite` (plus debug/release variants; tests run as `testFullDebugUnitTest`).
 - **ABIs**: `arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`.
 - **Prebuilt native libs** (`app/src/main/jniLibs/<abi>/`):
+  - `libc++_shared.so` (SHA-256 pinned in `app/build.gradle`)
   - `libmp_aapt2_jni.so` (AAPT2 bridge)
   - `libmp_zstd.so` (zstd)
   - per-ABI copies exist for all four ABIs.
-- **CMake**: `app/src/main/cpp` with `README.md` and `mpio/mpio.c`; `libmpio` built by `tools/build-mpio.py` via a custom Gradle `BuildMpioNativeTask` registered per variant in `androidComponents.onVariants`.
-- **NDK**: `29.0.14206865` (installed at `C:\Users\WALTON\AppData\Local\Android\Sdk\ndk\29.0.14206865`).
+- **CMake**: `app/src/main/cpp` with `CMakeLists.txt`, `aapt2_jni.c`, `capstone/`, `capstone-jni/`, `mpio/mpio.c`, `zstd/`, and `zstd_bridge.c`; `libmpio` is built by `tools/build-mpio.py` via a custom Gradle `BuildMpioNativeTask` registered per variant in `androidComponents.onVariants`.
+- **NDK**: `29.0.14206865`.
 - **Package**: `com.honey.product`.
 
 ### Existing native/binary code (reuse, do not duplicate)
@@ -122,24 +121,26 @@ Remaining work is enhancement-only unless device testing finds a regression.
   - Covers branches/calls, load/store, ALU/move immediates, adr/adrp; unknown words degrade to raw values (never lies about size).
   - x86/x86-64: raw bytes only (variable-length ISA not decoded).
   - `supports(machine)` for EM_AARCH64 (0xB7) and EM_ARM (0x28).
-- Both are used only by `mcp/McpNativeTools.java` (MCP tool surface: inspect / symbols / imports / xref / disasm / patch). **No user-facing ELF UI exists.**
+- Both are used by `mcp/McpNativeTools.java` (MCP tool surface: inspect / symbols / imports / xref / disasm / patch). The user-facing ELF hub is `re/ui/NativeReActivity.java`.
 
-### Existing native disassembler (found during T6 audit — corrects the earlier assumption)
-- `feature/arm64/Arm64DisassemblerActivity.java` (~231 KB) — a full in-app AArch64/ARM32/Thumb disassembler and patcher UI: Functions list, Disassembly view, Strings, Hex viewer, ELF tree (programme/imports/exports), quick-patch presets, export ASM, minimized-editor parking.
-- Reachable today from **Open With → ARM64/ARM32 Disassembler** (`OpenWithOrder.BUILTIN_ARM64` → `FileOpener.openArm64Disassembler`), plus ELF detection in `FileOpener`.
+### Existing native disassembler (now under `re/arm64/`)
+- `re/arm64/Arm64DisassemblerActivity.java` — a full in-app AArch64/ARM32/Thumb disassembler and patcher UI: Functions list, Disassembly view, Strings, Hex viewer, ELF tree (programme/imports/exports), quick-patch presets, export ASM, minimized-editor parking.
+- Reachable today from **Open With → ARM64/ARM32 Disassembler** (`feature/files/OpenWithOrder.java` → `BUILTIN_ARM64` → `feature/files/FileOpener.java`), plus ELF detection in `FileOpener`.
 - Engines already present:
-  - `feature/arm64/decoder/ArmDisasmDecoder.java` (generated, AArch64),
-  - `feature/arm64/decoder/Arm32DisasmDecoder.java` (A32/Thumb-2),
-  - `feature/arm64/Elf32DisasmSupport.java` (stepping, patch presets, arch helpers),
-  - `feature/arm64/util/CppDemangler.java` (Itanium C++ + JNI names).
+  - `re/arm64/decoder/ArmDisasmDecoder.java` (generated, AArch64),
+  - `re/arm64/decoder/Arm32DisasmDecoder.java` (A32/Thumb-2),
+  - `re/arm64/Elf32DisasmSupport.java` (stepping, patch presets, arch helpers),
+  - `re/arm64/util/CppDemangler.java` (Itanium C++ + JNI names).
 - Therefore T6 must **extend and wire this feature**, not build a competing disassembler UI. New work adds what it lacks: relocations/versions/JNI/dependency inspection, basic blocks, xrefs, analysis reports, and a unified hub. `CppDemangler` is the single demangler for the module (no duplicate demangler).
 
 ### UI / navigation patterns
-- Feature packages live under `feature/` (`apk`, `arm64`, `boot`, `crypto`, `dex`, `diff`, `dumper`, `editor`, `files`, `ftp`, `media`, `payload`, `sqlite`, `system`, `text`, `translation`, `webpreview`).
+- Feature packages live under `feature/` (`apk`, `boot`, `crypto`, `database`, `dumper`, `editor`, `epub`, `files`, `ftp`, `hardening`, `httpserv`, `lan`, `media`, `payload`, `reader`, `rive`, `sqlite`, `system`, `text`, `webpreview`).
+- Reverse engineering, disassembler, compare, and diff packages live under `re/` (`api`, `apk`, `arm64`, `bytecode`, `cfg`, `compare`, `dex`, `diff`, `disasm`, `elf`, `impl`, `jasm`, `pseudocode`, `translation`, `ui`, plus `NativeReFiles.java` and `NativeReLibraries.java`).
+- Runtime-downloaded native libraries are managed by `feature/sqlite/SqlCipherLibraries.java`, `feature/database/DatabaseRuntimeLibs.java`, `re/NativeReLibraries.java`, and `io/github/abdurazaaqmohammed/re/disasm/CapstoneBridge.java`.
 - File action menu order/constants: `ui/main/FileMenuOrder.java` (`DEFAULT_ORDER` array, string keys). New entry points are added as constants + order entries + menu handling.
 - File selection/open dispatch: `ui/main/MainFilesArrayAdapter.java`; ZIP extraction patterns there too.
 - Binary viewer reference: `ui/editor/HexEditorActivity.java`.
-- Diff/compare feature reference: `feature/diff/HexDiffEngine.java`, `ui/editor/CompareTextActivity.java`, `CompareDexActivity.java`, etc.
+- Diff/compare feature reference: `re/diff/HexDiffEngine.java`, `re/compare/CompareTextActivity.java`, `re/compare/CompareDexActivity.java`, etc.
 - Design system: Material 3 based (see `docs/UI_THEME_CONSISTENCY_PLAN.md`, `docs/SYMBOL_CONFIGURATION_MATERIAL3.md`). Reuse it; no new visual language.
 - Feature docs live in `docs/<FEATURE>.md` (see `docs/HEX_DIFF.md` pattern).
 
@@ -213,14 +214,14 @@ Source requirement: turn SB Manager into a native, offline, in-app Android rever
 Planned stages (each independently testable, build after each):
 
 1. **Stage 1 — ELF core extension (pure Java, no native):** DONE (2026-12-09)
-   - `feature/re/elf/`: `ElfAnalysis`, `ElfRelocation`, `ElfVersionInfo`, `ItaniumDemangler`, `JniNames`.
+   - `re/elf/`: `ElfAnalysis`, `ElfRelocation`, `ElfVersionInfo`, `FileFacts`, `JniNames` (demangling lives in `re/arm64/util/CppDemangler`).
    - Relocations (REL/RELA, all sections), PLT/GOT views, GNU version needs/definitions, JNI export detection, Itanium demangling, DT_NEEDED list.
-   - Tests: 26/26 pass in `feature.re.elf.*` (real ARM64/ARM/x86/x86_64 `.so` fixtures from `jniLibs`, version-table byte fixtures).
+   - Tests: 26/26 pass in `re.elf.*` (real ARM64/ARM/x86/x86_64 `.so` fixtures from `jniLibs`, version-table byte fixtures).
    - `:app:assembleFullDebug` green. `ElfParser` untouched; MCP tools unaffected.
 
 2. **Stage 2 — Disassembler/analysis core:** DONE (2026-12-09)
-   - `feature/re/disasm/NativeAnalyzer`: symbol-driven function seeds + direct-call targets, basic blocks, branch/call/data xrefs, progress + cancel, hard caps (32 MB exec, 2M instructions, 50k functions).
-   - Tests: `feature.re.disasm.*` green (synthetic A64 branch encodings + real arm64 `.so`).
+   - `re/disasm/`: `DisasmInsn`, `NativeAnalyzer`, `NativeDisassembler` — symbol-driven function seeds + direct-call targets, basic blocks, branch/call/data xrefs, progress + cancel, hard caps (32 MB exec, 2M instructions, 50k functions).
+   - Tests: `re.disasm.*` green (synthetic A64 branch encodings + real arm64 `.so`).
    - Capstone 5.0.9 bridge (`c39ba13c`): `libmp_capstone_jni.so` for ARM/Thumb, AArch64, x86/x86-64; pure-Java `InstructionDecoder` retained as fallback. Decoder provenance shown in the Overview tab.
    - Function detail UI, xref navigation and pseudocode labeling landed with Stage 4; no TODO left here.
 
@@ -229,13 +230,13 @@ Planned stages (each independently testable, build after each):
    - Analysis report model (counts, arch, deps, JNI functions, hashes/entropy) plus text export and clipboard copy.
 
 4. **Stage 4 — UI:** DONE (2026-12-09)
-   - `feature/re/ui/NativeReActivity`: dedicated Native RE screen with nine tabs (Overview, ELF, Functions, Symbols, Imports, Exports, Strings, Xrefs, Report).
+   - `re/ui/NativeReActivity`: dedicated Native RE screen with nine tabs (Overview, ELF, Functions, Symbols, Imports, Exports, Strings, Xrefs, Report).
    - Background analysis on `AppExecutors.io()` with progress bar, cancel on destroy, SAF `ACTION_OPEN_DOCUMENT` picker, imports copied to app cache for `RandomAccessFile`.
    - Report generation plus `ACTION_CREATE_DOCUMENT` export and clipboard copy.
    - "Open in disassembler" and per-function jump into the existing `Arm64DisassemblerActivity`.
-   - `FunctionDetailDialog` (`66c9eb81`): disassembly, structural pseudocode, hex view at address; menu adds Go to address and hex view.
-   - `NativeReRowAdapter`: shared row model (title/subtitle/tag/mono/copy).
-   - Entry points wired: `ToolRegistry` id `native_re`, `ToolLauncher`, `OpenWithOrder.BUILTIN_NATIVE_RE`, `FileOpener` dispatch (ELF-gated), manifest activity declaration.
+   - `re/ui/FunctionDetailDialog` (`66c9eb81`): disassembly, structural pseudocode, hex view at address; menu adds Go to address and hex view.
+   - `re/ui/NativeReRowAdapter`: shared row model (title/subtitle/tag/mono/copy).
+   - Entry points wired: `ToolRegistry` id `native_re` (`feature/system/ToolRegistry.java`), `ToolLauncher` (`feature/system/ToolLauncher.java`), `OpenWithOrder.BUILTIN_NATIVE_RE` (`feature/files/OpenWithOrder.java`), `FileOpener` dispatch (`feature/files/FileOpener.java`, ELF-gated), manifest activity declaration.
    - Device verification on `emulator-5554` (API 35 x86_64): `libc.so` → Capstone 5.0 decoder, 2,341 functions / 145,478 instructions; function dialog, pseudocode and hex view work; no FATAL.
    - Optional polish only: list-based ELF tab, no landscape pane layout, no per-tab filter chips.
 
