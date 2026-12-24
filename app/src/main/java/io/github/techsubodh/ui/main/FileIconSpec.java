@@ -58,6 +58,8 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
     public static final FileIconSpec DATABASE = spec(R.drawable.ic_database_24px, 0xFF00695C, R.string.shortcut_icon_database);
     public static final FileIconSpec FONT = spec(R.drawable.ic_font_aa_24px, 0xFFD84315, R.string.shortcut_icon_font);
     public static final FileIconSpec BINARY = spec(R.drawable.mt_file_blank, 0xFF607D8B, R.string.shortcut_icon_binary);
+    public static final FileIconSpec SO = spec(R.drawable.mt_file_so, 0xFF607D8B, R.string.shortcut_icon_binary);
+    public static final FileIconSpec SPLIT_APK = spec(R.drawable.mt_file_apks, 0xFF6D4C41, R.string.shortcut_icon_apk);
     public static final FileIconSpec PROTO = spec(R.drawable.mt_file_blank, 0xFF607D8B, R.string.shortcut_icon_data);
     public static final FileIconSpec DOCUMENT = spec(R.drawable.ic_office_doc_24px, 0xFF1565C0, R.string.shortcut_icon_document);
     public static final FileIconSpec SHEET = spec(R.drawable.ic_office_sheet_24px, 0xFF2E7D32, R.string.shortcut_icon_sheet);
@@ -70,9 +72,9 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
     private static FileIconSpec spec(int glyph, int color, int label) { return new FileIconSpec(glyph, color, Color.WHITE, label); }
 
     public static List<FileIconSpec> all() {
-        return List.of(FOLDER, FILE, APK, IMAGE, VIDEO, RIVE, AUDIO, DEX, ARSC, ARCHIVE, STICKER, PDF, TEXT,
+        return List.of(FOLDER, FILE, APK, SPLIT_APK, IMAGE, VIDEO, RIVE, AUDIO, DEX, ARSC, ARCHIVE, STICKER, PDF, TEXT,
                 JAVA, KOTLIN, XML, JSON, PYTHON, SMALI, JS,
-                ELF, DISK, DATABASE, FONT, BINARY, PROTO, DOCUMENT, SHEET, SLIDE, SCRIPT, BACKUP, CERTIFICATE);
+                ELF, DISK, DATABASE, FONT, SO, BINARY, PROTO, DOCUMENT, SHEET, SLIDE, SCRIPT, BACKUP, CERTIFICATE);
     }
 
     /** Returns the distinct code/markup FileIconSpec for a dotted lowercase extension, or null. */
@@ -99,7 +101,7 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
         String extension = "." + FilenameUtils.getExtension(path).toLowerCase(Locale.ROOT);
         if (extension.equals(".jar")) return JAR;
         if (ApkIconHelper.isApkLikeExt(extension))
-            return List.of(".apks", ".xapk", ".apkm", ".aspk").contains(extension) ? ARCHIVE : APK;
+            return List.of(".apks", ".xapk", ".apkm", ".aspk").contains(extension) ? SPLIT_APK : APK;
         if (extension.equals(".zip")) return ZIP;
         if (FileUtils.matchExt(extension, FileUtils.IMAGE_EXTS)) return IMAGE;
         if (FileUtils.matchExt(extension, FileUtils.VIDEO_EXTS)) return VIDEO;
@@ -114,6 +116,7 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
         if (".properties".equals(extension)) return TEXT;
         if (isDatabaseExt(extension)) return DATABASE;
         if (isFontExt(extension)) return FONT;
+        if (".so".equals(extension)) return SO;
         if (isBinaryExt(extension)) return BINARY;
         if (isProtoExt(extension)) return PROTO;
         if (isWordExt(extension)) return DOCUMENT;
@@ -148,6 +151,8 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
         if (spec == XML) return R.drawable.mt_file_xml;
         if (spec == DEX) return R.drawable.mt_file_dex;
         if (spec == ARSC) return R.drawable.mt_file_arsc;
+        if (spec == SO) return R.drawable.mt_file_so;
+        if (spec == SPLIT_APK) return R.drawable.mt_file_apks;
         if (spec == TEXT || spec == JSON) return R.drawable.mt_file_text;
         if (spec == BINARY || spec == PROTO || spec == FILE) return R.drawable.mt_file_blank;
         return 0;

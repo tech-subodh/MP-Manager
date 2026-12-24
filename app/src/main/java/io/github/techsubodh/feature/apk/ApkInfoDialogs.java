@@ -813,16 +813,16 @@ public class ApkInfoDialogs {
         applyBodyChrome(dialogView);
         int availableHeight = context.getResources().getDisplayMetrics().heightPixels;
         int menuHeight = Math.min(
-                visibleActions.size() * UiButtons.dp(dialogContext, 52),
-                Math.round(availableHeight * 0.72f));
+                visibleActions.size() * UiButtons.dp(dialogContext, 50),
+                Math.round(availableHeight * 0.78f));
         ViewGroup.LayoutParams listLayoutParams = recyclerView.getLayoutParams();
         listLayoutParams.height = menuHeight;
         recyclerView.setLayoutParams(listLayoutParams);
 
         AlertDialog dialog = builder.setView(dialogView).create();
         dialogHolder[0] = dialog;
+        ApkInstallDialogHelper.applyMtDialogWindow(dialog);
         dialog.show();
-        dialogUtil.styleAlertDialog(dialog);
 
         if (cachedState == null) {
             nativeScanAsync(file, scanned -> {
@@ -2267,7 +2267,7 @@ public class ApkInfoDialogs {
     }
 
     private void openZipFile(File file) {
-        context.loadZipFolderInPane(file, "", pane1, true);
+        context.loadZipFolderInPaneSmooth(file, "", pane1, true);
     }
 
     private void addRootInfoRow(LinearLayout parent, String label, String value, String tapPath,

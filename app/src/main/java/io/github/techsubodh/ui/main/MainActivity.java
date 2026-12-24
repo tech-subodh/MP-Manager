@@ -4107,15 +4107,25 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
     }
 
     /**
+     * Opens an archive/APK inside the active pane smoothly without flashing a blocking
+     * modal "Loading..." dialog (used by the APK info dialog VIEW action).
+     */
+    public void loadZipFolderInPaneSmooth(File zipFile, String path, boolean pane1, boolean addToHistory) {
+        guardPaneArchiveExit(pane1, zipFile,
+                () -> loadZipFolderInPaneUnchecked(zipFile, path, pane1, addToHistory, null, false));
+    }
+
+    /**
      * @param afterBind optional main-thread hook running right after the new
      *                  adapter is bound (e.g. scroll restore). Null to skip.
      */
     public void loadZipFolderInPane(File zipFile, String path, boolean pane1, boolean addToHistory, Runnable afterBind) {
         guardPaneArchiveExit(pane1, zipFile,
-                () -> loadZipFolderInPaneUnchecked(zipFile, path, pane1, addToHistory, afterBind));
+                () -> loadZipFolderInPaneUnchecked(zipFile, path, pane1, addToHistory, afterBind, true));
     }
 
-    private void loadZipFolderInPaneUnchecked(File zipFile, String path, boolean pane1, boolean addToHistory, Runnable afterBind) {
+    private void loadZipFolderInPaneUnchecked(File zipFile, String path, boolean pane1, boolean addToHistory,
+                                              Runnable afterBind, boolean showModalProgress) {
         invalidatePaneLoad(pane1);
         final long gen = pane1 ? paneLoadGen1 : paneLoadGen2;
         saveCurrentPaneScroll(pane1);
@@ -4136,6 +4146,17 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
             }
         };
         final Runnable showProgressRunnable = () -> {
+            if (!showModalProgress) {
+                // Non-blocking inline header indicator instead of a modal popup.
+                if (!loadFinished[0] && gen == (pane1 ? paneLoadGen1 : paneLoadGen2) && !isFinishing() && !isDestroyed()) {
+                    try {
+                        TextView sub = findViewById(R.id.folderCount);
+                        if (sub != null) sub.setText(R.string.loading);
+                    } catch (Exception ignored) {
+                    }
+                }
+                return;
+            }
             if (!loadFinished[0] && gen == (pane1 ? paneLoadGen1 : paneLoadGen2) && !isFinishing() && !isDestroyed()) {
                 ProgressManager pm = new ProgressManager(this, true)
                         .setCancellable(true)
@@ -4151,8 +4172,10 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
                 pm.show();
             }
         };
-        if (zipFile != null && zipFile.length() > 20L * 1024 * 1024) {
+        if (showModalProgress && zipFile != null && zipFile.length() > 20L * 1024 * 1024) {
             handler.postDelayed(showProgressRunnable, 120);
+        } else if (!showModalProgress) {
+            handler.postDelayed(showProgressRunnable, 400);
         }
         loadFuture[0] = listingExecutor.submit(() -> {
             if (zipFile == null || !zipFile.exists()) {
@@ -4240,6 +4263,21 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
                     if (isFinishing() || isDestroyed()) return;
                     if (gen != (pane1 ? paneLoadGen1 : paneLoadGen2)) return;
                     bindZipFolder(read, zipFile, path, pane1, addToHistory);
+                    if (!showModalProgress) {
+                        View pane = paneView(pane1);
+                        if (pane != null) {
+                            float shift = 10f * getResources().getDisplayMetrics().density;
+                            pane.animate().cancel();
+                            pane.setAlpha(0f);
+                            pane.setTranslationX(shift);
+                            pane.animate()
+                                    .alpha(1f)
+                                    .translationX(0f)
+                                    .setDuration(180L)
+                                    .setInterpolator(new android.view.animation.DecelerateInterpolator())
+                                    .start();
+                        }
+                    }
                 } catch (Exception ignored) {
                     return;
                 }

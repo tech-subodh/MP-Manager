@@ -14,28 +14,27 @@ import android.view.WindowManager;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.Toolbar;
-import androidx.core.graphics.Insets;
 import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.drawerlayout.widget.DrawerLayout;
 
 import com.honey.product.R;
-
-import java.util.WeakHashMap;
 
 /**
  * Shared chrome and transition helper for all SB-Manager editor activities.
  *
- * <p>Provides:
+ * <p>Uses the exact status-bar inset backdrop approach proven in {@code MainActivity}:
  * <ul>
- *     <li>A seamless continuous {@code #333333} dark status bar + toolbar band across
- *         all Android versions, including edge-to-edge Android 15+/16+/17+.</li>
- *     <li>Consistent white status bar icons and crisp white toolbar chrome icons.</li>
- *     <li>Smooth slide-in-from-right / slide-out-to-right activity transitions using
- *         {@code overrideActivityTransition} on API 34+ and {@code overridePendingTransition}
- *         on older releases.</li>
+ *     <li>{@code BaseActivity}'s single {@code android.R.id.content} top inset remains
+ *         untouched so editor toolbars stay at slim standard height ({@code 56dp}) with
+ *         zero double-padding.</li>
+ *     <li>A dedicated {@code #333333} backdrop {@link View} inside {@code decorView}
+ *         paints behind the transparent status bar on edge-to-edge Android 15+/16+/17+.</li>
+ *     <li>Status bar icons are forced crisp white ({@code setAppearanceLightStatusBars(false)}).</li>
+ *     <li>Smooth slide-in-from-right / slide-out-to-right transitions on API 23–37.</li>
  * </ul>
  */
 public final class EditorChromeHelper {
@@ -45,14 +44,14 @@ public final class EditorChromeHelper {
     public static final int DARK_TOOLBAR_CONTENT = Color.WHITE;
     public static final int DARK_TOOLBAR_SUBTITLE = 0xFFE0E0E0;
 
-    private static final WeakHashMap<View, int[]> BASE_PADDING = new WeakHashMap<>();
+    private static final String BACKDROP_TAG = "sb_editor_status_backdrop";
 
     private EditorChromeHelper() {
     }
 
     /**
-     * Extends the dark {@code #333333} toolbar background seamlessly behind the status bar,
-     * forces white status bar icons, and handles bottom navigation/IME insets safely.
+     * Paints the status bar area {@code #333333} behind white icons using the exact
+     * {@code MainActivity} decor backdrop pattern, keeping the toolbar at slim 56dp height.
      */
     public static void applySeamlessDarkStatusBar(@NonNull Activity activity,
                                                   @Nullable View topBarContainer) {
@@ -61,7 +60,7 @@ public final class EditorChromeHelper {
 
     /**
      * Same as {@link #applySeamlessDarkStatusBar(Activity, View)} with an optional secondary
-     * drawer header view that should also receive top status bar padding.
+     * drawer header styled in the same {@code #333333} dark tone (no extra top padding).
      */
     public static void applySeamlessDarkStatusBar(@NonNull Activity activity,
                                                   @Nullable View topBarContainer,
@@ -78,41 +77,61 @@ public final class EditorChromeHelper {
             WindowInsetsControllerCompat controller =
                     WindowCompat.getInsetsController(window, window.getDecorView());
             if (controller != null) {
-                // Force white status bar icons on the dark #333333 band in BOTH Light and Dark themes.
+                // Always keep status bar icons white over the #333333 dark band.
                 controller.setAppearanceLightStatusBars(false);
             }
         } catch (Throwable ignored) {
         }
 
+        // Exact MainActivity pattern: paint the status bar inset directly in decorView,
+        // leaving BaseActivity's single android.R.id.content padding intact so the
+        // toolbar stays slim (56dp) with zero double top gap.
+        updateStatusBarInsetBackdrop(activity, DARK_TOOLBAR_COLOR);
+
         if (topBarContainer != null) {
             topBarContainer.setBackgroundColor(DARK_TOOLBAR_COLOR);
-            applyTopInsetPadding(topBarContainer);
             if (topBarContainer instanceof Toolbar toolbar) {
                 styleDarkToolbar(toolbar);
             }
         }
         if (drawerTopBar != null) {
             drawerTopBar.setBackgroundColor(DARK_TOOLBAR_COLOR);
-            applyTopInsetPadding(drawerTopBar);
+            if (drawerTopBar instanceof Toolbar toolbar) {
+                styleDarkToolbar(toolbar);
+            }
         }
 
-        // Override BaseActivity's android.R.id.content listener which otherwise adds
-        // sys.top padding above the dark toolbar, exposing the light window background
-        // behind the status bar on edge-to-edge Android 15+/16+/17+.
-        View content = activity.findViewById(android.R.id.content);
-        if (content != null) {
-            content.setPadding(content.getPaddingLeft(), 0, content.getPaddingRight(), content.getPaddingBottom());
-            ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
-                Insets sys = insets.getInsets(WindowInsetsCompat.Type.systemBars()
-                        | WindowInsetsCompat.Type.displayCutout());
-                Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
-                int top = topBarContainer == null ? sys.top : 0;
-                int bottom = Math.max(sys.bottom, ime.bottom);
-                v.setPadding(sys.left, top, sys.right, bottom);
+        View maybeDrawer = activity.findViewById(R.id.drawer_layout);
+        if (maybeDrawer instanceof DrawerLayout drawerLayout) {
+            drawerLayout.setStatusBarBackgroundColor(DARK_TOOLBAR_COLOR);
+        }
+    }
+
+    private static void updateStatusBarInsetBackdrop(@NonNull Activity activity, int color) {
+        View decorView = activity.getWindow().getDecorView();
+        if (!(decorView instanceof ViewGroup decorGroup)) return;
+        View backdrop = decorGroup.findViewWithTag(BACKDROP_TAG);
+        if (backdrop == null) {
+            backdrop = new View(activity);
+            backdrop.setTag(BACKDROP_TAG);
+            backdrop.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            decorGroup.addView(backdrop,
+                    new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));
+            final View backdropRef = backdrop;
+            ViewCompat.setOnApplyWindowInsetsListener(decorView, (view, insets) -> {
+                int insetHeight = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
+                ViewGroup.LayoutParams lp = backdropRef.getLayoutParams();
+                if (lp != null && lp.height != insetHeight) {
+                    lp.height = insetHeight;
+                    backdropRef.setLayoutParams(lp);
+                }
+                // Return insets unconsumed so BaseActivity's content listener still applies
+                // the single top/bottom/IME inset once.
                 return insets;
             });
-            ViewCompat.requestApplyInsets(content);
         }
+        backdrop.setBackgroundColor(color);
+        ViewCompat.requestApplyInsets(decorView);
     }
 
     /** Applies consistent dark {@code #333333} background and white icons/text to a toolbar. */
@@ -149,49 +168,6 @@ public final class EditorChromeHelper {
         }
     }
 
-    private static void applyTopInsetPadding(@NonNull View view) {
-        int[] base = recordBasePadding(view);
-        ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
-            Insets topInsets = insets.getInsets(
-                    WindowInsetsCompat.Type.statusBars() | WindowInsetsCompat.Type.displayCutout());
-            Insets barInsets = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(
-                    base[0] + barInsets.left,
-                    base[1] + topInsets.top,
-                    base[2] + barInsets.right,
-                    base[3]);
-            return insets;
-        });
-        ViewCompat.requestApplyInsets(view);
-    }
-
-    private static void applyBottomAndHorizontalInsets(@NonNull View root, boolean includeTop) {
-        int[] base = recordBasePadding(root);
-        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
-            Insets sys = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
-            int top = includeTop ? insets.getInsets(
-                    WindowInsetsCompat.Type.statusBars() | WindowInsetsCompat.Type.displayCutout()).top : 0;
-            int bottom = Math.max(sys.bottom, ime.bottom);
-            v.setPadding(base[0], base[1] + top, base[2], base[3] + bottom);
-            return insets;
-        });
-        ViewCompat.requestApplyInsets(root);
-    }
-
-    private static int[] recordBasePadding(@NonNull View view) {
-        int[] existing = BASE_PADDING.get(view);
-        if (existing != null) return existing;
-        int[] base = new int[]{
-                view.getPaddingLeft(),
-                view.getPaddingTop(),
-                view.getPaddingRight(),
-                view.getPaddingBottom()
-        };
-        BASE_PADDING.put(view, base);
-        return base;
-    }
-
     /**
      * Installs smooth slide-in-from-right open and slide-out-to-right close transitions
      * on the entering editor activity. Safe to call in {@code onCreate()}.
@@ -221,7 +197,6 @@ public final class EditorChromeHelper {
     public static void applyOpenTransition(@Nullable Activity caller) {
         if (caller == null) return;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            // API 34+ uses the entering activity's OVERRIDE_TRANSITION_OPEN registered in onCreate().
             return;
         }
         try {

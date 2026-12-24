@@ -1,0 +1,29 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Slate blue-grey native library tile matching MT Manager -->
+    <path
+        android:fillColor="#FF607D8B"
+        android:pathData="M10,0H38C43.523,0 48,4.477 48,10V38C48,43.523 43.523,48 38,48H10C4.477,48 0,43.523 0,38V10C0,4.477 4.477,0 10,0Z" />
+    <!-- White folded-corner document sheet -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M14,8H27L36,17V38C36,39.105 35.105,40 34,40H14C12.895,40 12,39.105 12,38V10C12,8.895 12.895,8 14,8Z" />
+    <!-- Dog-ear fold -->
+    <path
+        android:fillColor="#FFD3DEE3"
+        android:pathData="M27,8V15C27,16.105 27.895,17 29,17H36Z" />
+    <!-- Bold crisp "0" in lower-middle of the page -->
+    <path
+        android:fillColor="#FF607D8B"
+        android:pathData="M19.8,22C22.15,22 23.6,23.65 23.6,26.6V29.4C23.6,32.35 22.15,34 19.8,34C17.45,34 16,32.35 16,29.4V26.6C16,23.65 17.45,22 19.8,22Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M19.8,24.2C18.75,24.2 18.25,25.1 18.25,26.7V29.3C18.25,30.9 18.75,31.8 19.8,31.8C20.85,31.8 21.35,30.9 21.35,29.3V26.7C21.35,25.1 20.85,24.2 19.8,24.2Z" />
+    <!-- Bold crisp "1" beside "0" -->
+    <path
+        android:fillColor="#FF607D8B"
+        android:pathData="M28.1,22H30.3V33.8H27.95V25.05L25.4,26.45V24.25L28.1,22Z" />
+</vector>

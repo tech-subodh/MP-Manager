@@ -5,7 +5,8 @@
     android:background="@drawable/bg_apk_dialog_surface"
     android:clipToOutline="true"
     android:orientation="vertical"
-    android:paddingBottom="4dp">
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp">
 
     <LinearLayout
         android:id="@+id/apkMoreMenuHeader"
@@ -14,7 +15,8 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="16dp"
-        android:paddingEnd="8dp">
+        android:paddingEnd="8dp"
+        android:visibility="gone">
 
         <TextView
             android:id="@+id/apkMoreMenuTitle"
@@ -37,6 +39,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:clipToPadding="false"
+        android:scrollbars="vertical"
         android:paddingTop="0dp"
         android:paddingBottom="0dp" />
 

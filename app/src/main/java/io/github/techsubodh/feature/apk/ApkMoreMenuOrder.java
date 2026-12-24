@@ -47,11 +47,14 @@ public final class ApkMoreMenuOrder {
     // signature strip entry was removed altogether; stored user orders
     // naming it are filtered out by load()'s valid-id check.
     public static final String[] DEFAULT_ORDER = {
-            SIGN, OPT, AAPT2_OPT, DECOMPILE, JADX_JAVA, REFACTOR, PROTECT, CLONE,
-            ADD_TOAST, REMOVE_TOASTS, LOG_INJECT, SIG_HEALTH,
-            QUICK_EDIT, MANIFEST_TOGGLES, HARDEN, PERMISSIONS, XPOSED_PATCH, MULTIPLEX,
+            SIGN, CLONE, OPT, REFACTOR, MULTIPLEX, LOG_INJECT,
+            AAPT2_OPT, DECOMPILE, JADX_JAVA, PROTECT,
+            ADD_TOAST, REMOVE_TOASTS, SIG_HEALTH,
+            QUICK_EDIT, MANIFEST_TOGGLES, HARDEN, PERMISSIONS, XPOSED_PATCH,
             IL2CPP, PATCH_LIBS, FLUTTER, FRIDA, JIAGU, PRIVACY
     };
+
+    private static final String PREF_KEY_ORDER = "apk_more_menu_order_v2";
 
     public record MenuItem(String id, String label) {}
 
@@ -81,7 +84,7 @@ public final class ApkMoreMenuOrder {
         List<String> order = new ArrayList<>();
         try {
             SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-            String saved = prefs.getString("apk_more_menu_order", "");
+            String saved = prefs.getString(PREF_KEY_ORDER, "");
             if (saved != null && !saved.isEmpty()) {
                 for (String id : saved.split(",")) {
                     id = id.trim();
@@ -107,7 +110,7 @@ public final class ApkMoreMenuOrder {
             sb.append(order.get(i));
         }
         PreferenceManager.getDefaultSharedPreferences(context).edit()
-                .putString("apk_more_menu_order", sb.toString()).apply();
+                .putString(PREF_KEY_ORDER, sb.toString()).apply();
     }
 
     public static Set<String> getHiddenIds(Context context) {
@@ -130,24 +133,24 @@ public final class ApkMoreMenuOrder {
     public static String labelFor(Context context, String id) {
         if (id == null) return "";
         switch (id) {
-            case SIGN: return context.getString(R.string.sign_apk);
-            case OPT: return context.getString(R.string.optimize_apk);
+            case SIGN: return "Sign APK";
+            case CLONE: return "Clone APK";
+            case OPT: return "Optimize APK";
+            case REFACTOR: return "Resources Confusion";
+            case MULTIPLEX: return "APK Data Multiplexing";
+            case LOG_INJECT: return "Inject Logging";
             case AAPT2_OPT: return context.getString(R.string.aapt2_optimize);
             case DECOMPILE: return context.getString(R.string.decompile);
             case JADX_JAVA: return context.getString(R.string.decompile_to_java_jadx);
-            case REFACTOR: return context.getString(R.string.refactor_obfuscated_resource_names);
             case PROTECT: return context.getString(R.string.protect_reandroid_apkeditor);
-            case CLONE: return context.getString(R.string.clone_apk);
             case ADD_TOAST: return context.getString(R.string.add_toast_dialog);
             case REMOVE_TOASTS: return context.getString(R.string.remove_all_toasts);
-            case LOG_INJECT: return context.getString(R.string.log_inject_title);
             case SIG_HEALTH: return context.getString(R.string.signature_health);
             case QUICK_EDIT: return context.getString(R.string.quick_edit);
             case MANIFEST_TOGGLES: return context.getString(R.string.manifest_toggles);
             case HARDEN: return context.getString(R.string.hardening_title);
             case PERMISSIONS: return context.getString(R.string.permissions);
             case XPOSED_PATCH: return context.getString(R.string.npatch_integrated);
-            case MULTIPLEX: return context.getString(R.string.multiplex_apk);
             case IL2CPP: return context.getString(R.string.il2cpp_dump_native);
             case PATCH_LIBS: return context.getString(R.string.patch_native_libs);
             case FLUTTER: return context.getString(R.string.flutter_tools);

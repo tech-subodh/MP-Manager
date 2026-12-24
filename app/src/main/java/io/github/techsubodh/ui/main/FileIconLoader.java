@@ -38,9 +38,12 @@ import java.io.FileInputStream;
 import java.io.InputStream;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffXfermode;
+import android.graphics.RectF;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.media.ThumbnailUtils;
@@ -193,10 +196,10 @@ public class FileIconLoader {
     }
     private static final Handler badgeHandler = new Handler(Looper.getMainLooper());
 
-    private static Drawable cachedUpFolderIcon, cachedFolderIcon, cachedApkIcon, cachedJarIcon, cachedImageIcon, cachedVideoIcon, cachedRiveIcon,
+    private static Drawable cachedUpFolderIcon, cachedFolderIcon, cachedApkIcon, cachedSplitApkIcon, cachedJarIcon, cachedImageIcon, cachedVideoIcon, cachedRiveIcon,
             cachedDexIcon, cachedArscIcon, cachedZipIcon,
             cachedMusicIcon, cachedMusicPlaceholderIcon, cachedArchiveIcon, cachedPdfIcon, cachedJavaIcon, cachedTextIcon, cachedFileIcon, cachedStickerIcon, cachedElfIcon, cachedImgIcon,
-            cachedDbIcon, cachedFontIcon, cachedBinaryIcon, cachedProtoIcon, cachedDocIcon, cachedSheetIcon, cachedSlideIcon, cachedScriptIcon, cachedBackupIcon, cachedCertIcon;
+            cachedDbIcon, cachedFontIcon, cachedSoIcon, cachedBinaryIcon, cachedProtoIcon, cachedDocIcon, cachedSheetIcon, cachedSlideIcon, cachedScriptIcon, cachedBackupIcon, cachedCertIcon;
     private static final Map<FileIconSpec, Drawable> cachedCodeIcons = new IdentityHashMap<>();
     private static int cachedIconTheme = -1;
     private static int cachedIconEpoch = -1;
@@ -1646,18 +1649,16 @@ public class FileIconLoader {
         if (name == null || name.isEmpty()) return;
         String tag = file.getAbsolutePath();
 
-        // 1. Check split APK candidates (.apks, .xapk, etc.) first
+        // 1. Split APK bundles (.apks, .xapk, .apkm, .aspk) already render the
+        // MT Manager composite brown tile + bottom-right app badge on the main icon.
         String lower = name.toLowerCase(Locale.ROOT);
         boolean splitCandidate = lower.endsWith(".apks") || lower.endsWith(".xapk")
                 || lower.endsWith(".apkm") || lower.endsWith(".aspk");
         if (splitCandidate) {
-            String key = "split:" + tag;
-            Drawable cached = badgeCache.get(key);
-            if (cached != null) {
-                badgeView.setImageDrawable(cached);
-                badgeView.setVisibility(View.VISIBLE);
-                return;
-            }
+            badgeView.setImageDrawable(null);
+            badgeView.setVisibility(View.GONE);
+            badgeView.setTag(null);
+            return;
         }
 
         // 2. Fast in-memory check for cached package
@@ -1818,6 +1819,12 @@ public class FileIconLoader {
         if (ext != null) ext = "." + ext.toLowerCase(Locale.ROOT);
         else ext = "";
 
+        if (".so".equals(ext)) {
+            Drawable soIcon = cachedSoIcon != null ? cachedSoIcon : cachedBinaryIcon;
+            iconMemo.put(path, soIcon);
+            fileIconView.setImageDrawable(soIcon);
+            return;
+        }
         if (FileUtils.isElf(path)) {
             iconMemo.put(path, cachedElfIcon);
             fileIconView.setImageDrawable(cachedElfIcon);
@@ -1858,7 +1865,16 @@ public class FileIconLoader {
             resolved = cachedJarIcon;
         } else if (ApkIconHelper.isApkLikeExt(ext)) {
             if (isSplitApkExt(ext)) {
-                resolved = cachedArchiveIcon;
+                resolved = cachedSplitApkIcon != null ? cachedSplitApkIcon : cachedArchiveIcon;
+                if (loadContent && !isInZip && path != null) {
+                    Drawable compHit = loadSplitApkCompositeIconAsync(path, fileIconView);
+                    if (compHit != null) {
+                        resolved = compHit;
+                    } else {
+                        // Do not memoize fallback brown tile while composite badge loads.
+                        return resolved;
+                    }
+                }
             } else {
                 resolved = cachedApkIcon;
                 // Pack art for the APK type owns the row: no real APK icon load.
@@ -1917,6 +1933,8 @@ public class FileIconLoader {
                 resolved = cachedDbIcon;
             } else if (FileIconSpec.isFontExt(ext)) {
                 resolved = cachedFontIcon;
+            } else if (".so".equals(ext)) {
+                resolved = cachedSoIcon != null ? cachedSoIcon : cachedBinaryIcon;
             } else if (FileIconSpec.isBinaryExt(ext)) {
                 resolved = cachedBinaryIcon;
             } else if (FileIconSpec.isProtoExt(ext)) {
@@ -2084,6 +2102,118 @@ public class FileIconLoader {
         });
     }
 
+    /**
+     * Loads and caches an MT Manager-style split-APK composite icon: the warm brown
+     * Android robot tile ({@code mt_file_apks}) overlaid with the extracted app launcher
+     * icon badge anchored at the bottom-right corner.
+     *
+     * <p>Returns immediately from the in-memory LRU cache if already built; otherwise
+     * extracts asynchronously on {@link #iconLoaderService} and checks the ViewHolder tag
+     * before applying on the UI thread so recycled rows never flicker or swap.
+     */
+    private Drawable loadSplitApkCompositeIconAsync(String path, ImageView fileIconView) {
+        String resolvedPath = resolveAccessiblePath(path);
+        File src = new File(resolvedPath);
+        long mtime = 0L;
+        long size = 0L;
+        try {
+            if (src.isFile()) {
+                mtime = src.lastModified();
+                size = src.length();
+            }
+        } catch (Exception ignored) {
+        }
+        final String key = "split_comp:" + resolvedPath + "|" + mtime + "|" + size;
+        Drawable cached = iconCache.get(key);
+        if (cached != null) {
+            fileIconView.setTag(null);
+            return cloneForView(cached);
+        }
+        fileIconView.setTag(key);
+        int themeAtStart = iconThemeVersion;
+        iconLoaderService.execute(() -> {
+            if (!key.equals(fileIconView.getTag())) return;
+            try {
+                Drawable rawAppIcon = ApkIconHelper.getApkIcon(context, resolvedPath);
+                if (rawAppIcon == null || iconThemeVersion != themeAtStart) return;
+                Drawable composite = composeSplitApkIcon(rawAppIcon);
+                if (composite != null && iconThemeVersion == themeAtStart) {
+                    iconCache.put(key, composite);
+                    final Drawable finalComposite = composite;
+                    AppExecutors.runOnUiIfAlive(context, () -> {
+                        if (iconThemeVersion != themeAtStart) return;
+                        if (key.equals(fileIconView.getTag())) {
+                            fileIconView.setImageDrawable(cloneForView(finalComposite));
+                        }
+                    });
+                }
+            } catch (Throwable ignored) {
+            }
+        });
+        return null;
+    }
+
+    private Drawable composeSplitApkIcon(Drawable appBadge) {
+        if (appBadge == null) return null;
+        Resources res = context.getResources();
+        float density = Math.max(1f, res.getDisplayMetrics().density);
+        int canvasSize = Math.min(160, Math.max(96, Math.round(48f * density)));
+        Bitmap out = Bitmap.createBitmap(canvasSize, canvasSize, Bitmap.Config.ARGB_8888);
+        out.setDensity(res.getDisplayMetrics().densityDpi);
+        Canvas canvas = new Canvas(out);
+
+        // 1. Warm brown Android robot base tile occupying upper-left ~90% of canvas.
+        int tileSize = Math.round(canvasSize * 0.90f);
+        Drawable baseTile = ResourcesCompat.getDrawable(res, R.drawable.mt_file_apks, context.getTheme());
+        if (baseTile != null) {
+            Drawable tileCopy = baseTile.mutate();
+            tileCopy.setBounds(0, 0, tileSize, tileSize);
+            tileCopy.draw(canvas);
+        }
+
+        // 2. Extracted launcher icon badge (~48% of canvas) anchored at bottom-right corner.
+        int badgeSize = Math.round(canvasSize * 0.48f);
+        int badgeLeft = canvasSize - badgeSize;
+        int badgeTop = canvasSize - badgeSize;
+        float badgeRadius = badgeSize * 0.22f;
+
+        Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        bgPaint.setColor(ThemeRegistry.isDarkTheme(context) ? 0xFF2B2B2B : Color.WHITE);
+        RectF badgeRect = new RectF(badgeLeft, badgeTop, canvasSize, canvasSize);
+        float borderInset = Math.max(1f, density * 1.0f);
+        RectF borderRect = new RectF(
+                badgeLeft - borderInset,
+                badgeTop - borderInset,
+                canvasSize,
+                canvasSize);
+        canvas.drawRoundRect(borderRect, badgeRadius + borderInset, badgeRadius + borderInset, bgPaint);
+
+        // Render badge icon clipped cleanly to rounded square.
+        Bitmap badgeBmp = Bitmap.createBitmap(badgeSize, badgeSize, Bitmap.Config.ARGB_8888);
+        Canvas badgeCanvas = new Canvas(badgeBmp);
+        Path clipPath = new Path();
+        clipPath.addRoundRect(new RectF(0, 0, badgeSize, badgeSize), badgeRadius, badgeRadius, Path.Direction.CW);
+        badgeCanvas.clipPath(clipPath);
+        Drawable iconCopy = appBadge.getConstantState() != null
+                ? appBadge.getConstantState().newDrawable(res).mutate()
+                : appBadge.mutate();
+        iconCopy.setBounds(0, 0, badgeSize, badgeSize);
+        iconCopy.draw(badgeCanvas);
+
+        Paint bmpPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        canvas.drawBitmap(badgeBmp, badgeLeft, badgeTop, bmpPaint);
+        badgeBmp.recycle();
+
+        // Subtle crisp outline so dark icons stay sharp against both Light and Dark themes.
+        Paint strokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        strokePaint.setStyle(Paint.Style.STROKE);
+        strokePaint.setStrokeWidth(Math.max(1f, density * 0.75f));
+        strokePaint.setColor(ThemeRegistry.isDarkTheme(context) ? 0x44FFFFFF : 0x26000000);
+        canvas.drawRoundRect(badgeRect, badgeRadius, badgeRadius, strokePaint);
+
+        return new BitmapDrawable(res, out);
+    }
+
     private void loadThumbnailAsync(String path, ImageView fileIconView, boolean isVideo) {
         fileIconView.setTag(path);
         int themeAtStart = iconThemeVersion;
@@ -2205,6 +2335,7 @@ public class FileIconLoader {
         cachedUpFolderIcon = FileIconSpec.parentDrawable(context);
         cachedFolderIcon = FileIconSpec.FOLDER.drawable(context);
         cachedApkIcon = FileIconSpec.APK.drawable(context);
+        cachedSplitApkIcon = FileIconSpec.SPLIT_APK.drawable(context);
         cachedJarIcon = FileIconSpec.JAR.drawable(context);
         cachedImageIcon = FileIconSpec.IMAGE.drawable(context);
         cachedVideoIcon = FileIconSpec.VIDEO.drawable(context);
@@ -2230,6 +2361,7 @@ public class FileIconLoader {
         cachedImgIcon = FileIconSpec.DISK.drawable(context);
         cachedDbIcon = FileIconSpec.DATABASE.drawable(context);
         cachedFontIcon = FileIconSpec.FONT.drawable(context);
+        cachedSoIcon = FileIconSpec.SO.drawable(context);
         cachedBinaryIcon = FileIconSpec.BINARY.drawable(context);
         cachedProtoIcon = FileIconSpec.PROTO.drawable(context);
         cachedDocIcon = FileIconSpec.DOCUMENT.drawable(context);
