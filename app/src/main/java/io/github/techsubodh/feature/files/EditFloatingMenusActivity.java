@@ -30,8 +30,8 @@ import java.util.List;
 
 import io.github.techsubodh.ui.common.base.BaseActivity;
 import io.github.techsubodh.ui.common.base.BaseDialog;
+import io.github.techsubodh.ui.common.components.ListPageScaffold;
 import io.github.techsubodh.ui.common.components.MpFeedback;
-import io.github.techsubodh.ui.common.components.PageFrame;
 import io.github.techsubodh.ui.common.util.AppFont;
 import io.github.techsubodh.ui.common.util.DialogUtil;
 import io.github.techsubodh.ui.common.util.FloatingMenuPrefs;
@@ -79,8 +79,8 @@ public class EditFloatingMenusActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        PageFrame frame = PageFrame.create(this, getString(R.string.edit_floating_menus));
-        MaterialToolbar toolbar = frame.toolbar();
+        ListPageScaffold scaffold = ListPageScaffold.bind(this, getString(R.string.edit_floating_menus));
+        MaterialToolbar toolbar = scaffold.toolbar();
         toolbar.setNavigationIcon(R.drawable.ic_arrow_back_24);
         toolbar.setNavigationContentDescription(getString(R.string.floating_menu_back));
         toolbar.setNavigationOnClickListener(v -> finish());
@@ -104,8 +104,9 @@ public class EditFloatingMenusActivity extends BaseActivity {
         int dividerColor = MaterialColors.getColor(this,
                 com.google.android.material.R.attr.colorOutlineVariant, 0x1F000000);
 
-        LinearLayout body = new LinearLayout(this);
-        body.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout header = scaffold.header();
+        header.setVisibility(View.VISIBLE);
+        header.setPadding(0, 0, 0, 0);
 
         // Menu style selector row
         int padH = UiButtons.dp(this, 16);
@@ -138,7 +139,7 @@ public class EditFloatingMenusActivity extends BaseActivity {
         AppFont.applyTo(styleValueView);
         styleRow.addView(styleValueView, svp);
 
-        body.addView(styleRow, new LinearLayout.LayoutParams(
+        header.addView(styleRow, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView hint = new TextView(this);
@@ -147,14 +148,16 @@ public class EditFloatingMenusActivity extends BaseActivity {
         hint.setTextColor(onSurfaceVariant);
         hint.setPaddingRelative(padH, 0, padH, UiButtons.dp(this, 8));
         AppFont.applyTo(hint);
-        body.addView(hint);
+        header.addView(hint);
 
         View divider = new View(this);
         divider.setBackgroundColor(dividerColor);
-        body.addView(divider, new LinearLayout.LayoutParams(
+        header.addView(divider, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, UiButtons.dp(this, 1))));
 
-        recyclerView = new RecyclerView(this);
+        scaffold.emptyView().setVisibility(View.GONE);
+        recyclerView = scaffold.list();
+        recyclerView.setVisibility(View.VISIBLE);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView.setHasFixedSize(false);
         recyclerView.setItemViewCacheSize(24);
@@ -209,11 +212,6 @@ public class EditFloatingMenusActivity extends BaseActivity {
             }
         });
         touchHelper.attachToRecyclerView(recyclerView);
-
-        body.addView(recyclerView, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-        frame.addBody(body);
-        frame.finish(null, getString(R.string.edit_floating_menus));
 
         reloadFromPrefs();
     }
