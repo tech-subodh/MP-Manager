@@ -51,6 +51,17 @@ public final class RemoteFilesArrayAdapter extends RecyclerView.Adapter<RemoteFi
         this.pane1 = pane1;
         rowStyle = new FileRowStyle(activity);
         icons = new FileIconLoader(activity, false, true);
+        setHasStableIds(true);
+    }
+
+    @Override
+    public long getItemId(int position) {
+        if (position == 0) return 0L;
+        int idx = position - 1;
+        if (idx < 0 || idx >= files.length || files[idx] == null) return RecyclerView.NO_ID;
+        String p = files[idx].entry != null && files[idx].entry.path != null
+                ? files[idx].entry.path : files[idx].getName();
+        return p != null ? p.hashCode() * 31L + 1L : position;
     }
 
     public void reloadDisplayPrefs() {

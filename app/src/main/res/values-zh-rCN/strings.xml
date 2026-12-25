@@ -4452,4 +4452,44 @@
     <string name="apk_install_verification">APK 安装校验</string>
     <string name="apk_install_verification_summary">安装前对比 APK 与已安装应用的签名</string>
 
+    <!-- MT 风格右上角菜单 -->
+    <string name="mt_menu_refresh">刷新</string>
+    <string name="mt_menu_select_all">全选</string>
+    <string name="mt_menu_open_terminal">打开终端</string>
+    <string name="mt_menu_hidden_files">隐藏文件</string>
+    <string name="mt_menu_add_bookmark">添加书签</string>
+    <string name="mt_menu_set_as_home">设为首页</string>
+    <string name="mt_menu_swap_windows">互换窗口</string>
+    <string name="mt_menu_show_system_hidden">显示系统隐藏文件</string>
+    <string name="mt_menu_show_manually_hidden">显示手动隐藏文件</string>
+    <string name="mt_menu_hide_selected">隐藏选中文件</string>
+
+    <!-- 浮动文本菜单与编辑浮动菜单 -->
+    <string name="floating_menu_style">菜单样式</string>
+    <string name="floating_menu_style_icon_text">显示图标和文字</string>
+    <string name="floating_menu_style_icon_only">仅显示图标</string>
+    <string name="floating_menu_style_text_only">仅显示文字</string>
+    <string name="floating_menu_section_first">一级菜单</string>
+    <string name="floating_menu_section_second">二级菜单</string>
+    <string name="floating_menu_section_hidden">隐藏菜单</string>
+    <string name="floating_menu_drag_hint">拖动右侧手柄可调整顺序或在分区间移动</string>
+    <string name="floating_menu_reset">恢复默认</string>
+    <string name="floating_menu_reset_done">浮动菜单已恢复默认</string>
+    <string name="floating_menu_back">返回</string>
+    <string name="floating_menu_more">更多</string>
+    <string name="floating_menu_drag_handle">拖动排序 %1$s</string>
+    <string name="floating_menu_open">打开</string>
+    <string name="floating_menu_cut">剪切</string>
+    <string name="floating_menu_paste">粘贴</string>
+    <string name="floating_menu_function_menus">功能菜单</string>
+    <string name="floating_menu_range_search">范围搜索</string>
+    <string name="floating_menu_text_transfer">文本传输</string>
+    <string name="floating_menu_editor_only">仅在文本编辑器中可用</string>
+    <string name="floating_menu_no_translator">未安装翻译应用</string>
+    <string name="floating_menu_no_selection">请先选择文本</string>
+    <string name="floating_menu_open_no_target">未选中链接或可打开的目标</string>
+    <string name="floating_menu_search_no_text">请输入或选择要搜索的文本</string>
+    <string name="floating_menu_share_no_text">没有可分享的文本</string>
+    <string name="floating_menu_paste_empty">剪贴板为空</string>
+
     </resources>

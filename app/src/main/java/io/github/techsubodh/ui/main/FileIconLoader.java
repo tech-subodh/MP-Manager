@@ -162,6 +162,26 @@ public class FileIconLoader {
         return meta != null ? meta.isDir : null;
     }
 
+    /** Cached directory check reusing per-listing metaMemo and osMetaCache without extra syscalls. */
+    public boolean isDirCached(File file) {
+        if (file == null) return false;
+        if (file instanceof RootFile rf && rf.hasRootStat()) return rf.isDirectory();
+        if (file instanceof ShizukuFile sf && sf.hasStat()) return sf.isDirectory();
+        String key;
+        try {
+            key = file.getAbsolutePath();
+        } catch (Exception e) {
+            return treatAsFolder(file);
+        }
+        long[] memo = metaMemo.get(key);
+        if (memo != null) return memo[0] == 1L;
+        OsEntryMeta osMeta = osMetaCache.get(key);
+        if (osMeta != null) return osMeta.isDir;
+        long[] fresh = statDirect(file);
+        metaMemo.put(key, fresh);
+        return fresh[0] == 1L;
+    }
+
     /** Releases cached icon and vector/SVG thumbnail bitmaps under memory pressure. */
     public static void trimMemory() {
         iconCache.clear();
@@ -1952,8 +1972,12 @@ public class FileIconLoader {
                         resolved = vecHit;
                     } else {
                         String resolvedPath = resolveAccessiblePath(path);
-                        String sniffed = io.github.techsubodh.ui.viewer.GraphicXmlThumbRenderer
-                                .peekSniffedRoot(resolvedPath, new File(resolvedPath).lastModified());
+                        long[] xmlMeta = metaMemo.get(path);
+                        long xmlMtime = xmlMeta != null ? xmlMeta[2] : 0L;
+                        String sniffed = xmlMtime > 0L
+                                ? io.github.techsubodh.ui.viewer.GraphicXmlThumbRenderer
+                                        .peekSniffedRoot(resolvedPath, xmlMtime)
+                                : null;
                         if (!"".equals(sniffed)) {
                             // Do not memoize the fallback blue XML icon while the
                             // vector thumbnail is still sniffing/rendering off-thread.

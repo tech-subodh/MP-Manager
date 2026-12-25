@@ -522,6 +522,12 @@
             android:theme="@style/Theme.Material3.DayNight.NoActionBar"
             android:configChanges="orientation|screenSize|keyboardHidden" />
         <activity
+            android:name="io.github.techsubodh.feature.files.EditFloatingMenusActivity"
+            android:exported="false"
+            android:label="@string/edit_floating_menus"
+            android:theme="@style/Theme.Material3.DayNight.NoActionBar"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity
             android:name="io.github.techsubodh.ui.editor.EditorSettingsActivity"
             android:exported="false">
         </activity>

@@ -70,6 +70,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.FileProvider;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.color.MaterialColors;
@@ -107,7 +108,7 @@ public class MainFilesArrayAdapter extends RecyclerView.Adapter<MainFilesArrayAd
     public static final int MAX_PLUGIN_MESSAGE_CHARS = 512;
 
     private final MainActivity context;
-    public final Object[] values;
+    public Object[] values;
     public final boolean isInZip;
     public final String currentZipPath;
     /**
@@ -567,6 +568,95 @@ public class MainFilesArrayAdapter extends RecyclerView.Adapter<MainFilesArrayAd
                         MainFilesArrayAdapter.this.clearSelection();
                     }
                 });
+        setHasStableIds(true);
+    }
+
+    @Override
+    public long getItemId(int position) {
+        if (position == 0) return 0L;
+        if (values == null || position < 0 || position >= values.length) return RecyclerView.NO_ID;
+        Object o = values[position];
+        String key = null;
+        if (o instanceof File f) {
+            key = f.getAbsolutePath();
+        } else if (o instanceof ZipEntryInfo z) {
+            key = z.getFullPath() != null ? z.getFullPath() : z.getName();
+        }
+        if (key == null) return position;
+        long h = 1125899906842597L;
+        for (int i = 0; i < key.length(); i++) {
+            h = 31L * h + key.charAt(i);
+        }
+        return h == 0L ? 1L : h;
+    }
+
+    /**
+     * Updates a plain-folder listing in place using {@link DiffUtil} so refreshes
+     * (create, rename, delete, pull-to-refresh) preserve recycled views and scroll
+     * position without tearing down the entire adapter.
+     */
+    public boolean updateFilesInPlace(File[] files, File parent) {
+        if (isInZip || isSearchResultsMode || files == null) return false;
+        File[] sorted = Arrays.copyOf(files, files.length, File[].class);
+        FolderPins.sort(sorted, pinnedFolders);
+        Object[] oldValues = this.values;
+        Object[] newValues = getNewValues(sorted, parent);
+        if (oldValues == null) {
+            this.values = newValues;
+            notifyDataSetChanged();
+            return true;
+        }
+        DiffUtil.DiffResult diff = DiffUtil.calculateDiff(new DiffUtil.Callback() {
+            @Override public int getOldListSize() { return oldValues.length; }
+            @Override public int getNewListSize() { return newValues.length; }
+
+            @Override
+            public boolean areItemsTheSame(int oldPos, int newPos) {
+                if (oldPos == 0 && newPos == 0) return true;
+                if (oldPos == 0 || newPos == 0) return false;
+                return Objects.equals(entryKey(oldValues[oldPos]), entryKey(newValues[newPos]));
+            }
+
+            @Override
+            public boolean areContentsTheSame(int oldPos, int newPos) {
+                if (oldPos == 0 && newPos == 0) return true;
+                Object o = oldValues[oldPos];
+                Object n = newValues[newPos];
+                if (o instanceof File of && n instanceof File nf) {
+                    if (!Objects.equals(of.getAbsolutePath(), nf.getAbsolutePath())) return false;
+                    // Rebind when green highlight is active so the temporary highlight renders immediately.
+                    if (context.isGreen(pane1, of.getName()) || context.isGreen(pane1, nf.getName())) {
+                        return false;
+                    }
+                    if (of instanceof RootFile rfOld && nf instanceof RootFile rfNew
+                            && rfOld.hasRootStat() && rfNew.hasRootStat()) {
+                        return rfOld.length() == rfNew.length()
+                                && rfOld.lastModified() == rfNew.lastModified();
+                    }
+                    if (of instanceof ShizukuFile sfOld && nf instanceof ShizukuFile sfNew
+                            && sfOld.hasStat() && sfNew.hasStat()) {
+                        return sfOld.length() == sfNew.length()
+                                && sfOld.lastModified() == sfNew.lastModified();
+                    }
+                    return true;
+                }
+                return Objects.equals(o, n);
+            }
+        });
+        this.values = newValues;
+        this.dirMemo.clear();
+        if (isMultiSelectMode) {
+            selectedPositions.clear();
+        }
+        iconLoader.prefetchListingSizes(sorted);
+        diff.dispatchUpdatesTo(this);
+        return true;
+    }
+
+    private static String entryKey(Object o) {
+        if (o instanceof File f) return f.getAbsolutePath();
+        if (o instanceof ZipEntryInfo z) return z.getFullPath() != null ? z.getFullPath() : z.getName();
+        return o == null ? null : o.toString();
     }
 
     private void feedback(CharSequence message) {
@@ -592,7 +682,7 @@ public class MainFilesArrayAdapter extends RecyclerView.Adapter<MainFilesArrayAd
         }
     }
 
-    /** Local directory test, memoized per listing. Never shells out. */
+    /** Local directory test, memoized per listing via FileIconLoader. Never shells out. */
     private boolean isDirCached(File f) {
         if (f == null) return false;
         String key;
@@ -603,7 +693,7 @@ public class MainFilesArrayAdapter extends RecyclerView.Adapter<MainFilesArrayAd
         }
         Boolean cached = dirMemo.get(key);
         if (cached != null) return cached;
-        boolean result = isDir(f);
+        boolean result = iconLoader != null ? iconLoader.isDirCached(f) : isDir(f);
         try {
             dirMemo.put(key, result);
         } catch (Exception ignored) {

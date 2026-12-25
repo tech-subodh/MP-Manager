@@ -261,6 +261,8 @@ public class SidebarController {
         // adapter on first drawer open (async), keeping cold start free of
         // storage stats and PackageManager queries.
         sidebarList.setLayoutManager(new LinearLayoutManager(activity));
+        sidebarList.setHasFixedSize(true);
+        sidebarList.setItemViewCacheSize(20);
         sidebarList.setAdapter(sidebarAdapter);
         sidebarRefresh = activity.findViewById(R.id.sidebarRefresh);
         if (sidebarRefresh != null) {

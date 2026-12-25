@@ -59,8 +59,11 @@ public class AppRecyclerViewAdapter extends RecyclerView.Adapter<AppRecyclerView
     private Comparator<AppInfo> currentComparator;
     private AppInfoFilter filter;
 
+    private final java.util.Map<String, Boolean> extractedExistsCache = new java.util.concurrent.ConcurrentHashMap<>();
+
     public void setExtractedIndex(Map<String, List<ExtractedApksIndex.Entry>> index) {
         this.extractedIndex = index;
+        extractedExistsCache.clear();
         notifyDataSetChanged();
     }
 
@@ -68,6 +71,14 @@ public class AppRecyclerViewAdapter extends RecyclerView.Adapter<AppRecyclerView
         this.apkExtractorActivity = activity;
         this.appInfoList = list;
         this.filteredAppInfoList = new ArrayList<>(list);
+        setHasStableIds(true);
+    }
+
+    @Override
+    public long getItemId(int position) {
+        if (position < 0 || position >= filteredAppInfoList.size()) return RecyclerView.NO_ID;
+        String pkg = filteredAppInfoList.get(position).packageName;
+        return pkg != null ? pkg.hashCode() : position;
     }
 
     public void setComparator(Comparator<AppInfo> comparator) {
@@ -225,33 +236,47 @@ public class AppRecyclerViewAdapter extends RecyclerView.Adapter<AppRecyclerView
             }
         }
 
-        // Corner status badge indicating extracted state
+        // Corner status badge indicating extracted state (never call File.exists() on UI thread).
         ExtractedApksIndex.Match match =
                 ExtractedApksIndex.findMatch(extractedIndex, appInfo);
-        if (match != null && match.file() != null && match.file().exists()) {
-            holder.cornerBadgeView.setVisibility(View.VISIBLE);
-            int color;
-            if (match.status() == ExtractedApksIndex.Match.STATUS_SAME) {
-                color = 0xFF4CAF50; // Green (identical version)
-            } else if (match.status() == ExtractedApksIndex.Match.STATUS_NEWER) {
-                color = 0xFFFFC107; // Yellow (extracted is newer)
-            } else {
-                color = 0xFFF44336; // Red (extracted is older)
-            }
-            holder.cornerBadgeView.setColorFilter(color, PorterDuff.Mode.SRC_IN);
+        if (match != null && match.file() != null) {
             final File targetFile = match.file();
-            holder.cornerBadgeView.setOnClickListener(v -> {
-                Intent result = new Intent();
-                result.putExtra("dirToLoad", targetFile.getParent());
-                result.putExtra("highlightName", targetFile.getName());
-                apkExtractorActivity.setResult(Activity.RESULT_OK, result);
-                apkExtractorActivity.finish();
-            });
-            holder.cornerBadgeView.setOnLongClickListener(v -> {
-                showVersionsPopup(appInfo);
-                return true;
-            });
+            final String pathKey = targetFile.getAbsolutePath();
+            final int badgeColor;
+            if (match.status() == ExtractedApksIndex.Match.STATUS_SAME) {
+                badgeColor = 0xFF4CAF50; // Green (identical version)
+            } else if (match.status() == ExtractedApksIndex.Match.STATUS_NEWER) {
+                badgeColor = 0xFFFFC107; // Yellow (extracted is newer)
+            } else {
+                badgeColor = 0xFFF44336; // Red (extracted is older)
+            }
+            holder.cornerBadgeView.setTag(pathKey);
+            Boolean cachedExists = extractedExistsCache.get(pathKey);
+            if (Boolean.TRUE.equals(cachedExists)) {
+                bindCornerBadge(holder, appInfo, targetFile, badgeColor);
+            } else if (cachedExists == null) {
+                holder.cornerBadgeView.setVisibility(View.GONE);
+                holder.cornerBadgeView.setOnClickListener(null);
+                holder.cornerBadgeView.setOnLongClickListener(null);
+                AppExecutors.io().execute(() -> {
+                    boolean exists = false;
+                    try { exists = targetFile.exists(); } catch (Exception ignored) {}
+                    extractedExistsCache.put(pathKey, exists);
+                    if (exists) {
+                        apkExtractorActivity.handler.post(() -> {
+                            if (pathKey.equals(holder.cornerBadgeView.getTag())) {
+                                bindCornerBadge(holder, appInfo, targetFile, badgeColor);
+                            }
+                        });
+                    }
+                });
+            } else {
+                holder.cornerBadgeView.setVisibility(View.GONE);
+                holder.cornerBadgeView.setOnClickListener(null);
+                holder.cornerBadgeView.setOnLongClickListener(null);
+            }
         } else {
+            holder.cornerBadgeView.setTag(null);
             holder.cornerBadgeView.setVisibility(View.GONE);
             holder.cornerBadgeView.setOnClickListener(null);
             holder.cornerBadgeView.setOnLongClickListener(null);
@@ -275,6 +300,23 @@ public class AppRecyclerViewAdapter extends RecyclerView.Adapter<AppRecyclerView
             if (pos == RecyclerView.NO_POSITION) return true;
             apkExtractorActivity.findViewById(R.id.confirmButton).setVisibility(View.VISIBLE);
             toggleSelection(pos);
+            return true;
+        });
+    }
+
+    private void bindCornerBadge(@NonNull ViewHolder holder, @NonNull AppInfo appInfo,
+                                 @NonNull File targetFile, int color) {
+        holder.cornerBadgeView.setVisibility(View.VISIBLE);
+        holder.cornerBadgeView.setColorFilter(color, PorterDuff.Mode.SRC_IN);
+        holder.cornerBadgeView.setOnClickListener(v -> {
+            Intent result = new Intent();
+            result.putExtra("dirToLoad", targetFile.getParent());
+            result.putExtra("highlightName", targetFile.getName());
+            apkExtractorActivity.setResult(Activity.RESULT_OK, result);
+            apkExtractorActivity.finish();
+        });
+        holder.cornerBadgeView.setOnLongClickListener(v -> {
+            showVersionsPopup(appInfo);
             return true;
         });
     }

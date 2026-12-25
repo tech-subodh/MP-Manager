@@ -149,6 +149,8 @@ public class RightMenuController {
         });
 
         rightMenuList.setLayoutManager(new LinearLayoutManager(activity));
+        rightMenuList.setHasFixedSize(true);
+        rightMenuList.setItemViewCacheSize(20);
         final int sectionGapPx = Math.round(2f * activity.getResources().getDisplayMetrics().density);
         rightMenuList.addItemDecoration(new RecyclerView.ItemDecoration() {
             @Override

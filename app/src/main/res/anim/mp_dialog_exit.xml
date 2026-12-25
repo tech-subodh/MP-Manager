@@ -8,10 +8,10 @@
         android:fromYScale="1.0"
         android:pivotX="50%"
         android:pivotY="50%"
-        android:toXScale="0.94"
-        android:toYScale="0.94" />
+        android:toXScale="0.92"
+        android:toYScale="0.92" />
     <alpha
-        android:duration="120"
+        android:duration="140"
         android:fromAlpha="1.0"
         android:toAlpha="0.0" />
 </set>

@@ -6,13 +6,15 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
-import android.graphics.drawable.StateListDrawable;
 import android.os.Build;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.AccelerateInterpolator;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.CheckBox;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -34,7 +36,8 @@ import io.github.techsubodh.ui.common.theme.ThemeRegistry;
 
 /**
  * Compact MT Manager-style elevated popup menu with monochrome icons,
- * crisp checkboxes, subtle touch ripples, and optional in-place submenus.
+ * crisp checkboxes, subtle touch ripples, top-right pivot scale animations,
+ * and optional in-place submenus.
  */
 public final class MtPopupMenu {
 
@@ -93,28 +96,49 @@ public final class MtPopupMenu {
     }
 
     public static PopupWindow show(@NonNull View anchor, @NonNull List<Item> items, int widthDp, int gravity) {
+        return showInternal(anchor, items, widthDp, gravity, false);
+    }
+
+    /**
+     * Shows an MT Manager-style top-right overflow popup strictly flush against
+     * the right edge ({@code marginEnd = 0dp}), overlapping the toolbar 3-dot icon,
+     * with minimal corners (0dp right / 2dp left) and a top-right pivot scale animation
+     * ({@code 0.65 -> 1.0} over 180ms decelerate; reverses on dismiss).
+     */
+    public static PopupWindow showTopRight(@NonNull View anchor, @NonNull List<Item> items, int widthDp) {
+        return showInternal(anchor, items, widthDp, Gravity.END, true);
+    }
+
+    private static PopupWindow showInternal(@NonNull View anchor, @NonNull List<Item> items,
+                                            int widthDp, int gravity, boolean flushTopRight) {
         Context context = anchor.getContext();
         float density = context.getResources().getDisplayMetrics().density;
         boolean dark = ThemeRegistry.isDarkTheme(context);
 
-        int bgColor = dark ? 0xFF2D2D2D : 0xFFFFFFFF;
-        int fgColor = dark ? 0xFFE6E6E6 : 0xFF212121;
-        int fgDisabled = dark ? 0x66E6E6E6 : 0x66212121;
-        int iconColor = dark ? 0xFFCCCCCC : 0xFF616161;
+        int bgColor = dark ? 0xFF2B2B2B : 0xFFFFFFFF;
+        int fgColor = dark ? 0xFFEAEAEA : 0xFF1F1F1F;
+        int fgDisabled = dark ? 0x66EAEAEA : 0x661F1F1F;
+        int iconColor = dark ? 0xFFE0E0E0 : 0xFF1F1F1F;
+        int arrowColor = dark ? 0xFFCCCCCC : 0xFF424242;
         int rippleColor = dark ? 0x26FFFFFF : 0x1A000000;
         int accentBlue = 0xFF2196F3;
 
         int widthPx = Math.round(widthDp * density);
-        int maxHeightPx = Math.round(context.getResources().getDisplayMetrics().heightPixels * 0.78f);
+        int maxHeightPx = Math.round(context.getResources().getDisplayMetrics().heightPixels * 0.85f);
 
         LinearLayout container = new LinearLayout(context);
         container.setOrientation(LinearLayout.VERTICAL);
-        int padV = Math.round(6 * density);
+        int padV = Math.round((flushTopRight ? 4 : 6) * density);
         container.setPadding(0, padV, 0, padV);
 
         GradientDrawable cardBg = new GradientDrawable();
         cardBg.setColor(bgColor);
-        cardBg.setCornerRadius(5f * density);
+        if (flushTopRight) {
+            float leftR = 2f * density;
+            cardBg.setCornerRadii(new float[]{leftR, leftR, 0f, 0f, 0f, 0f, leftR, leftR});
+        } else {
+            cardBg.setCornerRadius(5f * density);
+        }
         if (dark) {
             cardBg.setStroke(Math.max(1, Math.round(0.5f * density)), 0x22FFFFFF);
         }
@@ -125,22 +149,69 @@ public final class MtPopupMenu {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         scroll.setBackground(cardBg);
         scroll.setClipToOutline(true);
+        scroll.setFocusableInTouchMode(true);
+        float elev = (flushTopRight ? 16f : 12f) * density;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            scroll.setElevation(12f * density);
+            scroll.setElevation(elev);
         }
 
-        PopupWindow popup = new PopupWindow(scroll, widthPx, ViewGroup.LayoutParams.WRAP_CONTENT, true);
+        final boolean[] dismissing = {false};
+        final PopupWindow[] holder = {null};
+        final Runnable dismissAnimated = () -> {
+            PopupWindow pw = holder[0];
+            if (pw == null || !pw.isShowing() || dismissing[0]) return;
+            dismissing[0] = true;
+            float fromScale = 1f;
+            float toScale = flushTopRight ? 0.65f : 0.94f;
+            scroll.animate().cancel();
+            scroll.setScaleX(fromScale);
+            scroll.setScaleY(fromScale);
+            scroll.animate()
+                    .alpha(0f)
+                    .scaleX(toScale)
+                    .scaleY(toScale)
+                    .setDuration(flushTopRight ? 140 : 120)
+                    .setInterpolator(new AccelerateInterpolator())
+                    .withEndAction(() -> {
+                        try {
+                            if (pw.isShowing()) pw.dismiss();
+                        } catch (Exception ignored) {
+                        }
+                    })
+                    .start();
+        };
+
+        PopupWindow popup = new PopupWindow(scroll, widthPx, ViewGroup.LayoutParams.WRAP_CONTENT, true) {
+            @Override
+            public void dismiss() {
+                if (flushTopRight && !dismissing[0] && isShowing()) {
+                    dismissAnimated.run();
+                    return;
+                }
+                super.dismiss();
+            }
+        };
+        holder[0] = popup;
         popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         popup.setOutsideTouchable(true);
         popup.setFocusable(true);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            popup.setElevation(12f * density);
+            popup.setElevation(elev);
         }
 
-        populateItems(context, popup, container, items, density,
-                fgColor, fgDisabled, iconColor, rippleColor, accentBlue, false);
+        // Back key triggers smooth reverse exit animation.
+        scroll.setOnKeyListener((v, keyCode, event) -> {
+            if (keyCode == KeyEvent.KEYCODE_BACK && event.getAction() == KeyEvent.ACTION_UP) {
+                dismissAnimated.run();
+                return true;
+            }
+            return false;
+        });
 
-        // Measure to clamp height neatly on compact screens
+        populateItems(context, popup, dismissAnimated, container, items, density,
+                fgColor, fgDisabled, iconColor, arrowColor, rippleColor, accentBlue,
+                flushTopRight, false);
+
         scroll.measure(
                 View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(maxHeightPx, View.MeasureSpec.AT_MOST));
@@ -149,7 +220,28 @@ public final class MtPopupMenu {
         popup.setWidth(measuredW);
         popup.setHeight(measuredH);
 
-        // Smart positioning aligned neatly under anchor edge
+        if (flushTopRight) {
+            // Anchor right at the top of the toolbar overlapping the 3-dot icon,
+            // strictly flush against the right edge of the screen (marginEnd = 0dp).
+            int topY = resolveToolbarTopY(anchor);
+            scroll.setAlpha(0f);
+            scroll.setScaleX(0.65f);
+            scroll.setScaleY(0.65f);
+            scroll.setPivotX(measuredW);
+            scroll.setPivotY(0f);
+
+            popup.showAtLocation(anchor, Gravity.TOP | Gravity.END, 0, topY);
+            scroll.animate()
+                    .alpha(1f)
+                    .scaleX(1f)
+                    .scaleY(1f)
+                    .setDuration(180)
+                    .setInterpolator(new DecelerateInterpolator())
+                    .start();
+            return popup;
+        }
+
+        // Standard dropdown positioning aligned neatly under anchor edge
         int[] loc = new int[2];
         anchor.getLocationOnScreen(loc);
         int screenW = context.getResources().getDisplayMetrics().widthPixels;
@@ -180,17 +272,28 @@ public final class MtPopupMenu {
                 .scaleX(1f)
                 .scaleY(1f)
                 .setDuration(150)
-                .setInterpolator(new android.view.animation.DecelerateInterpolator())
+                .setInterpolator(new DecelerateInterpolator())
                 .start();
         return popup;
     }
 
+    private static int resolveToolbarTopY(@NonNull View anchor) {
+        int[] loc = new int[2];
+        if (anchor.getParent() instanceof View parent) {
+            parent.getLocationInWindow(loc);
+            return Math.max(0, loc[1]);
+        }
+        anchor.getLocationInWindow(loc);
+        return Math.max(0, loc[1]);
+    }
+
     private static void populateItems(
-            Context context, PopupWindow popup, LinearLayout container, List<Item> items,
-            float density, int fgColor, int fgDisabled, int iconColor, int rippleColor,
-            int accentBlue, boolean isSubmenu) {
+            Context context, PopupWindow popup, Runnable dismissAnimated,
+            LinearLayout container, List<Item> items, float density,
+            int fgColor, int fgDisabled, int iconColor, int arrowColor,
+            int rippleColor, int accentBlue, boolean flushTopRight, boolean isSubmenu) {
         container.removeAllViews();
-        int rowHeight = Math.round(46 * density);
+        int rowHeight = Math.round((flushTopRight ? 48 : 46) * density);
         int padH = Math.round(16 * density);
         int iconSize = Math.round(22 * density);
         int iconGap = Math.round(16 * density);
@@ -200,7 +303,7 @@ public final class MtPopupMenu {
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setMinimumHeight(rowHeight);
-            row.setPadding(padH, 0, padH, 0);
+            row.setPaddingRelative(padH, 0, padH, 0);
             row.setEnabled(item.enabled);
             row.setClickable(item.enabled);
             row.setBackground(makeRipple(rippleColor));
@@ -209,11 +312,11 @@ public final class MtPopupMenu {
                 ImageView iv = new ImageView(context);
                 iv.setImageResource(item.iconRes);
                 iv.setImageTintList(ColorStateList.valueOf(item.enabled ? iconColor : fgDisabled));
+                iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(iconSize, iconSize);
                 ip.setMarginEnd(iconGap);
                 row.addView(iv, ip);
             } else if (item.checkable) {
-                // Keep clean horizontal alignment with icon rows if mixed
                 View spacer = new View(context);
                 LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(iconSize, iconSize);
                 sp.setMarginEnd(iconGap);
@@ -222,7 +325,7 @@ public final class MtPopupMenu {
 
             TextView tv = new TextView(context);
             tv.setText(item.title);
-            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
+            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, flushTopRight ? 15f : 14.5f);
             tv.setTextColor(item.enabled ? fgColor : fgDisabled);
             tv.setSingleLine(true);
             tv.setEllipsize(TextUtils.TruncateAt.END);
@@ -244,8 +347,9 @@ public final class MtPopupMenu {
                         ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             } else if (item.hasSubmenu) {
                 ImageView arrow = new ImageView(context);
-                arrow.setImageResource(R.drawable.ic_chevron_right);
-                arrow.setImageTintList(ColorStateList.valueOf(item.enabled ? iconColor : fgDisabled));
+                arrow.setImageResource(flushTopRight ? R.drawable.ic_mt_submenu_arrow : R.drawable.ic_chevron_right);
+                arrow.setImageTintList(ColorStateList.valueOf(item.enabled ? arrowColor : fgDisabled));
+                arrow.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 row.addView(arrow, new LinearLayout.LayoutParams(
                         Math.round(18 * density), Math.round(18 * density)));
             }
@@ -253,12 +357,17 @@ public final class MtPopupMenu {
             if (item.enabled) {
                 row.setOnClickListener(v -> {
                     if (item.hasSubmenu && item.submenu != null && !item.submenu.isEmpty()) {
-                        populateItems(context, popup, container, item.submenu, density,
-                                fgColor, fgDisabled, iconColor, rippleColor, accentBlue, true);
+                        populateItems(context, popup, dismissAnimated, container, item.submenu, density,
+                                fgColor, fgDisabled, iconColor, arrowColor, rippleColor, accentBlue,
+                                flushTopRight, true);
                         container.setAlpha(0f);
                         container.animate().alpha(1f).setDuration(140).start();
                     } else {
-                        popup.dismiss();
+                        if (flushTopRight) {
+                            dismissAnimated.run();
+                        } else {
+                            popup.dismiss();
+                        }
                         if (item.onClick != null) item.onClick.run();
                     }
                 });
@@ -267,7 +376,6 @@ public final class MtPopupMenu {
             container.addView(row, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, rowHeight));
         }
-        // Keep reference clean so unused param warning doesn't distract
         if (isSubmenu) {
             container.requestLayout();
         }

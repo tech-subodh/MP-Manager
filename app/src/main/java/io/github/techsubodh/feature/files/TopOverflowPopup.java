@@ -2,7 +2,6 @@ package io.github.techsubodh.feature.files;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.view.Gravity;
 import android.view.View;
 
 import androidx.preference.PreferenceManager;
@@ -15,15 +14,15 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import io.github.techsubodh.domain.files.ZipEntryInfo;
 import io.github.techsubodh.feature.system.shell.CommandShellActivity;
 import io.github.techsubodh.ui.common.util.MtPopupMenu;
 import io.github.techsubodh.ui.main.MainActivity;
 import io.github.techsubodh.ui.main.MainFilesArrayAdapter;
-import io.github.techsubodh.domain.files.ZipEntryInfo;
 
 /**
  * Standardized 12-item MT Manager-style compact top-right 3-dot overflow menu,
- * consistent across Home and every subfolder.
+ * strictly flush with the right edge and overlapping the toolbar icon.
  */
 public final class TopOverflowPopup {
 
@@ -43,29 +42,32 @@ public final class TopOverflowPopup {
                 && !adapter.getSelectedFiles().isEmpty();
 
         List<MtPopupMenu.Item> hiddenSubmenu = MtPopupMenu.list(
-                MtPopupMenu.Item.checkbox("Show system hidden", showSystemHidden, () -> {
-                    prefs.edit().putBoolean("show_hidden", !showSystemHidden).apply();
-                    activity.reloadCurrentFolder();
-                }),
-                MtPopupMenu.Item.checkbox("Show manually hidden", showManualHidden, () -> {
-                    prefs.edit().putBoolean("show_manually_hidden", !showManualHidden).apply();
-                    activity.reloadCurrentFolder();
-                    if (activity.isSameLocationInPanes()) {
-                        activity.reloadPane(activity.lastPaneSelected != 1, true);
-                    }
-                }),
-                MtPopupMenu.Item.action("Hide selected files", 0, hasSelection, () -> {
-                    if (adapter == null) return;
-                    Set<String> manualHidden = new HashSet<>(
-                            prefs.getStringSet("manually_hidden_files", new HashSet<>()));
-                    for (Object obj : adapter.getSelectedFiles()) {
-                        if (obj instanceof File f) manualHidden.add(f.getPath());
-                        else if (obj instanceof ZipEntryInfo z) manualHidden.add(z.getFullPath());
-                    }
-                    prefs.edit().putStringSet("manually_hidden_files", manualHidden).apply();
-                    adapter.clearSelection();
-                    activity.reloadCurrentFolder();
-                }),
+                MtPopupMenu.Item.checkbox(activity.getString(R.string.mt_menu_show_system_hidden),
+                        showSystemHidden, () -> {
+                            prefs.edit().putBoolean("show_hidden", !showSystemHidden).apply();
+                            activity.reloadCurrentFolder();
+                        }),
+                MtPopupMenu.Item.checkbox(activity.getString(R.string.mt_menu_show_manually_hidden),
+                        showManualHidden, () -> {
+                            prefs.edit().putBoolean("show_manually_hidden", !showManualHidden).apply();
+                            activity.reloadCurrentFolder();
+                            if (activity.isSameLocationInPanes()) {
+                                activity.reloadPane(activity.lastPaneSelected != 1, true);
+                            }
+                        }),
+                MtPopupMenu.Item.action(activity.getString(R.string.mt_menu_hide_selected),
+                        0, hasSelection, () -> {
+                            if (adapter == null) return;
+                            Set<String> manualHidden = new HashSet<>(
+                                    prefs.getStringSet("manually_hidden_files", new HashSet<>()));
+                            for (Object obj : adapter.getSelectedFiles()) {
+                                if (obj instanceof File f) manualHidden.add(f.getPath());
+                                else if (obj instanceof ZipEntryInfo z) manualHidden.add(z.getFullPath());
+                            }
+                            prefs.edit().putStringSet("manually_hidden_files", manualHidden).apply();
+                            adapter.clearSelection();
+                            activity.reloadCurrentFolder();
+                        }),
                 MtPopupMenu.Item.action(activity.getString(R.string.edit_hidden_files),
                         R.drawable.baseline_drive_file_rename_outline_24, () -> {
                             try {
@@ -76,43 +78,43 @@ public final class TopOverflowPopup {
         );
 
         List<MtPopupMenu.Item> items = MtPopupMenu.list(
-                MtPopupMenu.Item.action("Refresh",
+                MtPopupMenu.Item.action(activity.getString(R.string.mt_menu_refresh),
                         R.drawable.baseline_refresh_24, activity::reloadCurrentFolder),
                 MtPopupMenu.Item.action(activity.getString(R.string.search),
                         R.drawable.baseline_search_24, activity::showSearchDialog),
-                MtPopupMenu.Item.action("Select all",
-                        R.drawable.baseline_select_all_24, () -> {
+                MtPopupMenu.Item.action(activity.getString(R.string.mt_menu_select_all),
+                        R.drawable.ic_selectall_mt, () -> {
                             if (rightMenu != null) rightMenu.executeAction(RightMenuOrder.SELECT_ALL);
                         }),
                 MtPopupMenu.Item.action(activity.getString(R.string.filter),
-                        R.drawable.baseline_filter_list_24, () -> {
+                        R.drawable.ic_mt_filter_funnel, () -> {
                             if (rightMenu != null) rightMenu.executeAction(RightMenuOrder.FILTER);
                         }),
                 MtPopupMenu.Item.action(activity.getString(R.string.sort),
                         R.drawable.baseline_sort_24, activity::showSortDialog),
-                MtPopupMenu.Item.action("Open terminal",
+                MtPopupMenu.Item.action(activity.getString(R.string.mt_menu_open_terminal),
                         R.drawable.terminal_24px, () -> openTerminal(activity)),
-                MtPopupMenu.Item.submenu("Hidden files",
-                        R.drawable.visibility_off_24px, hiddenSubmenu),
-                MtPopupMenu.Item.action(activity.getString(R.string.menu_add_bookmark),
-                        R.drawable.baseline_bookmark_24, () -> {
+                MtPopupMenu.Item.submenu(activity.getString(R.string.mt_menu_hidden_files),
+                        R.drawable.ic_eye_mt, hiddenSubmenu),
+                MtPopupMenu.Item.action(activity.getString(R.string.mt_menu_add_bookmark),
+                        R.drawable.ic_mt_bookmark_add, () -> {
                             if (rightMenu != null) rightMenu.executeAction(RightMenuOrder.ADD_BOOKMARK);
                         }),
-                MtPopupMenu.Item.action(activity.getString(R.string.set_as_home),
+                MtPopupMenu.Item.action(activity.getString(R.string.mt_menu_set_as_home),
                         R.drawable.baseline_home_24, () -> {
                             if (rightMenu != null) rightMenu.executeAction(RightMenuOrder.SET_AS_HOME);
                         }),
-                MtPopupMenu.Item.action("Swap windows",
-                        R.drawable.baseline_swap_horiz_24, () -> {
+                MtPopupMenu.Item.action(activity.getString(R.string.mt_menu_swap_windows),
+                        R.drawable.ic_mt_swap_windows, () -> {
                             if (rightMenu != null) rightMenu.executeAction(RightMenuOrder.SWAP_PANES);
                         }),
-                MtPopupMenu.Item.action("Preferences",
+                MtPopupMenu.Item.action(activity.getString(R.string.preferences),
                         R.drawable.baseline_settings_24, activity::showSettingsDialog),
                 MtPopupMenu.Item.action(activity.getString(R.string.exit),
                         R.drawable.baseline_exit_to_app_24, activity::exitApp)
         );
 
-        MtPopupMenu.show(anchor, items, 220, Gravity.END);
+        MtPopupMenu.showTopRight(anchor, items, 224);
     }
 
     private static void openTerminal(MainActivity activity) {

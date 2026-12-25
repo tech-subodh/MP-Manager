@@ -4275,4 +4275,44 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="not_implemented_yet">Not implemented yet</string>
     <string name="help">Help</string>
     <string name="locate_its_location">Locate its location</string>
+
+    <!-- MT-style overflow menu -->
+    <string name="mt_menu_refresh">Refresh</string>
+    <string name="mt_menu_select_all">Select all</string>
+    <string name="mt_menu_open_terminal">Open terminal</string>
+    <string name="mt_menu_hidden_files">Hidden files</string>
+    <string name="mt_menu_add_bookmark">Add bookmark</string>
+    <string name="mt_menu_set_as_home">Set as Home</string>
+    <string name="mt_menu_swap_windows">Swap windows</string>
+    <string name="mt_menu_show_system_hidden">Show system hidden</string>
+    <string name="mt_menu_show_manually_hidden">Show manually hidden</string>
+    <string name="mt_menu_hide_selected">Hide selected files</string>
+
+    <!-- Floating text action menu & Edit floating menus -->
+    <string name="floating_menu_style">Menu style</string>
+    <string name="floating_menu_style_icon_text">Show icon and text</string>
+    <string name="floating_menu_style_icon_only">Show icon only</string>
+    <string name="floating_menu_style_text_only">Show text only</string>
+    <string name="floating_menu_section_first">First-level menus</string>
+    <string name="floating_menu_section_second">Second-level menus</string>
+    <string name="floating_menu_section_hidden">Hidden menus</string>
+    <string name="floating_menu_drag_hint">Drag handles to reorder or move items between sections</string>
+    <string name="floating_menu_reset">Reset to defaults</string>
+    <string name="floating_menu_reset_done">Floating menus reset</string>
+    <string name="floating_menu_back">Back</string>
+    <string name="floating_menu_more">More</string>
+    <string name="floating_menu_drag_handle">Drag to reorder %1$s</string>
+    <string name="floating_menu_open">Open</string>
+    <string name="floating_menu_cut">Cut</string>
+    <string name="floating_menu_paste">Paste</string>
+    <string name="floating_menu_function_menus">Function menus</string>
+    <string name="floating_menu_range_search">Range Search</string>
+    <string name="floating_menu_text_transfer">Text transfer</string>
+    <string name="floating_menu_editor_only">Available in the text editor</string>
+    <string name="floating_menu_no_translator">No translator app installed</string>
+    <string name="floating_menu_no_selection">Select text first</string>
+    <string name="floating_menu_open_no_target">No link or supported target selected</string>
+    <string name="floating_menu_search_no_text">Enter or select text to search</string>
+    <string name="floating_menu_share_no_text">No text to share</string>
+    <string name="floating_menu_paste_empty">Clipboard is empty</string>
 </resources>

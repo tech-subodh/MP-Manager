@@ -702,8 +702,18 @@ public class APKExtractorActivity extends BaseActivity {
         FastScrollerRecyclerView packageListView = findViewById(R.id.package_list_view);
         packageAdapter = new InstallPackageAdapter(this);
         packageAdapter.setOnPackageClickListener(pkg -> locateInstallPackage(pkg.file));
+        packageListView.setHasFixedSize(true);
+        packageListView.setItemViewCacheSize(24);
         packageListView.setAdapter(packageAdapter);
 
+        RecyclerView.RecycledViewPool sharedAppPool = new RecyclerView.RecycledViewPool();
+        sharedAppPool.setMaxRecycledViews(0, 32);
+        userAppListView.setHasFixedSize(true);
+        systemAppListView.setHasFixedSize(true);
+        userAppListView.setItemViewCacheSize(24);
+        systemAppListView.setItemViewCacheSize(24);
+        userAppListView.setRecycledViewPool(sharedAppPool);
+        systemAppListView.setRecycledViewPool(sharedAppPool);
         userAppListView.setAdapter(appAdapter[0]);
         systemAppListView.setAdapter(appAdapter[1]);
 

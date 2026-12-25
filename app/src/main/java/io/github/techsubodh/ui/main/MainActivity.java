@@ -1759,6 +1759,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         pane1.setItemViewCacheSize(24);
         pane2.setItemViewCacheSize(24);
         RecyclerView.RecycledViewPool sharedPool = new RecyclerView.RecycledViewPool();
+        sharedPool.setMaxRecycledViews(0, 32);
         pane1.setRecycledViewPool(sharedPool);
         pane2.setRecycledViewPool(sharedPool);
         setupPullToRefresh();
@@ -1870,82 +1871,32 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
                     adapter.setMultiSelectMode(true);
                     return;
                 }
-                View textInputLayout = LayoutInflater.from(this).inflate(R.layout.enter_name, null);
-                EditText input = textInputLayout.findViewById(R.id.m_et_edittext);
-                AlertDialog ad = dialogUtil.getDialogBuilder()
-                        .setTitle(getString(R.string.create))
-                        .setView(textInputLayout)
-                        .setNegativeButton(rss.getString(R.string.folder), (dialog, which) -> {
-                            boolean isPane1 = lastPaneSelected == 1;
-                             File ogFolder = isPane1 ? pane1Folder : pane2Folder;
-                             String rawInput = input.getText().toString().trim();
-                             if (ogFolder instanceof RemoteFile remote) {
-                                 network.create(remote, rawInput.isEmpty() ? "Folder" : rawInput, true, isPane1);
-                                 return;
-                             }
-                             if (getCurrentPane().getAdapter() instanceof MainFilesArrayAdapter zipAdapter && zipAdapter.isInZip) {
-                                 zipAdapter.getFileOperations().createArchiveEntry(
-                                         rawInput.isEmpty() ? "Folder" : rawInput, true);
-                                 return;
-                             }
-                             String name = resolveNewEntryName(ogFolder, rawInput, true);
-                            boolean success;
-                            if (SafFs.isSaf(ogFolder)) {
-                                success = SafFs.createDirectory((SafFile) ogFolder, name);
-                            } else {
-                                createLocalEntry(ogFolder, name, true, isPane1);
-                                return;
-                            }
-                            if (success) {
-                                highlightAndFocusItem(isPane1, name);
-                            }
-                        })
-                        .setNeutralButton(android.R.string.paste, null) // Note: Need to set it after otherwise the dialog auto close
-                        .setPositiveButton(rss.getString(R.string.file), (dialog, which) -> {
-                            boolean isPane1 = lastPaneSelected == 1;
-                             File ogFolder = isPane1 ? pane1Folder : pane2Folder;
-                             String rawInput = input.getText().toString().trim();
-                             if (ogFolder instanceof RemoteFile remote) {
-                                 network.create(remote, rawInput.isEmpty() ? "File" : rawInput, false, isPane1);
-                                 return;
-                             }
-                             if (getCurrentPane().getAdapter() instanceof MainFilesArrayAdapter zipAdapter && zipAdapter.isInZip) {
-                                 zipAdapter.getFileOperations().createArchiveEntry(
-                                         rawInput.isEmpty() ? "File" : rawInput, false);
-                                 return;
-                             }
-                             String name = resolveNewEntryName(ogFolder, rawInput, false);
-                            boolean success;
-                            if (SafFs.isSaf(ogFolder)) {
-                                success = SafFs.createFile((SafFile) ogFolder, name, null);
-                            } else {
-                                createLocalEntry(ogFolder, name, false, isPane1);
-                                return;
-                            }
-                            if (success) {
-                                highlightAndFocusItem(isPane1, name);
-                            }
-                        }).create();
-                KeyboardUtil.focusOnShow(ad, input, false);
-                dialogUtil.styleAlertDialog(ad);
-                Button pasteBtn = ad.getButton(AlertDialog.BUTTON_NEUTRAL);
-                if (pasteBtn != null) {
-                    pasteBtn.setOnClickListener(v2 -> {
-                        ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-                        CharSequence text = cm == null ? null : cm.getText();
-                        if (TextUtils.isEmpty(text)) {
-                            MpFeedback.show(MainActivity.this, rss.getString(R.string.nothing_found_to_paste), findViewById(R.id.bottomBar)); return;
-                        }
-                        int selectionStart = input.getSelectionStart();
-                        int selectionEnd = input.getSelectionEnd();
-                        if (selectionStart != selectionEnd) {
-                            input.getText().delete(selectionStart, selectionEnd);
-                            input.getText().insert(selectionStart, text);
-                        } else if(selectionEnd == -1) { // Empty
-                            input.setText(text);
-                        }
-                    });
-                }
+                io.github.techsubodh.feature.files.CreateEntryDialog.show(this, (rawInput, isDirectory) -> {
+                    boolean isPane1 = lastPaneSelected == 1;
+                    File ogFolder = isPane1 ? pane1Folder : pane2Folder;
+                    if (ogFolder instanceof RemoteFile remote) {
+                        network.create(remote, rawInput.isEmpty() ? (isDirectory ? "Folder" : "File") : rawInput, isDirectory, isPane1);
+                        return;
+                    }
+                    if (getCurrentPane().getAdapter() instanceof MainFilesArrayAdapter zipAdapter && zipAdapter.isInZip) {
+                        zipAdapter.getFileOperations().createArchiveEntry(
+                                rawInput.isEmpty() ? (isDirectory ? "Folder" : "File") : rawInput, isDirectory);
+                        return;
+                    }
+                    String name = resolveNewEntryName(ogFolder, rawInput, isDirectory);
+                    boolean success;
+                    if (SafFs.isSaf(ogFolder)) {
+                        success = isDirectory
+                                ? SafFs.createDirectory((SafFile) ogFolder, name)
+                                : SafFs.createFile((SafFile) ogFolder, name, null);
+                    } else {
+                        createLocalEntry(ogFolder, name, isDirectory, isPane1);
+                        return;
+                    }
+                    if (success) {
+                        highlightAndFocusItem(isPane1, name);
+                    }
+                });
             });
 
             View syncPaneButton = findViewById(R.id.syncPaneButton);
@@ -3107,8 +3058,8 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         } catch (Exception ignored) {
         }
 
-        // Build and attach the replacement before publishing its path. If
-        // adapter creation fails, the old listing and its path stay together.
+        // Reuse the existing adapter via DiffUtil on same-folder refreshes so
+        // recycled holders, scroll state, and insert animations stay smooth.
         RecyclerView pane = paneView(pane1);
         File parent = BootInspectManager.getParentOrImageOrigin(folder);
         if (parent == null || parent.equals(folder.getParentFile())) {
@@ -3116,8 +3067,18 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
             if (imgParent != null) parent = imgParent;
         }
         if (parent == null) parent = folder;
-        MainFilesArrayAdapter adapter = new MainFilesArrayAdapter(this, files, parent, pane1, false, null);
-        pane.setAdapter(adapter);
+        boolean reusedInPlace = samePlainFolderShown(folder, pane1)
+                && pane.getAdapter() instanceof MainFilesArrayAdapter existing
+                && !existing.isInZip
+                && !existing.isSearchResultsMode()
+                && existing.updateFilesInPlace(files, parent);
+        MainFilesArrayAdapter adapter;
+        if (reusedInPlace) {
+            adapter = (MainFilesArrayAdapter) pane.getAdapter();
+        } else {
+            adapter = new MainFilesArrayAdapter(this, files, parent, pane1, false, null);
+            pane.setAdapter(adapter);
+        }
         updatePaneEmptyState(pane1, files.length == 0);
 
         if (pane1) {
@@ -3151,7 +3112,9 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
             }
         } catch (Exception ignored) {}
         
-        UiPrefs.playFolderTransition(pane);
+        if (!reusedInPlace) {
+            UiPrefs.playFolderTransition(pane);
+        }
         if ((pane1 ? lastPaneSelected == 1 : lastPaneSelected == 2)) setMultiSelectModeUI(false);
         markInitialPaneLoaded(pane1);
         updateNavigationButtons();
@@ -5264,10 +5227,52 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
                 if (name != null) markGreen(!pane1, name);
             }
         }
-        reloadPane(pane1, false);
-        handler.postDelayed(() -> focusFirstItem(pane1, names), 120);
-        if (syncOther) {
-            handler.postDelayed(() -> focusFirstItem(!pane1, names), 120);
+        File targetFolder = paneFolder(pane1);
+        RecyclerView.Adapter<?> raw = paneView(pane1).getAdapter();
+        boolean plainFolder = targetFolder != null
+                && !(targetFolder instanceof RemoteFile)
+                && !(targetFolder instanceof FTPFileWrapper)
+                && !SafFs.isSaf(targetFolder)
+                && !(raw instanceof MainFilesArrayAdapter a && a.isInZip);
+        if (plainFolder) {
+            loadFolderInPaneAsync(targetFolder, pane1, false, () -> focusFirstItem(pane1, names));
+            if (syncOther) {
+                File otherFolder = paneFolder(!pane1);
+                if (otherFolder != null) {
+                    loadFolderInPaneAsync(otherFolder, !pane1, false, () -> focusFirstItem(!pane1, names));
+                }
+            }
+        } else {
+            reloadPane(pane1, false);
+            handler.postDelayed(() -> focusFirstItem(pane1, names), 120);
+            if (syncOther) {
+                handler.postDelayed(() -> focusFirstItem(!pane1, names), 120);
+            }
+        }
+        final List<String> highlighted = new ArrayList<>();
+        for (String name : names) {
+            if (name != null) highlighted.add(name);
+        }
+        handler.postDelayed(() -> {
+            clearTemporaryGreen(pane1, highlighted);
+            if (syncOther) clearTemporaryGreen(!pane1, highlighted);
+        }, 3500);
+    }
+
+    private void clearTemporaryGreen(boolean pane1, List<String> names) {
+        if (isFinishing() || isDestroyed() || names == null || names.isEmpty()) return;
+        try {
+            RecyclerView pane = paneView(pane1);
+            MainFilesArrayAdapter adapter = pane != null && pane.getAdapter() instanceof MainFilesArrayAdapter a ? a : null;
+            for (String name : names) {
+                if (!isGreen(pane1, name)) continue;
+                unmarkGreen(pane1, name);
+                if (adapter != null) {
+                    int pos = adapter.findPositionByName(name);
+                    if (pos >= 0) adapter.notifyItemChanged(pos);
+                }
+            }
+        } catch (Exception ignored) {
         }
     }
 
